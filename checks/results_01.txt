@@ -1,0 +1,10 @@
+[OK ] T1 monomial phase factor, max rel err = 1.9e-15
+[OK ] T2 Reynolds: keeps |a|=|b| (err 5.3e-16), kills others (residual 2.2e-16)
+[OK ] T3a Gram equal for w = e^(j phi) z
+[OK ] T3b same |z_i| but different relative phase: |.| equal, Gram differs (||dG|| = 3.88)
+[OK ] T3c z recovered from Gram up to a global phase
+[OK ] T4 ||zz^H||_F = ||z||^2
+[OK ] T5 lag (0, 0): Hermitian feature == linear comb. of |conv|^2, err 2.8e-14
+[OK ] T5 lag (1, 0): Hermitian feature == linear comb. of |conv|^2, err 8.0e-15
+[OK ] T5 lag (0, 1): Hermitian feature == linear comb. of |conv|^2, err 1.1e-14
+[OK ] T6 |sum z^2|^2 = sum (z_n conj z_m)^2

@@ -1,0 +1,9 @@
+C1 kappa range over mixed proper/improper samples: [0.005, 0.966], phase-invariant: OK
+C2 kappa_hat noise floor on a CIRCULAR 64x64 tile (true kappa = 0):
+    oversampling x1: mean kappa_hat = 0.0195, 95th pct = 0.0362  (theory sqrt(pi/(2 N_eff)) = 0.0196)
+    oversampling x2: mean kappa_hat = 0.0388, 95th pct = 0.0750  (theory sqrt(pi/(2 N_eff)) = 0.0392)
+    oversampling x4: mean kappa_hat = 0.0803, 95th pct = 0.1580  (theory sqrt(pi/(2 N_eff)) = 0.0783)
+    200-pixel class region: mean kappa_hat = 0.0882
+C3 kappa(field1) = 1.000, kappa(field2) = 0.133
+    relative difference of pooled Hermitian features = 0.024  (only block borders differ)
+    proposed fix |mean (Ay)^2| : field1 0.597 vs field2 0.082 (phase-invariant: True)

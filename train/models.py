@@ -1,0 +1,311 @@
+"""Complex-valued UNet with Learnable Polyphase Sampling (LPS), configurable so
+that the base paper's design and the proposal's G = Z^2 x U(1) design can be
+compared piece by piece.
+
+  equiv=False  ("paper"): conv bias + Trabelsi complex BN (2x2 whitening,
+               2x2 gamma, complex beta), as in Equivariant_CVNN.
+  equiv=True   ("G")    : no bias + magnitude norm (real gain). Phase-equivariant.
+
+  selector kinds: norm | poly | mlp | herm | herm0       (C->R projection in LPS)
+  head kinds    : norm | poly | mlp | herm | herm0       (per-pixel class logits)
+
+The paper's code uses the same projection for selector and head; "herm" is the
+proposal's Hermitian projection (lags (0,0),(1,0),(0,1), circular), "herm0" is
+its zero-lag ablation.
+"""
+
+import math
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+# ------------------------------------------------------------------ primitives
+
+
+def cpad(x, p):
+    if p == 0:
+        return x
+    pad = (p, p, p, p)
+    return torch.complex(F.pad(x.real, pad, mode="circular"), F.pad(x.imag, pad, mode="circular"))
+
+
+class CConv(nn.Module):
+    def __init__(self, cin, cout, k=3, bias=True):
+        super().__init__()
+        std = 1 / math.sqrt(cin * k * k)
+        self.w = nn.Parameter(torch.complex(torch.randn(cout, cin, k, k), torch.randn(cout, cin, k, k)) * std / math.sqrt(2))
+        self.b = nn.Parameter(torch.zeros(cout, dtype=torch.complex64)) if bias else None
+        self.k = k
+
+    def forward(self, x):
+        y = F.conv2d(cpad(x, self.k // 2), self.w)
+        return y if self.b is None else y + self.b[:, None, None]
+
+
+class ModReLU(nn.Module):
+    def __init__(self, c):
+        super().__init__()
+        self.b = nn.Parameter(torch.full((c,), -0.1))
+
+    def forward(self, z):
+        m = z.abs()
+        return z * (F.relu(m + self.b[:, None, None]) / (m + 1e-6))
+
+
+class ComplexBN(nn.Module):
+    """Trabelsi et al. complex batch norm (not phase-equivariant)."""
+
+    def __init__(self, c, momentum=0.1, eps=1e-5):
+        super().__init__()
+        self.g_rr = nn.Parameter(torch.full((c,), 1 / math.sqrt(2)))
+        self.g_ii = nn.Parameter(torch.full((c,), 1 / math.sqrt(2)))
+        self.g_ri = nn.Parameter(torch.zeros(c))
+        self.beta = nn.Parameter(torch.zeros(c, dtype=torch.complex64))
+        self.register_buffer("rm", torch.zeros(c, dtype=torch.complex64))
+        self.register_buffer("rV", torch.tensor([[0.5, 0.0, 0.5]]).repeat(c, 1))  # Vrr, Vri, Vii
+        self.mom, self.eps = momentum, eps
+
+    def forward(self, x):
+        if self.training:
+            m = x.mean((0, 2, 3))
+            xc = x - m[:, None, None]
+            Vrr = (xc.real ** 2).mean((0, 2, 3)) + self.eps
+            Vii = (xc.imag ** 2).mean((0, 2, 3)) + self.eps
+            Vri = (xc.real * xc.imag).mean((0, 2, 3))
+            with torch.no_grad():
+                self.rm.lerp_(m.detach(), self.mom)
+                self.rV.lerp_(torch.stack([Vrr, Vri, Vii], 1).detach(), self.mom)
+        else:
+            m = self.rm
+            xc = x - m[:, None, None]
+            Vrr, Vri, Vii = self.rV.unbind(1)
+        s = torch.sqrt(Vrr * Vii - Vri ** 2)
+        t = torch.sqrt(Vrr + Vii + 2 * s)
+        inv = 1 / (s * t)
+        Wrr, Wii, Wri = (Vii + s) * inv, (Vrr + s) * inv, -Vri * inv
+        e = lambda v: v[:, None, None]
+        xr = e(Wrr) * xc.real + e(Wri) * xc.imag
+        xi = e(Wri) * xc.real + e(Wii) * xc.imag
+        yr = e(self.g_rr) * xr + e(self.g_ri) * xi
+        yi = e(self.g_ri) * xr + e(self.g_ii) * xi
+        return torch.complex(yr, yi) + e(self.beta)
+
+
+class MagNorm(nn.Module):
+    """Proposal: z / RMS(|z|) * g, real gain -> phase-equivariant."""
+
+    def __init__(self, c, momentum=0.1, eps=1e-5):
+        super().__init__()
+        self.g = nn.Parameter(torch.ones(c))
+        self.register_buffer("rv", torch.ones(c))
+        self.mom, self.eps = momentum, eps
+
+    def forward(self, x):
+        if self.training:
+            v = (x.abs() ** 2).mean((0, 2, 3))
+            with torch.no_grad():
+                self.rv.lerp_(v.detach(), self.mom)
+        else:
+            v = self.rv
+        return x / torch.sqrt(v + self.eps)[:, None, None] * self.g[:, None, None]
+
+
+class Block(nn.Module):
+    def __init__(self, cin, cout, equiv, n=2):
+        super().__init__()
+        layers = []
+        for i in range(n):
+            layers += [CConv(cin if i == 0 else cout, cout, 3, bias=not equiv),
+                       MagNorm(cout) if equiv else ComplexBN(cout), ModReLU(cout)]
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x):
+        return self.net(x)
+
+
+# ------------------------------------------------------------------ projections (C -> R)
+
+
+class NormProj(nn.Module):
+    def forward(self, z):
+        return z.abs()
+
+
+class PolyProj(nn.Module):
+    """PolyCtoR: shared linear map of a^i b^j, 1 <= i+j <= 3, per element."""
+
+    def __init__(self, order=3):
+        super().__init__()
+        self.exps = [(i, m - i) for m in range(1, order + 1) for i in range(m + 1)]
+        self.lin = nn.Linear(len(self.exps), 1)
+
+    def forward(self, z):
+        a, b = z.real, z.imag
+        feats = torch.stack([a ** i * b ** j for i, j in self.exps], -1)
+        return self.lin(feats).squeeze(-1)
+
+
+class MLPProj(nn.Module):
+    """MLPCtoR: shared MLP [2 -> 8 -> 16 -> 1] on (Re, Im), per element."""
+
+    def __init__(self):
+        super().__init__()
+        self.mlp = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 16), nn.ReLU(), nn.Linear(16, 1))
+
+    def forward(self, z):
+        return self.mlp(torch.view_as_real(z)).squeeze(-1)
+
+
+class Hermitian(nn.Module):
+    """h_d[n] = (A y)[n] conj((B y)[n+d]) for d in lags (circular), MLP on [Re, Im]."""
+
+    LAGS = ((0, 0), (1, 0), (0, 1))
+
+    def __init__(self, cin, r, cout, hidden, lags=LAGS):
+        super().__init__()
+        self.A = CConv(cin, r, 1, bias=False)
+        self.B = CConv(cin, r, 1, bias=False)
+        self.lags = lags
+        self.mlp = nn.Sequential(nn.Conv2d(2 * r * len(lags), hidden, 1), nn.ReLU(), nn.Conv2d(hidden, cout, 1))
+
+    def forward(self, y):
+        Ay, By = self.A(y), self.B(y)
+        feats = []
+        for d in self.lags:
+            h = Ay * torch.conj(torch.roll(By, (-d[0], -d[1]), (2, 3)))
+            feats += [h.real, h.imag]
+        return self.mlp(torch.cat(feats, 1))
+
+
+def elementwise_proj(kind):
+    return {"norm": NormProj, "poly": PolyProj, "mlp": MLPProj}[kind]()
+
+
+# ------------------------------------------------------------------ LPS
+
+
+class Selector(nn.Module):
+    """LPSLogitLayers: conv block on each polyphase component -> projection -> mean."""
+
+    def __init__(self, c, kind, equiv):
+        super().__init__()
+        self.conv = Block(c, c, equiv, n=1)
+        self.kind = kind
+        if kind in ("herm", "herm0"):
+            lags = Hermitian.LAGS if kind == "herm" else ((0, 0),)
+            self.proj = Hermitian(c, 8, 1, 16, lags)
+        else:
+            self.proj = elementwise_proj(kind)
+
+    def forward(self, comps):  # (4B, C, h, w) -> (4B,)
+        return self.proj(self.conv(comps)).mean((1, 2, 3))
+
+
+OFFSETS = ((0, 0), (0, 1), (1, 0), (1, 1))
+
+
+class LPSDown(nn.Module):
+    def __init__(self, c, kind, equiv):
+        super().__init__()
+        self.sel = Selector(c, kind, equiv)
+
+    def forward(self, x, tau):
+        B = x.shape[0]
+        comps = torch.stack([x[:, :, dy::2, dx::2] for dy, dx in OFFSETS])  # (4,B,C,h,w)
+        logits = self.sel(comps.flatten(0, 1)).view(4, B).T  # (B,4)
+        if self.training:
+            w = F.gumbel_softmax(logits, tau=tau, hard=False)
+        else:
+            w = F.one_hot(logits.argmax(1), 4).float()
+        y = torch.einsum("bk,kbchw->bchw", w.to(comps.real.dtype), comps.real) \
+            + 1j * torch.einsum("bk,kbchw->bchw", w.to(comps.real.dtype), comps.imag)
+        return y, w, logits
+
+
+LPF = (torch.tensor([1.0, 2.0, 1.0])[:, None] * torch.tensor([1.0, 2.0, 1.0])[None]) / 16 * 4
+
+
+def lowpass(x):
+    C = x.shape[1]
+    k = LPF.to(x.device)[None, None].repeat(C, 1, 1, 1)
+    f = lambda v: F.conv2d(F.pad(v, (1, 1, 1, 1), mode="circular"), k, groups=C)
+    return torch.complex(f(x.real), f(x.imag))
+
+
+def lps_up(y, w):
+    B, C, h, wd = y.shape
+    out = torch.zeros(B, C, 2 * h, 2 * wd, dtype=y.dtype, device=y.device)
+    for k, (dy, dx) in enumerate(OFFSETS):
+        out[:, :, dy::2, dx::2] = w[:, k, None, None, None] * y
+    return lowpass(out)
+
+
+# ------------------------------------------------------------------ heads
+
+
+class Head(nn.Module):
+    def __init__(self, c, ncls, kind, equiv):
+        super().__init__()
+        self.kind = kind
+        if kind in ("herm", "herm0"):
+            lags = Hermitian.LAGS if kind == "herm" else ((0, 0),)
+            self.net = Hermitian(c, 16, ncls, 64, lags)
+        else:
+            self.conv = CConv(c, ncls, 1, bias=not equiv)
+            self.proj = elementwise_proj(kind)
+
+    def forward(self, z):
+        if self.kind in ("herm", "herm0"):
+            return self.net(z)
+        return self.proj(self.conv(z))
+
+
+# ------------------------------------------------------------------ UNet
+
+
+class LPSUNet(nn.Module):
+    def __init__(self, ncls, equiv, sel, head, c=16, cin=3):
+        super().__init__()
+        self.e1 = Block(cin, c, equiv)
+        self.d1 = LPSDown(c, sel, equiv)
+        self.e2 = Block(c, 2 * c, equiv)
+        self.d2 = LPSDown(2 * c, sel, equiv)
+        self.mid = Block(2 * c, 4 * c, equiv)
+        self.r2 = CConv(4 * c, 2 * c, 1, bias=not equiv)
+        self.u2 = Block(4 * c, 2 * c, equiv)
+        self.r1 = CConv(2 * c, c, 1, bias=not equiv)
+        self.u1 = Block(2 * c, c, equiv)
+        self.head = Head(c, ncls, head, equiv)
+
+    def forward(self, x, tau=1.0, return_sel=False):
+        s1 = self.e1(x)
+        y, w1, l1 = self.d1(s1, tau)
+        s2 = self.e2(y)
+        y, w2, l2 = self.d2(s2, tau)
+        y = self.mid(y)
+        y = self.r2(lps_up(y, w2))
+        y = self.u2(torch.cat([y, s2], 1))
+        y = self.r1(lps_up(y, w1))
+        y = self.u1(torch.cat([y, s1], 1))
+        out = self.head(y)
+        if return_sel:
+            return out, (w1.argmax(1), w2.argmax(1))
+        return out
+
+
+MODELS = {
+    # name        equiv  selector  head
+    "P-Poly":     (False, "poly",  "poly"),
+    "P-Norm":     (False, "norm",  "norm"),
+    "P-MLP":      (False, "mlp",   "mlp"),
+    "G-Norm":     (True,  "norm",  "norm"),
+    "G-Norm/HH":  (True,  "norm",  "herm"),
+    "G-Herm":     (True,  "herm",  "herm"),
+    "G-Herm0":    (True,  "herm0", "herm0"),
+}
+
+
+def build(name, ncls):
+    equiv, sel, head = MODELS[name]
+    return LPSUNet(ncls, equiv, sel, head)
