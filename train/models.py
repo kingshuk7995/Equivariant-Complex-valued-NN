@@ -178,6 +178,40 @@ class Hermitian(nn.Module):
         return self.mlp(torch.cat(feats, 1))
 
 
+def box3(x):
+    """Circular 3x3 mean (real or complex), per channel."""
+    C = x.shape[1]
+    dt = x.real.dtype if x.is_complex() else x.dtype
+    k = torch.ones(C, 1, 3, 3, dtype=dt, device=x.device) / 9
+    f = lambda v: F.conv2d(F.pad(v, (1, 1, 1, 1), mode="circular"), k, groups=C)
+    return torch.complex(f(x.real), f(x.imag)) if x.is_complex() else f(x)
+
+
+class Coherency(nn.Module):
+    """Normalised coherency gamma = <a b*> / sqrt(<|a|^2> <|b|^2>), with a = A y, b = B y
+    (1x1 complex convs) and <.> a circular 3x3 mean. |gamma| <= 1 (bounded features),
+    phase-invariant, and invariant to a real texture scale that is constant over the window.
+    log_power=True also feeds log <|a|^2>, log <|b|^2> (keeps span information)."""
+
+    def __init__(self, cin, r, cout, hidden, log_power=False, eps=1e-6):
+        super().__init__()
+        self.A = CConv(cin, r, 1, bias=False)
+        self.B = CConv(cin, r, 1, bias=False)
+        self.log_power, self.eps = log_power, eps
+        nf = 2 * r + (2 * r if log_power else 0)
+        self.mlp = nn.Sequential(nn.Conv2d(nf, hidden, 1), nn.ReLU(), nn.Conv2d(hidden, cout, 1))
+
+    def forward(self, y):
+        a, b = self.A(y), self.B(y)
+        cab = box3(a * torch.conj(b))
+        pa, pb = box3(a.abs() ** 2), box3(b.abs() ** 2)
+        g = cab / torch.sqrt(pa * pb + self.eps)
+        feats = [g.real, g.imag]
+        if self.log_power:
+            feats += [torch.log(pa + self.eps), torch.log(pb + self.eps)]
+        return self.mlp(torch.cat(feats, 1))
+
+
 def elementwise_proj(kind):
     return {"norm": NormProj, "poly": PolyProj, "mlp": MLPProj}[kind]()
 
@@ -195,6 +229,8 @@ class Selector(nn.Module):
         if kind in ("herm", "herm0"):
             lags = Hermitian.LAGS if kind == "herm" else ((0, 0),)
             self.proj = Hermitian(c, 8, 1, 16, lags)
+        elif kind in ("coh", "cohl"):
+            self.proj = Coherency(c, 8, 1, 16, log_power=kind == "cohl")
         else:
             self.proj = elementwise_proj(kind)
 
@@ -228,7 +264,7 @@ LPF = (torch.tensor([1.0, 2.0, 1.0])[:, None] * torch.tensor([1.0, 2.0, 1.0])[No
 
 def lowpass(x):
     C = x.shape[1]
-    k = LPF.to(x.device)[None, None].repeat(C, 1, 1, 1)
+    k = LPF.to(device=x.device, dtype=x.real.dtype)[None, None].repeat(C, 1, 1, 1)
     f = lambda v: F.conv2d(F.pad(v, (1, 1, 1, 1), mode="circular"), k, groups=C)
     return torch.complex(f(x.real), f(x.imag))
 
@@ -251,12 +287,14 @@ class Head(nn.Module):
         if kind in ("herm", "herm0"):
             lags = Hermitian.LAGS if kind == "herm" else ((0, 0),)
             self.net = Hermitian(c, 16, ncls, 64, lags)
+        elif kind in ("coh", "cohl"):
+            self.net = Coherency(c, 16, ncls, 64, log_power=kind == "cohl")
         else:
             self.conv = CConv(c, ncls, 1, bias=not equiv)
             self.proj = elementwise_proj(kind)
 
     def forward(self, z):
-        if self.kind in ("herm", "herm0"):
+        if self.kind in ("herm", "herm0", "coh", "cohl"):
             return self.net(z)
         return self.proj(self.conv(z))
 
@@ -303,6 +341,14 @@ MODELS = {
     "G-Norm/HH":  (True,  "norm",  "herm"),
     "G-Herm":     (True,  "herm",  "herm"),
     "G-Herm0":    (True,  "herm0", "herm0"),
+    # item 2: full 2x2 selector x head (zero-lag Hermitian, the v3 default)
+    "G-Norm/H0":  (True,  "norm",  "herm0"),
+    "G-Herm0/N":  (True,  "herm0", "norm"),
+    # item 3: normalised coherency projection
+    "G-Norm/C":   (True,  "norm",  "coh"),
+    "G-Norm/CL":  (True,  "norm",  "cohl"),
+    "G-Coh":      (True,  "coh",   "coh"),
+    "G-CohL":     (True,  "cohl",  "cohl"),
 }
 
 

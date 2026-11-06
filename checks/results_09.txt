@@ -1,0 +1,8 @@
+S1 soft frame, modulation invariance: max rel. err 1.3e-15
+S2 soft frame, shift equivariance:    max rel. err 1.6e-15
+S3 jump across a rounding tie (20/20 ties placed; inputs ~2e-3 bins apart): hard median 0.143, soft median 0.0013
+S4 h = 1.0: forward passes per tile mean 2.00, max 2
+S4 h = 1.5: forward passes per tile mean 3.00, max 3
+S4 h = 2.5: forward passes per tile mean 5.00, max 5
+S5 white speckle: output change under 20 dB noise, hard median 0.076, soft median 0.094
+S5 SLC-like     : output change under 20 dB noise, hard median 0.076, soft median 0.076

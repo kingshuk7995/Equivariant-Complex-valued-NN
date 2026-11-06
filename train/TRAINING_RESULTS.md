@@ -129,7 +129,7 @@ coh-A/B recall is 94–97 % for **all** models, including Norm. This matches the
 
 ### 3.2 The equivariant backbone does most of the work
 
-On identical data, G-Norm beats P-Norm by +4.3 OA in setting A. It is also exactly phase-consistent (Ph.S 100 vs 95.6) and about 25 % faster.
+On identical data, G-Norm beats P-Norm by +4.3 OA in setting A. It is also phase-consistent up to float32 near-ties (Ph.S 99.97–99.99 % vs 95.6 %; tables round to 100) and about 25 % faster.
 
 **Most of what the proposal credits to the Hermitian projection is available from Norm on a G-backbone.** That is the baseline the proposal must include.
 
@@ -163,7 +163,7 @@ The G-models are immune by construction. Their zero-phase and random-phase resul
 |---|---|---|
 | P-Poly | 80 % | 95.5 % |
 | P-Norm | 9–31 % (bias + BN break invariance, as §3.4 of the check predicted) | — |
-| G-models | 0.0–0.1 % (float32 near-ties, as check 03 predicted) | 100 % |
+| G-models | 0.0–0.2 % (float32 near-ties, as check 03 predicted) | 99.97–99.99 % (rounds to 100) |
 
 E0 should report both numbers. Flips alone overstate the practical damage.
 

@@ -51,13 +51,15 @@ def class_factors(device):
 
 
 def make_dataset(n, seed, phase_mode="random", size=64, n_seeds=6, device="cuda",
-                 improper_ratio=0.3):
+                 improper_ratio=0.3, n_classes=NUM_CLASSES, texture_shape=3.0):
+    """n_classes=5 drops class 5 (improper-vol): every remaining class is circular.
+    texture_shape: Gamma(shape, rate=shape) texture (mean 1); smaller = heavier-tailed."""
     g = torch.Generator(device=device).manual_seed(seed)
     L = class_factors(device)
 
     # toroidal Voronoi labels
     pts = torch.rand(n, n_seeds, 2, generator=g, device=device) * size
-    cls = torch.randint(0, NUM_CLASSES, (n, n_seeds), generator=g, device=device)
+    cls = torch.randint(0, n_classes, (n, n_seeds), generator=g, device=device)
     ii = torch.arange(size, device=device, dtype=torch.float32)
     yy, xx = torch.meshgrid(ii, ii, indexing="ij")
     dy = (yy[None, None] - pts[..., 0, None, None]).abs()
@@ -78,7 +80,7 @@ def make_dataset(n, seed, phase_mode="random", size=64, n_seeds=6, device="cuda"
     Lp = L[labels]  # (n,H,W,3,3)
     k = torch.einsum("nhwij,njhw->nihw", Lp, w)
 
-    tau = torch.distributions.Gamma(3.0, 3.0).sample((n, 1, size, size)).to(device)
+    tau = torch.distributions.Gamma(texture_shape, texture_shape).sample((n, 1, size, size)).to(device)
     k = k * tau.sqrt()
 
     if phase_mode == "random":

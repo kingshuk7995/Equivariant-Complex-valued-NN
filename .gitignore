@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+
+# large / downloaded / regenerable experiment artefacts
+experiments/realdata/data/
+experiments/realdata/ext/
+experiments/realdata/results/cache/
+experiments/realdata/results/**/*.pt
+experiments/realdata/results/*.npy
+experiments/realdata/results/*.npz
+experiments/results/ckpt/
