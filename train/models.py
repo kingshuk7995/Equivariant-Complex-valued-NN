@@ -112,11 +112,11 @@ class MagNorm(nn.Module):
 
 
 class Block(nn.Module):
-    def __init__(self, cin, cout, equiv, n=2):
+    def __init__(self, cin, cout, equiv, n=2, k=3):
         super().__init__()
         layers = []
         for i in range(n):
-            layers += [CConv(cin if i == 0 else cout, cout, 3, bias=not equiv),
+            layers += [CConv(cin if i == 0 else cout, cout, k, bias=not equiv),
                        MagNorm(cout) if equiv else ComplexBN(cout), ModReLU(cout)]
         self.net = nn.Sequential(*layers)
 
@@ -355,3 +355,134 @@ MODELS = {
 def build(name, ncls):
     equiv, sel, head = MODELS[name]
     return LPSUNet(ncls, equiv, sel, head)
+
+
+# ------------------------------------------------------------------ classifier (real-data MSTAR)
+
+
+class LPSClassifier(nn.Module):
+    """Encoder with `levels` LPS downsamplings, then per-pixel C->R features (the head
+    projection, nfeat channels), global mean over space, real linear layer.
+    With LPS + global mean the logits are invariant to circular shifts; with equiv=True and an
+    invariant head they are also invariant to a global phase rotation."""
+
+    def __init__(self, ncls, equiv, sel, head, c=16, cin=1, levels=3, nfeat=32, k_stem=3, pool="mean"):
+        super().__init__()
+        chans = [c * 2 ** min(i, 2) for i in range(levels + 1)]          # 16, 32, 64, 64
+        self.pool = pool  # "mean" or "max" over space: both keep shift and phase invariance
+        self.stem = Block(cin, chans[0], equiv, k=k_stem)
+        self.downs = nn.ModuleList(LPSDown(chans[i], sel, equiv) for i in range(levels))
+        self.blocks = nn.ModuleList(Block(chans[i], chans[i + 1], equiv) for i in range(levels))
+        self.feat = Head(chans[-1], nfeat, head, equiv)
+        self.fc = nn.Linear(nfeat, ncls)
+
+    def forward(self, x, tau=1.0, return_sel=False):
+        y = self.stem(x)
+        sel = []
+        for d, b in zip(self.downs, self.blocks):
+            y, w, _ = d(y, tau)
+            sel.append(w.argmax(1))
+            y = b(y)
+        f = self.feat(y)
+        out = self.fc(f.mean((2, 3)) if self.pool == "mean" else f.amax((2, 3)))
+        return (out, tuple(sel)) if return_sel else out
+
+
+def build_classifier(name, ncls, cin=1, **kw):
+    equiv, sel, head = MODELS[name]
+    return LPSClassifier(ncls, equiv, sel, head, cin=cin, **kw)
+
+
+# ------------------------------------------------------------------ invariant-first classifier (MSTAR)
+# Real SLC data is speckled: the per-pixel phase is random, so stacking complex convolutions with
+# phase-preserving activations keeps summing random phasors and learns slowly (MSTAR: ~30 % after
+# 500 steps vs ~76 % for a real CNN on |z|). "Invariant-first" computes exact phase invariants in the
+# first layer (Hermitian / coherency features of a learned complex filter bank) and continues with a
+# real CNN whose downsampling is a real LPS. Exact U(1) invariance (the stem output is invariant) and
+# exact circular-shift invariance (circular convs, LPS, global mean).
+
+
+def _rconv(cin, cout, k=3):
+    return nn.Conv2d(cin, cout, k, padding=k // 2, padding_mode="circular", bias=False)
+
+
+class RBlock(nn.Module):
+    def __init__(self, cin, cout):
+        super().__init__()
+        self.net = nn.Sequential(_rconv(cin, cout), nn.BatchNorm2d(cout), nn.ReLU(),
+                                 _rconv(cout, cout), nn.BatchNorm2d(cout), nn.ReLU())
+
+    def forward(self, x):
+        return self.net(x)
+
+
+class RealLPSDown(nn.Module):
+    """LPS on real feature maps: shift-invariant selector (circular convs + global mean)."""
+
+    def __init__(self, c):
+        super().__init__()
+        self.sel = nn.Sequential(_rconv(c, c), nn.ReLU(), _rconv(c, 1))
+
+    def forward(self, x, tau):
+        B = x.shape[0]
+        comps = torch.stack([x[:, :, dy::2, dx::2] for dy, dx in OFFSETS])       # (4,B,C,h,w)
+        logits = self.sel(comps.flatten(0, 1)).mean((1, 2, 3)).view(4, B).T
+        w = F.gumbel_softmax(logits, tau=tau, hard=False) if self.training else F.one_hot(logits.argmax(1), 4).to(x.dtype)
+        return torch.einsum("bk,kbchw->bchw", w.to(x.dtype), comps), w, logits
+
+
+class InvStem(nn.Module):
+    """amp : log-amplitude |z| (phase discarded; invariant)
+       reim: [Re z, Im z] as two real channels (common practice; NOT phase-invariant)
+       herm: complex 5x5 filter bank a = K*z, then zero-lag Hermitian features (MLP of Re/Im a_i conj(a_j))
+       coh : same filter bank, normalised coherency + log power (Coherency module)"""
+
+    def __init__(self, kind, cin=1, r=8, cout=32):
+        super().__init__()
+        self.kind = kind
+        if kind in ("herm", "coh"):
+            self.bank = CConv(cin, r, 5, bias=False)
+            self.inv = (Hermitian(r, 8, cout, 64, ((0, 0),)) if kind == "herm"
+                        else Coherency(r, 8, cout, 64, log_power=True))
+            self.out = cout
+        else:
+            self.out = cin if kind == "amp" else 2 * cin
+
+    def forward(self, z):
+        if self.kind == "amp":
+            return z.abs()
+        if self.kind == "reim":
+            return torch.cat([z.real, z.imag], 1)
+        return self.inv(self.bank(z))
+
+
+class InvClassifier(nn.Module):
+    def __init__(self, ncls, stem, cin=1, c=32, levels=3):
+        super().__init__()
+        self.stem = InvStem(stem, cin)
+        chans = [c * 2 ** min(i, 2) for i in range(levels + 1)]
+        self.bn0 = nn.BatchNorm2d(self.stem.out)
+        self.b0 = RBlock(self.stem.out, chans[0])
+        self.downs = nn.ModuleList(RealLPSDown(chans[i]) for i in range(levels))
+        self.blocks = nn.ModuleList(RBlock(chans[i], chans[i + 1]) for i in range(levels))
+        self.fc = nn.Linear(chans[-1], ncls)
+
+    def forward(self, x, tau=1.0, return_sel=False):
+        y = self.b0(self.bn0(self.stem(x)))
+        sel = []
+        for d, b in zip(self.downs, self.blocks):
+            y, w, _ = d(y, tau)
+            sel.append(w.argmax(1))
+            y = b(y)
+        out = self.fc(y.mean((2, 3)))
+        return (out, tuple(sel)) if return_sel else out
+
+
+INV_MODELS = {"Real-Amp": "amp", "Real-ReIm": "reim", "Inv-Herm": "herm", "Inv-Coh": "coh"}
+_build_classifier_complex = build_classifier
+
+
+def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (extends the complex-only builder above)
+    if name in INV_MODELS:
+        return InvClassifier(ncls, INV_MODELS[name], cin=cin)
+    return _build_classifier_complex(name, ncls, cin=cin, **kw)

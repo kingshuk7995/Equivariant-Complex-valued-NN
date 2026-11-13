@@ -1,0 +1,153 @@
+# Real-world test: MSTAR SAR target recognition
+
+The professor asked for real-world usage, not only mathematics. The ALOS-2 / PolSF source server (IETR) did not respond on 2026-11-13, so this test uses MSTAR instead. MSTAR is the standard real SAR automatic-target-recognition benchmark.
+
+Full tables: [results/MSTAR_RESULTS.md](results/MSTAR_RESULTS.md). Raw rows: `results/results_v2.jsonl`.
+
+## Setup
+
+**Data**
+- 10 vehicle classes of single-look complex X-band chips.
+- Train on the 17° depression angle (3,671 chips), test on 15° (3,203 chips). This is the standard SOC split.
+- Source: Kaggle dataset `scream11/mstar-complex-mat`, which stores magnitude and phase. We rebuild `z = |z|·e^{j∠z}`.
+- 128 px centre crop, compressed by `log1p(|z|/s)·e^{j∠z}` (phase-equivariant); the network sees the central 96 px.
+
+**Models.** Every model ends in a real CNN with real LPS downsampling (`train/models.py:InvClassifier`), except the last two rows.
+
+| name | input to the real CNN | phase invariance |
+|---|---|---|
+| Real-Amp | \|z\| | exact (phase discarded) |
+| Real-ReIm | [Re z, Im z]: common practice | none |
+| Real-ReIm+phaug | same, trained with a random global phase | learned only |
+| Inv-Herm | complex 5×5 filter bank → zero-lag Hermitian/Gram features | exact |
+| Inv-Coh | complex 5×5 filter bank → normalised coherency + log power | exact |
+| P-Norm | fully complex LPS network, paper-style backbone | none |
+| G-Norm/H0 | fully complex LPS network, the proposal's phase-equivariant backbone | exact (in exact arithmetic) |
+
+**Training**
+- 3,000 steps, batch 64, AdamW + OneCycle, Gumbel τ annealed from 1 to 0.05.
+- 3 seeds each.
+- Each model trains on 100 % and on 20 % of the training chips. P-Norm and G-Norm/H0 ran at 100 % only.
+- 36 runs in total:
+  - Kaggle T4, 2 shards, about 5 h each;
+  - local RTX 5060, 1 shard.
+
+**Tests.** Each test applies a real acquisition nuisance to every test chip. Evaluation runs in strict float32.
+
+| test | physical meaning | simulation |
+|---|---|---|
+| phase cons | absolute phase = range mod λ, which is arbitrary | random global phase per chip |
+| crop ±k | target not centred in the chip | crop window moved by k px in a random direction (a real, non-circular displacement) |
+| circ cons | the LPS theory case | circular roll |
+| Dopp k axN | residual Doppler / frequency offset | linear phase ramp of k frequency bins along image axis N |
+
+"cons" is the share of test chips whose predicted class stays the same.
+
+## Results (mean ± std over 3 seeds)
+
+**100 % of the training chips**
+
+| model | acc | phase cons | crop ±8 cons | circ cons | Dopp 1 cons (ax0 / ax1) | Dopp 4 acc (ax0 / ax1) |
+|---|---|---|---|---|---|---|
+| **Real-Amp** | **92.1 ± 0.9** | 100 | 96.3 | 100 | 100 / 100 | **92.1 / 92.1** |
+| Real-ReIm | 84.5 ± 0.5 | 96.3 ± 0.4 | 95.4 | 100 | 95.9 / 96.0 | 47.4 / 89.5 |
+| Real-ReIm+phaug | 84.6 ± 0.6 | 96.8 ± 0.3 | 95.1 | 100 | 96.3 / 96.5 | 48.5 / 88.7 |
+| Inv-Herm | 85.0 ± 0.5 | **100** | 95.1 | 100 | 97.3 / 98.5 | 48.5 / 89.1 |
+| Inv-Coh | 84.8 ± 0.8 | **100** | 95.0 | 100 | 98.7 / 98.1 | 58.0 / 90.6 |
+| P-Norm | 68.6 ± 1.2 | 93.2 ± 0.8 | 92.5 | 100 | 87.7 / 91.4 | 28.0 / 74.1 |
+| G-Norm/H0 | 29.9 ± 3.7 | 97.6 ± 3.5 (100 in float64) | 89.6 | 97.5 | 86.2 / 85.8 | 27.4 / 28.9 |
+
+**20 % of the training chips**
+
+| model | acc | phase cons | crop ±8 cons | Dopp 4 acc (ax0 / ax1) |
+|---|---|---|---|---|
+| **Real-Amp** | **82.1 ± 2.2** | 100 | 93.5 | 82.1 / 82.1 |
+| Real-ReIm | 72.1 ± 1.0 | 89.3 ± 1.4 | 91.0 | 38.7 / 80.4 |
+| Real-ReIm+phaug | 75.0 ± 1.0 | 96.1 ± 0.6 | 94.0 | 41.9 / 83.2 |
+| Inv-Herm | 69.7 ± 2.1 | **100** | 93.0 | 38.3 / 77.0 |
+| Inv-Coh | 73.8 ± 2.4 | **100** | 93.1 | 42.8 / 80.1 |
+
+## Findings
+
+### 1. The amplitude-only network is the best model on MSTAR
+
+- Real-Amp reaches 92.1 %, about 7 points above every model that uses phase, and leads by 7–10 points with 20 % of the data.
+- It is also trivially immune to global phase and to Doppler, since |z| does not change under either.
+
+For single-channel MSTAR, the class is carried by the amplitude pattern (target shape and shadow). The single-look phase is speckle and acts as a nuisance input. In this benchmark, no phase-using architecture we tried turned phase into accuracy. This is the most important honest result. The case for complex/equivariant processing has to come from data where phase *between channels* carries information (PolSAR, InSAR), not from single-channel SLC classification.
+
+### 2. Among models that use phase, exact invariance comes at no cost and augmentation does not reach it
+
+- Inv-Herm and Inv-Coh match the standard Re/Im CNN in accuracy: 85.0 / 84.8 vs 84.5 %.
+- They are exactly invariant to the arbitrary absolute phase: 100 % consistency, with a logit change of about 2e-6, i.e. float noise.
+- The usual Re/Im network changes its answer on 3.7 % of the chips (10.7 % with 20 % data) when only the absolute phase changes, which carries no physical meaning.
+- Random-phase augmentation improves this only to 96.8 % (96.1 % with 20 % data).
+
+Exact invariance is a guarantee; augmentation only approximates it, even when the augmentation is exactly the transformation tested.
+
+### 3. The LPS circular-shift guarantee does not carry over to real target displacement
+
+- Every model with LPS downsampling has 100 % circular-roll consistency, as the theory says.
+- When the target really moves inside the chip (crop window moved by ±8 px), every model loses about 4–5 %: 95–96 % consistency, with about the same spread across models.
+
+Real displacement brings in new content at the borders, so the guarantee does not apply. This qualifies the proposal's shift claims: they hold for circular shifts, not for the displacement that occurs in practice.
+
+### 4. Residual Doppler is the nuisance that matters most for phase-using models
+
+- A 4-bin linear phase ramp along image axis 0 roughly halves the accuracy of every phase-using model:
+  - 47–58 % at 100 % data;
+  - 28 % for P-Norm.
+- The same ramp along axis 1 costs only 2–10 points.
+- Inv-Coh is the most robust phase-using model: 58.0 vs 47–48 % for the others.
+- None of the phase-using models is protected: no model here is Doppler-invariant except Real-Amp.
+
+This backs the proposal's concern that frequency offsets break phase-based features, which is the motivation for the coherence-gated Doppler canonicalisation (checks 07–09). The fix was not tested on real data here.
+
+### 5. Fully complex LPS networks fail on speckled real data
+
+- P-Norm reaches 68.6 % and G-Norm/H0 29.9 %, against 84–92 % for the networks that make real features first.
+- Random per-pixel phase makes complex convolutions sum random phasors. The network then cannot build intensity-like features before its first nonlinearity, and bias-free MagNorm/modReLU (the G-backbone) makes this worse.
+- Ablations at 500 steps (learning rate, pooling, stem size, width, near-hard selection) did not fix it. Taking the invariant first did.
+
+**G-Norm/H0 is exactly invariant, but numerically fragile.** In float32 its phase consistency is 93.6 % / 100 % / 99.3 % for seeds 0 / 1 / 2, and its relative logit change reaches 98 %. In float64 it is 100 % on all 3 seeds, with a logit change of about 4e-6 ([checks/gnorm_f64.txt](checks/gnorm_f64.txt)). So the architecture is exactly invariant, but the trained (mostly dead) network amplifies rounding error enormously: about 1e-7 rounding becomes about 1 in the logits, i.e. roughly 1e7×. Evidence: the same weights score 30.5 % on a Kaggle T4 and 26.0 % on the local GPU for seed 0. Proposal-level claims of "exact" phase invariance should therefore state the arithmetic precision and how well conditioned the trained network is.
+
+## What this means for the proposal
+
+1. **Use invariant-first, not fully complex.** On real SLC data the proposal's fully complex backbone does not learn. Computing Hermitian/coherency invariants first and then using a real LPS CNN works, and keeps exact phase invariance.
+2. **The real-world value is guaranteed robustness, not accuracy.** On MSTAR, phase gave no accuracy gain. What the invariant design adds is robustness that is guaranteed rather than learned, in a setting where the standard practice (Re/Im input with augmentation) fails on 3–4 % of the chips.
+3. **Choose a dataset where phase matters.** The single-channel MSTAR test is a lower bound: amplitude already contains the class information. The proposal's main experiment should use multi-channel data (PolSAR or InSAR coherence), where cross-channel Hermitian terms hold information that amplitude does not. That is the PolSF/ALOS-2 step (item 1), still waiting on the IETR server.
+4. **Doppler is the open problem.** Global phase and circular shifts are solved by construction. Residual Doppler is not, and it costs phase-using models up to 40 points.
+
+## Evaluation correction (v1 → v2)
+
+The first evaluation (v1, kept in `mstar.py:_evaluate`, table in `results/MSTAR_RESULTS_v1.md`) drew the Doppler axis once per seed for all chips:
+- seed 0 always got one axis, and seeds 1–2 the other;
+- that produced a ±23 % std in "Doppler 4 bins" that came from the evaluation, not the models.
+
+`mstar.py reeval` re-evaluated all 36 saved `final.pt` files with `_evaluate_v2`:
+- both axes on every chip, reported separately;
+- one fixed set of nuisances for every model;
+- plus tie and logit-deviation diagnostics.
+
+Clean accuracy is identical between v1 and v2 for every model except G-Norm/H0 (see finding 5).
+
+## Files
+
+| file | what |
+|---|---|
+| `mstar.py` | `prepare`, `grid [--shard i/n]`, `reeval`, `summarize` (restartable: checkpoint every 250 steps; finished runs skipped) |
+| `kaggle_runner.py`, `kaggle_push.sh` | run grid shards as private Kaggle T4 kernels (code goes up as a private dataset) and `fetch` the results back |
+| `checks/gnorm_f64.py`, `.txt` | float32 vs float64 phase test of G-Norm/H0 (all 3 seeds), with Inv-Herm as a control. A 15-min timeout cut the control after seed 0 (f32 + f64) and seed 1 (f32); all three rows show 100 %, with a logit deviation of 3e-7 to 3e-6 |
+| `results/results.jsonl` | 36 training runs, v1 metrics + training time |
+| `results/results_v2.jsonl` | the same 36 runs, v2 metrics |
+| `results/MSTAR_RESULTS.md` | v2 tables (`MSTAR_RESULTS_v1.md`: v1) |
+| `kaggle_out/` | Kaggle kernel logs and the 24 Kaggle-trained weights (git-ignored) |
+
+**Reproduce**
+```
+kaggle datasets download scream11/mstar-complex-mat -p experiments/mstar/data --unzip
+export MSTAR_OUT=experiments/mstar/results
+uv run python experiments/mstar/mstar.py prepare
+uv run python experiments/mstar/mstar.py grid --shard 0/1         # or: bash experiments/mstar/kaggle_push.sh push
+uv run python experiments/mstar/mstar.py summarize
+```

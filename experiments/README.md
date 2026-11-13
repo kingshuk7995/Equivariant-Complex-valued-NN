@@ -22,9 +22,46 @@ Code for the six follow-up items proposed after the v3 check. Two entry points, 
 
 Tables: `results/LOCAL_RESULTS.md` and `realdata/results/REALDATA_RESULTS.md` (auto-generated).
 
+## Real-world test on MSTAR (`mstar/`)
+
+This was added because the course asks for real-world usage, and the ALOS-2 / PolSF source server (IETR) was unreachable on 2026-11-13.
+
+**Task.** MSTAR is the standard real SAR automatic-target-recognition benchmark:
+- single-look complex X-band chips, 10 vehicle classes;
+- train on 17° depression angle (3,671 chips), test on 15° (3,203 chips);
+- data from the Kaggle dataset `scream11/mstar-complex-mat`, which stores magnitude and phase.
+
+**Models:**
+- real-CNN + real-LPS classifiers (`train/models.py:InvClassifier`): Real-Amp, Real-ReIm, Real-ReIm+phaug, and the invariant-first Inv-Herm and Inv-Coh;
+- fully complex LPS networks (`LPSClassifier`): P-Norm and G-Norm/H0.
+
+All models train on 100 % and 20 % of the training chips, except the fully complex ones, which ran at 100 % only. Each configuration ran with 3 seeds, 36 runs in total, finished on Kaggle plus the local GPU.
+
+**Results and findings: see [mstar/README.md](mstar/README.md).** In short:
+- The amplitude-only CNN is best: 92.1 %.
+- Invariant-first matches Re/Im accuracy (85 %) with exact phase invariance. Re/Im reaches 96.3 % consistency, 96.8 % with augmentation.
+- Fully complex LPS networks fail on speckled real data.
+- Residual Doppler is the nuisance that remains unsolved.
+
+**Tests.** Each test applies a real acquisition nuisance:
+
+| nuisance | what it is physically | how it is simulated |
+|---|---|---|
+| global phase | range to the target modulo the ~3 cm wavelength | random phase per chip |
+| target displacement | target not centred in the chip | crop window moved by 2, 4 or 8 px (a non-circular shift) |
+| residual Doppler | frequency offset | modulation by 1, 2 or 4 bins |
+
+Evaluation runs in strict float32.
+
+**How to run:**
+- **Local:** `uv run python experiments/mstar/mstar.py prepare && uv run python experiments/mstar/mstar.py grid [--shard i/n]`, then `summarize`. The data comes from `kaggle datasets download scream11/mstar-complex-mat -p experiments/mstar/data --unzip`.
+- **Kaggle:** `bash experiments/mstar/kaggle_push.sh push|status|fetch`. The code goes up as a private dataset, and each shard runs as a private T4 kernel on your own account. `fetch` merges the shard results into `mstar/results/` and writes `MSTAR_RESULTS.md`.
+
+**Restarts.** Runs checkpoint every 250 steps and resume. Finished runs are skipped. A Kaggle shard can continue from its previous version's output with `RESUME=1`.
+
 ## Changes to `train/` (additive, defaults unchanged)
 
-- `models.py`: `Coherency` projection (`coh`, `cohl`), the new model names in `MODELS`, and a `lowpass` dtype fix so float64 evaluation works.
+- `models.py`: `Coherency` projection (`coh`, `cohl`), the new model names in `MODELS`, a `lowpass` dtype fix so float64 evaluation works, and `LPSClassifier` / `build_classifier` for MSTAR.
 - `data.py`: `n_classes` (5 drops the improper class) and `texture_shape`.
 - `train.py`:
   - `--n-classes`;

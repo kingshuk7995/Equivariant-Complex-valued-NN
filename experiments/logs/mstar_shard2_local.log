@@ -1,0 +1,87 @@
+grid shard 2/3: 12 configs, 12 to run, device cuda
+/home/kp/development/Equivariant-Complex-valued-NN/.venv/lib/python3.13/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+    Real-ReIm+phaug__f1.0__s0__st3000 step 0 loss 2.3032
+    Real-ReIm+phaug__f1.0__s0__st3000 step 500 loss 0.0996
+    Real-ReIm+phaug__f1.0__s0__st3000 step 1000 loss 0.0091
+    Real-ReIm+phaug__f1.0__s0__st3000 step 1500 loss 0.0054
+    Real-ReIm+phaug__f1.0__s0__st3000 step 2000 loss 0.0128
+    Real-ReIm+phaug__f1.0__s0__st3000 step 2500 loss 0.0015
+  Real-ReIm+phaug__f1.0__s0__st3000: acc 84.55 | phase cons 96.72 | crop8 cons 94.66 | dopp2 cons 92.79 (427 s)
+    P-Norm__f1.0__s0__st3000 step 0 loss 2.4166
+    P-Norm__f1.0__s0__st3000 step 500 loss 1.3938
+    P-Norm__f1.0__s0__st3000 step 1000 loss 0.4841
+    P-Norm__f1.0__s0__st3000 step 1500 loss 0.3330
+    P-Norm__f1.0__s0__st3000 step 2000 loss 0.2386
+    P-Norm__f1.0__s0__st3000 step 2500 loss 0.1666
+  P-Norm__f1.0__s0__st3000: acc 69.90 | phase cons 92.66 | crop8 cons 92.19 | dopp2 cons 64.00 (1124 s)
+    Real-ReIm__f0.2__s0__st3000 step 0 loss 2.3134
+    Real-ReIm__f0.2__s0__st3000 step 500 loss 0.1347
+    Real-ReIm__f0.2__s0__st3000 step 1000 loss 0.0013
+    Real-ReIm__f0.2__s0__st3000 step 1500 loss 0.0360
+    Real-ReIm__f0.2__s0__st3000 step 2000 loss 0.0012
+    Real-ReIm__f0.2__s0__st3000 step 2500 loss 0.0021
+  Real-ReIm__f0.2__s0__st3000: acc 71.09 | phase cons 91.95 | crop8 cons 92.19 | dopp2 cons 79.05 (425 s)
+    Inv-Coh__f0.2__s0__st3000 step 0 loss 2.2887
+    Inv-Coh__f0.2__s0__st3000 step 500 loss 0.0238
+    Inv-Coh__f0.2__s0__st3000 step 1000 loss 0.0012
+    Inv-Coh__f0.2__s0__st3000 step 1500 loss 0.0007
+    Inv-Coh__f0.2__s0__st3000 step 2000 loss 0.0014
+    Inv-Coh__f0.2__s0__st3000 step 2500 loss 0.0010
+  Inv-Coh__f0.2__s0__st3000: acc 71.50 | phase cons 100.00 | crop8 cons 93.32 | dopp2 cons 82.27 (655 s)
+    Real-ReIm+phaug__f1.0__s1__st3000 step 0 loss 2.3028
+    Real-ReIm+phaug__f1.0__s1__st3000 step 500 loss 0.1370
+    Real-ReIm+phaug__f1.0__s1__st3000 step 1000 loss 0.0208
+    Real-ReIm+phaug__f1.0__s1__st3000 step 1500 loss 0.0065
+    Real-ReIm+phaug__f1.0__s1__st3000 step 2000 loss 0.0030
+    Real-ReIm+phaug__f1.0__s1__st3000 step 2500 loss 0.0016
+  Real-ReIm+phaug__f1.0__s1__st3000: acc 85.17 | phase cons 97.47 | crop8 cons 95.19 | dopp2 cons 94.60 (425 s)
+    P-Norm__f1.0__s1__st3000 step 0 loss 2.4079
+    P-Norm__f1.0__s1__st3000 step 500 loss 1.2943
+    P-Norm__f1.0__s1__st3000 step 1000 loss 0.5696
+    P-Norm__f1.0__s1__st3000 step 1500 loss 0.5582
+    P-Norm__f1.0__s1__st3000 step 2000 loss 0.2153
+    P-Norm__f1.0__s1__st3000 step 2500 loss 0.0999
+  P-Norm__f1.0__s1__st3000: acc 67.69 | phase cons 93.66 | crop8 cons 92.69 | dopp2 cons 70.28 (1123 s)
+    Real-ReIm__f0.2__s1__st3000 step 0 loss 2.3028
+    Real-ReIm__f0.2__s1__st3000 step 500 loss 0.0132
+    Real-ReIm__f0.2__s1__st3000 step 1000 loss 0.0012
+    Real-ReIm__f0.2__s1__st3000 step 1500 loss 0.0202
+    Real-ReIm__f0.2__s1__st3000 step 2000 loss 0.0008
+    Real-ReIm__f0.2__s1__st3000 step 2500 loss 0.0006
+  Real-ReIm__f0.2__s1__st3000: acc 72.21 | phase cons 88.85 | crop8 cons 90.70 | dopp2 cons 68.62 (425 s)
+    Inv-Coh__f0.2__s1__st3000 step 0 loss 2.3534
+    Inv-Coh__f0.2__s1__st3000 step 500 loss 0.0199
+    Inv-Coh__f0.2__s1__st3000 step 1000 loss 0.0690
+    Inv-Coh__f0.2__s1__st3000 step 1500 loss 0.0010
+    Inv-Coh__f0.2__s1__st3000 step 2000 loss 0.0004
+    Inv-Coh__f0.2__s1__st3000 step 2500 loss 0.0007
+  Inv-Coh__f0.2__s1__st3000: acc 73.49 | phase cons 100.00 | crop8 cons 93.57 | dopp2 cons 83.95 (656 s)
+    Real-ReIm+phaug__f1.0__s2__st3000 step 0 loss 2.2665
+    Real-ReIm+phaug__f1.0__s2__st3000 step 500 loss 0.2312
+    Real-ReIm+phaug__f1.0__s2__st3000 step 1000 loss 0.0250
+    Real-ReIm+phaug__f1.0__s2__st3000 step 1500 loss 0.0240
+    Real-ReIm+phaug__f1.0__s2__st3000 step 2000 loss 0.0013
+    Real-ReIm+phaug__f1.0__s2__st3000 step 2500 loss 0.0005
+  Real-ReIm+phaug__f1.0__s2__st3000: acc 83.98 | phase cons 97.10 | crop8 cons 94.91 | dopp2 cons 94.07 (425 s)
+    P-Norm__f1.0__s2__st3000 step 0 loss 2.3840
+    P-Norm__f1.0__s2__st3000 step 500 loss 1.0963
+    P-Norm__f1.0__s2__st3000 step 1000 loss 0.7507
+    P-Norm__f1.0__s2__st3000 step 1500 loss 0.4295
+    P-Norm__f1.0__s2__st3000 step 2000 loss 0.2373
+    P-Norm__f1.0__s2__st3000 step 2500 loss 0.1336
+  P-Norm__f1.0__s2__st3000: acc 68.19 | phase cons 92.66 | crop8 cons 92.57 | dopp2 cons 75.27 (1124 s)
+    Real-ReIm__f0.2__s2__st3000 step 0 loss 2.2873
+    Real-ReIm__f0.2__s2__st3000 step 500 loss 0.0193
+    Real-ReIm__f0.2__s2__st3000 step 1000 loss 0.0052
+    Real-ReIm__f0.2__s2__st3000 step 1500 loss 0.0011
+    Real-ReIm__f0.2__s2__st3000 step 2000 loss 0.0007
+    Real-ReIm__f0.2__s2__st3000 step 2500 loss 0.0004
+  Real-ReIm__f0.2__s2__st3000: acc 73.03 | phase cons 89.48 | crop8 cons 91.20 | dopp2 cons 72.24 (425 s)
+    Inv-Coh__f0.2__s2__st3000 step 0 loss 2.2909
+    Inv-Coh__f0.2__s2__st3000 step 500 loss 0.0105
+    Inv-Coh__f0.2__s2__st3000 step 1000 loss 0.0033
+    Inv-Coh__f0.2__s2__st3000 step 1500 loss 0.0014
+    Inv-Coh__f0.2__s2__st3000 step 2000 loss 0.0004
+    Inv-Coh__f0.2__s2__st3000 step 2500 loss 0.0005
+  Inv-Coh__f0.2__s2__st3000: acc 76.33 | phase cons 100.00 | crop8 cons 92.85 | dopp2 cons 80.05 (656 s)

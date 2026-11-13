@@ -1,0 +1,454 @@
+"""Real-world test: SAR automatic target recognition on MSTAR complex chips.
+
+Data: MSTAR public release (10 vehicle classes, X-band, single-look complex chips), from the
+Kaggle dataset scream11/mstar-complex-mat (magnitude + phase per chip). Standard SOC protocol:
+train on 17 deg depression angle (3,671 chips), test on 15 deg (3,203 chips).
+
+Why this is the right real-world check: in SAR ATR the nuisances are exactly the proposal's group.
+  * global phase  : the absolute phase of a chip depends on the range to the target modulo the
+                    wavelength (~3 cm at X-band) — physically arbitrary;
+  * translation   : the target is not exactly centred in the chip (here: NON-circular crop shifts,
+                    i.e. a real displacement, not the circular shift the theory covers);
+  * Doppler       : a residual frequency offset = a linear phase ramp (modulation).
+
+Preprocessing (phase-equivariant): centre 128x128, amplitude compression
+z -> log(1 + |z|/s) e^{j arg z} with s = training RMS amplitude; the network sees the centre 96x96.
+
+Models (train/models.py). All have 3 LPS downsamplings and a global mean, so they are exactly
+circular-shift invariant:
+  Real-Amp         real CNN on |z| (phase discarded)                         phase-invariant
+  Real-ReIm        real CNN on [Re z, Im z] (common practice)                NOT phase-invariant
+  Real-ReIm+phaug  same, trained with random global-phase augmentation       learned invariance
+  Inv-Herm         complex 5x5 filter bank -> zero-lag Hermitian features -> real CNN   exact invariance
+  Inv-Coh          complex 5x5 filter bank -> normalised coherency + log power -> real CNN
+  P-Norm, G-Norm/H0  fully complex LPS networks (paper-style / proposal backbone); on speckled SLC
+                   they learn very slowly (~30 % after 500 steps) — kept, 100 % data only, as a
+                   documented negative result.
+Training fractions 100 % and 20 % of the 17-deg chips (same number of steps).
+
+Test metrics (15 deg):
+  acc               clean accuracy
+  phase_acc/_cons   accuracy with a random global phase per chip / share of unchanged predictions
+  crop{k}_acc/_cons crop window shifted by k px (random direction, k = 2, 4, 8): real displacement
+  circ_cons         prediction unchanged under a circular roll (theory sanity: 100 % for LPS)
+  dopp{k}_acc/_cons modulation by k bins (k = 1, 2, 4) along a random axis
+  sel_flip          share of chips whose LPS choice changes under the random phase
+
+Restartable: every run checkpoints each 250 steps (ckpt/<run>/last.pt) and resumes; finished
+runs (in results.jsonl) are skipped. Shard the grid over several machines with --shard i/n.
+
+Usage:
+  python mstar.py prepare                      # build the cache (once)
+  python mstar.py grid [--shard 0/2] [--steps 3000]
+  python mstar.py reeval                       # re-evaluate all saved final.pt with evaluation v2
+  python mstar.py summarize                    # -> MSTAR_RESULTS.md (v2) or MSTAR_RESULTS_v1.md
+Env: MSTAR_DIR (folder containing the .mat tree), MSTAR_OUT (results folder), CODE_ROOT (repo root).
+"""
+
+import argparse
+import glob
+import json
+import math
+import os
+import sys
+import time
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CODE_ROOT = os.environ.get("CODE_ROOT", os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.join(CODE_ROOT, "train"))
+from models import build_classifier  # noqa: E402
+
+MSTAR_DIR = os.environ.get("MSTAR_DIR", os.path.join(HERE, "data"))
+OUT = os.environ.get("MSTAR_OUT", os.path.join(HERE, "results"))
+CLASSES = ["2S1", "BMP2", "BRDM_2", "BTR70", "BTR_60", "D7", "T62", "T72", "ZIL131", "ZSU_23_4"]
+FULL, CROP = 128, 96
+MODELS = ["Real-Amp", "Real-ReIm", "Real-ReIm+phaug", "Inv-Herm", "Inv-Coh", "P-Norm", "G-Norm/H0"]
+COMPLEX_ONLY_FULL = {"P-Norm", "G-Norm/H0"}       # slow learners: 100 % data only
+FRACS = [1.0, 0.2]
+SEEDS = [0, 1, 2]
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+# ----------------------------------------------------------------- data
+
+
+def prepare():
+    cache = os.path.join(OUT, "mstar_cache.npz")
+    if os.path.exists(cache):
+        print(f"cache exists: {cache}")
+        return
+    import scipy.io
+    files = sorted(glob.glob(os.path.join(MSTAR_DIR, "**", "*.mat"), recursive=True))
+    if not files:
+        sys.exit(f"no .mat files under {MSTAR_DIR}")
+    X, y, dep, az = [], [], [], []
+    skipped = 0
+    for f in files:
+        parts = f.replace("\\", "/").split("/")
+        cls = next((p for p in parts if p in CLASSES), None)
+        deg = next((p for p in parts if p.endswith("_DEG")), None)
+        if cls is None or deg is None:
+            skipped += 1
+            continue
+        m = scipy.io.loadmat(f)
+        z = m["magnitude"].astype(np.float32) * np.exp(1j * m["phase"].astype(np.float32))
+        H, W = z.shape
+        if H < FULL or W < FULL:
+            skipped += 1
+            continue
+        r0, c0 = (H - FULL) // 2, (W - FULL) // 2
+        X.append(z[r0:r0 + FULL, c0:c0 + FULL].astype(np.complex64))
+        y.append(CLASSES.index(cls))
+        dep.append(int(deg.split("_")[0]))
+        az.append(float(np.asarray(m.get("azimuth_deg", [[np.nan]])).ravel()[0]))
+    os.makedirs(OUT, exist_ok=True)
+    np.savez(cache + ".tmp.npz", X=np.stack(X), y=np.array(y), dep=np.array(dep), az=np.array(az))
+    os.replace(cache + ".tmp.npz", cache)
+    print(f"cached {len(X)} chips ({skipped} skipped): " +
+          ", ".join(f"{d} deg: {int((np.array(dep) == d).sum())}" for d in sorted(set(dep))))
+
+
+def load():
+    d = np.load(os.path.join(OUT, "mstar_cache.npz"))
+    X, y, dep = d["X"], d["y"], d["dep"]
+    tr, te = dep == 17, dep == 15
+    s = np.sqrt(np.mean(np.abs(X[tr]) ** 2))
+    Xc = np.log1p(np.abs(X) / s) * np.exp(1j * np.angle(X))           # phase-equivariant compression
+    Xt = torch.as_tensor(Xc.astype(np.complex64))[:, None]              # (n, 1, 128, 128)
+    yt = torch.as_tensor(y.astype(np.int64))
+    return Xt[tr], yt[tr], Xt[te], yt[te]
+
+
+def crop(x, dy=0, dx=0):
+    o = (FULL - CROP) // 2
+    return x[..., o + dy:o + dy + CROP, o + dx:o + dx + CROP]
+
+
+def rotate(x, phi):
+    return x * torch.polar(torch.ones_like(phi), phi)
+
+
+def modulate(x, k, axis):
+    n = torch.arange(CROP, device=x.device, dtype=torch.float32)
+    ph = 2 * math.pi * k * n / CROP
+    ph = ph[:, None] if axis == 0 else ph[None, :]
+    return x * torch.polar(torch.ones_like(ph), ph)
+
+
+# ----------------------------------------------------------------- train / eval
+
+
+def run_id(model, frac, seed, steps):
+    return f"{model.replace('/', '_')}__f{frac}__s{seed}__st{steps}"
+
+
+@torch.no_grad()
+def predict(model, x, bs=256):
+    model.eval()
+    ps, ss = [], []
+    for i in range(0, len(x), bs):
+        o, s = model(x[i:i + bs].to(DEV), return_sel=True)
+        ps.append(o.argmax(1).cpu())
+        ss.append(torch.stack(s, 1).cpu())
+    return torch.cat(ps), torch.cat(ss)
+
+
+def evaluate(model, Xte, yte, seed):
+    # strict float32 for evaluation: TF32 alone costs ~0.03 % phase consistency (item 6)
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        return _evaluate_v2(model, Xte, yte)
+    finally:
+        torch.backends.cudnn.allow_tf32 = True
+        torch.backends.cuda.matmul.allow_tf32 = True
+
+
+def _evaluate(model, Xte, yte, seed):
+    # v1 (used for the first grid; superseded by _evaluate_v2, kept for the record). Flaw: the
+    # Doppler axis was drawn once per seed for all chips, so 'dopp' mixed up the axis with the seed
+    # (seed 0 always got one axis, seeds 1-2 the other -> ±23 % std across seeds).
+    g = torch.Generator().manual_seed(1000 + seed)
+    xc = crop(Xte)
+    p0, s0 = predict(model, xc)
+    acc = lambda p: (p == yte).float().mean().item()
+    cons = lambda p: (p == p0).float().mean().item()
+    r = {"acc": acc(p0)}
+    phi = torch.rand(len(xc), 1, 1, 1, generator=g) * 2 * math.pi
+    pp, sp = predict(model, rotate(xc, phi))
+    r.update(phase_acc=acc(pp), phase_cons=cons(pp), sel_flip=(sp != s0).any(1).float().mean().item())
+    for k in (2, 4, 8):
+        ang = torch.rand(len(xc), generator=g) * 2 * math.pi
+        dy, dx = torch.round(k * torch.sin(ang)).long(), torch.round(k * torch.cos(ang)).long()
+        xs = torch.stack([crop(Xte[i], int(dy[i]), int(dx[i])) for i in range(len(Xte))])
+        ps, _ = predict(model, xs)
+        r[f"crop{k}_acc"], r[f"crop{k}_cons"] = acc(ps), cons(ps)
+    s = torch.randint(1, 16, (2,), generator=g).tolist()
+    pc, _ = predict(model, torch.roll(xc, s, (2, 3)))
+    r["circ_cons"] = cons(pc)
+    for k in (1, 2, 4):
+        ax = int(torch.randint(0, 2, (1,), generator=g))
+        pd, _ = predict(model, modulate(xc, k, ax))
+        r[f"dopp{k}_acc"], r[f"dopp{k}_cons"] = acc(pd), cons(pd)
+    return r
+
+
+@torch.no_grad()
+def predict_logits(model, x, bs=256):
+    model.eval()
+    os_, ss = [], []
+    for i in range(0, len(x), bs):
+        o, s = model(x[i:i + bs].to(DEV), return_sel=True)
+        os_.append(o.double().cpu())
+        ss.append(torch.stack(s, 1).cpu())
+    return torch.cat(os_), torch.cat(ss)
+
+
+EVAL_SEED = 1234   # v2: one fixed set of nuisances for every model and seed (paired comparison)
+TIE_REL = 1e-3     # top-2 logit gap below this (relative to the max |logit|) counts as a near-tie
+
+
+def _evaluate_v2(model, Xte, yte):
+    g = torch.Generator().manual_seed(EVAL_SEED)
+    xc = crop(Xte)
+    l0, s0 = predict_logits(model, xc)
+    p0 = l0.argmax(1)
+    acc = lambda p: (p == yte).float().mean().item()
+    cons = lambda p: (p == p0).float().mean().item()
+    top2 = l0.topk(2, 1).values
+    tie = (top2[:, 0] - top2[:, 1]) < TIE_REL * l0.abs().amax(1).clamp_min(1e-12)
+    r = {"acc": acc(p0), "eval": "v2", "n_pred_classes": int(p0.unique().numel()),
+         "tie_frac": tie.float().mean().item()}
+    phi = torch.rand(len(xc), 1, 1, 1, generator=g) * 2 * math.pi
+    lp, sp = predict_logits(model, rotate(xc, phi))
+    pp = lp.argmax(1)
+    flip = pp != p0
+    r.update(phase_acc=acc(pp), phase_cons=cons(pp), sel_flip=(sp != s0).any(1).float().mean().item(),
+             phase_flip_at_tie=(flip & tie).float().sum().item() / max(1, int(flip.sum())),
+             phase_logit_dev=((lp - l0).abs().amax(1) / l0.abs().amax(1).clamp_min(1e-12)).max().item())
+    for k in (2, 4, 8):
+        ang = torch.rand(len(xc), generator=g) * 2 * math.pi
+        dy, dx = torch.round(k * torch.sin(ang)).long(), torch.round(k * torch.cos(ang)).long()
+        xs = torch.stack([crop(Xte[i], int(dy[i]), int(dx[i])) for i in range(len(Xte))])
+        ps = predict_logits(model, xs)[0].argmax(1)
+        r[f"crop{k}_acc"], r[f"crop{k}_cons"] = acc(ps), cons(ps)
+    s = torch.randint(1, 16, (2,), generator=g).tolist()
+    r["circ_cons"] = cons(predict_logits(model, torch.roll(xc, s, (2, 3)))[0].argmax(1))
+    for k in (1, 2, 4):
+        a_, c_ = [], []
+        for ax in (0, 1):                      # both image axes, every chip, separately reported
+            pd = predict_logits(model, modulate(xc, k, ax))[0].argmax(1)
+            r[f"dopp{k}_ax{ax}_acc"], r[f"dopp{k}_ax{ax}_cons"] = acc(pd), cons(pd)
+            a_.append(acc(pd)); c_.append(cons(pd))
+        r[f"dopp{k}_acc"], r[f"dopp{k}_cons"] = sum(a_) / 2, sum(c_) / 2
+    return r
+
+
+def reeval():
+    """Re-evaluate every saved final.pt (local ckpt/ and kaggle_out/*/results/ckpt/) with _evaluate_v2.
+    Training metadata is copied from results.jsonl. Writes results_v2.jsonl; finished runs are skipped."""
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    old = {}
+    p1 = os.path.join(OUT, "results.jsonl")
+    if os.path.exists(p1):
+        old = {run_id(r["model"], r["frac"], r["seed"], r["steps"]): r for r in map(json.loads, open(p1))}
+    p2 = os.path.join(OUT, "results_v2.jsonl")
+    done = {run_id(r["model"], r["frac"], r["seed"], r["steps"]) for r in map(json.loads, open(p2))} \
+        if os.path.exists(p2) else set()
+    cks = {}
+    for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out")]:
+        for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
+            cks.setdefault(os.path.basename(os.path.dirname(f)), f)
+    names = {m.replace("/", "_"): m for m in MODELS}
+    todo = sorted(set(cks) - done)
+    print(f"reeval: {len(cks)} checkpoints, {len(todo)} to evaluate", flush=True)
+    if not todo:
+        return
+    _, _, Xte, yte = load()
+    for rid in todo:
+        mname, f_, s_, st_ = rid.split("__")
+        model_name, frac, seed, steps = names[mname], float(f_[1:]), int(s_[1:]), int(st_[2:])
+        model = build_classifier(model_name.replace("+phaug", ""), len(CLASSES)).to(DEV)
+        model.load_state_dict(torch.load(cks[rid], map_location=DEV, weights_only=True))
+        r = _evaluate_v2(model, Xte, yte)
+        meta = old.get(rid, {})
+        r.update(model=model_name, frac=frac, seed=seed, steps=steps,
+                 **{k: meta[k] for k in ("n_train", "train_s", "final_loss", "resumed_from", "device") if k in meta})
+        with open(p2, "a") as fh:
+            fh.write(json.dumps(r) + "\n")
+        print(f"  {rid}: acc {100 * r['acc']:.2f} | phase cons {100 * r['phase_cons']:.2f} (ties {100 * r['tie_frac']:.2f}) "
+              f"| dopp4 ax0/ax1 acc {100 * r['dopp4_ax0_acc']:.1f}/{100 * r['dopp4_ax1_acc']:.1f}", flush=True)
+
+
+def train_one(model_name, frac, seed, steps, bs, lr, data, results):
+    Xtr, ytr, Xte, yte = data
+    rid = run_id(model_name, frac, seed, steps)
+    ckdir = os.path.join(OUT, "ckpt", rid)
+    os.makedirs(ckdir, exist_ok=True)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    if frac < 1.0:  # class-stratified subset, fixed per seed
+        rng = np.random.default_rng(seed)
+        keep = np.concatenate([rng.permutation(np.flatnonzero(ytr.numpy() == c))[:max(1, int(round(frac * (ytr == c).sum().item())))]
+                               for c in range(len(CLASSES))])
+        Xtr, ytr = Xtr[keep], ytr[keep]
+    aug = model_name.endswith("+phaug")
+    model = build_classifier(model_name.replace("+phaug", ""), len(CLASSES)).to(DEV)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.1)
+    start, ck = 0, os.path.join(ckdir, "last.pt")
+    if os.path.exists(ck):
+        st = torch.load(ck, map_location=DEV, weights_only=True)
+        model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
+        torch.set_rng_state(st["rng_cpu"].cpu())
+        if DEV == "cuda":
+            torch.cuda.set_rng_state(st["rng_cuda"].cpu())
+        start = st["step"]
+        print(f"  resumed {rid} at step {start}", flush=True)
+    xtr_c = crop(Xtr).to(DEV)
+    ytr_d = ytr.to(DEV)
+    t0 = time.time()
+    model.train()
+    loss = torch.tensor(float("nan"))
+    for step in range(start, steps):
+        idx = torch.randint(0, len(xtr_c), (bs,), device=DEV)
+        xb = xtr_c[idx]
+        if aug:
+            xb = rotate(xb, torch.rand(bs, 1, 1, 1, device=DEV) * 2 * math.pi)
+        tau = max(0.05, 0.05 ** (step / steps))
+        loss = F.cross_entropy(model(xb, tau=tau), ytr_d[idx])
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+        opt.step()
+        sched.step()
+        if step % 500 == 0:
+            print(f"    {rid} step {step} loss {loss.item():.4f}", flush=True)
+        if (step + 1) % 250 == 0 and step + 1 < steps:
+            st = {"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                  "step": step + 1, "rng_cpu": torch.get_rng_state(),
+                  "rng_cuda": torch.cuda.get_rng_state() if DEV == "cuda" else torch.zeros(1)}
+            torch.save(st, ck + ".tmp")
+            os.replace(ck + ".tmp", ck)
+    train_s = time.time() - t0
+    torch.save(model.state_dict(), os.path.join(ckdir, "final.pt"))
+    r = evaluate(model, Xte, yte, seed)
+    r.update(model=model_name, frac=frac, seed=seed, steps=steps, n_train=len(Xtr),
+             train_s=round(train_s, 1), final_loss=loss.item(), resumed_from=start, device=torch.cuda.get_device_name() if DEV == "cuda" else "cpu")
+    with open(results, "a") as f:
+        f.write(json.dumps(r) + "\n")
+    print(f"  {rid}: acc {100 * r['acc']:.2f} | phase cons {100 * r['phase_cons']:.2f} | "
+          f"crop8 cons {100 * r['crop8_cons']:.2f} | dopp2 cons {100 * r['dopp2_cons']:.2f} ({train_s:.0f} s)", flush=True)
+
+
+def grid(a):
+    torch.backends.cudnn.allow_tf32 = True
+    torch.backends.cuda.matmul.allow_tf32 = True
+    results = os.path.join(OUT, "results.jsonl")
+    done = set()
+    if os.path.exists(results):
+        done = {run_id(r["model"], r["frac"], r["seed"], r["steps"]) for r in map(json.loads, open(results))}
+    configs = [(m, f, s) for s in SEEDS for f in FRACS for m in MODELS
+               if not (m in COMPLEX_ONLY_FULL and f < 1.0)]
+    i, n = map(int, a.shard.split("/"))
+    mine = [c for j, c in enumerate(configs) if j % n == i]
+    todo = [c for c in mine if run_id(*c, a.steps) not in done]
+    print(f"grid shard {i}/{n}: {len(mine)} configs, {len(todo)} to run, device {DEV}", flush=True)
+    if not todo:
+        return
+    data = load()
+    t_end = time.time() + a.max_hours * 3600
+    for m, f, s in todo:
+        if time.time() > t_end:
+            print("  time budget reached; rerun to continue", flush=True)
+            break
+        train_one(m, f, s, a.steps, a.bs, a.lr, data, results)
+
+
+def summarize():
+    # v2 rows (results_v2.jsonl from `reeval`, or grid rows evaluated with _evaluate_v2) take precedence;
+    # with no v2 rows at all, fall back to the v1 table.
+    p, p2 = os.path.join(OUT, "results.jsonl"), os.path.join(OUT, "results_v2.jsonl")
+    rows1 = [json.loads(l) for l in open(p)] if os.path.exists(p) else []
+    v2 = {run_id(r["model"], r["frac"], r["seed"], r["steps"]): r
+          for r in ([json.loads(l) for l in open(p2)] if os.path.exists(p2) else []) + [r for r in rows1 if r.get("eval") == "v2"]}
+    if not v2:
+        return summarize_v1(rows1)
+    rows = list(v2.values())
+    from collections import defaultdict
+    from statistics import mean, stdev
+    ms = lambda v: "–" if not v else (f"{100 * v[0]:.1f}" if len(v) == 1 else f"{100 * mean(v):.1f} ± {100 * stdev(v):.1f}")
+    L = ["# MSTAR results (real SAR, 10-class target recognition)", "",
+         "Train 17°, test 15° (SOC), 3,203 test chips. Mean ± std over 3 training seeds. Evaluation v2: the same "
+         "fixed nuisances for every model; strict float32. 'cons' = share of test chips whose predicted class is "
+         "unchanged by the nuisance; 'acc' = accuracy under it. Doppler: linear phase ramp of k frequency bins "
+         "along image axis 0 or 1. 'ties' = chips whose top-2 logits differ by < 0.1 % (argmax is then decided by "
+         "float rounding).", ""]
+    g = defaultdict(list)
+    for r in rows:
+        g[(r["frac"], r["model"])].append(r)
+    cols = [("acc", "acc"), ("phase cons", "phase_cons"), ("sel. flips", "sel_flip"),
+            ("crop ±2 cons", "crop2_cons"), ("crop ±8 acc", "crop8_acc"), ("crop ±8 cons", "crop8_cons"),
+            ("circ cons", "circ_cons"), ("Dopp 1 ax0 cons", "dopp1_ax0_cons"), ("Dopp 1 ax1 cons", "dopp1_ax1_cons"),
+            ("Dopp 4 ax0 acc", "dopp4_ax0_acc"), ("Dopp 4 ax1 acc", "dopp4_ax1_acc"), ("ties", "tie_frac")]
+    for frac in FRACS:
+        L += [f"## {int(100 * frac)} % of the training chips", "",
+              "| model | seeds | " + " | ".join(c for c, _ in cols) + " |", "|---" * (len(cols) + 2) + "|"]
+        for m in MODELS:
+            rr = g.get((frac, m))
+            if rr:
+                L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
+        L.append("")
+    out = os.path.join(OUT, "MSTAR_RESULTS.md")
+    open(out, "w").write("\n".join(L))
+    print("\n".join(L))
+
+
+def summarize_v1(rows):
+    """First-grid table (evaluation v1; Doppler axis confounded with the seed). Kept for the record."""
+    from collections import defaultdict
+    from statistics import mean, stdev
+    ms = lambda v: "–" if not v else (f"{100 * v[0]:.1f}" if len(v) == 1 else f"{100 * mean(v):.1f} ± {100 * stdev(v):.1f}")
+    L = ["# MSTAR results (real SAR, 10-class target recognition)", "",
+         "Train 17°, test 15° (SOC). Mean ± std over seeds. 'cons' = share of test chips whose predicted class "
+         "is unchanged by the nuisance; 'acc' = accuracy under it.", ""]
+    g = defaultdict(list)
+    for r in rows:
+        g[(r["frac"], r["model"])].append(r)
+    cols = [("acc", "acc"), ("phase acc", "phase_acc"), ("phase cons", "phase_cons"), ("sel. flips", "sel_flip"),
+            ("crop ±2 cons", "crop2_cons"), ("crop ±4 cons", "crop4_cons"), ("crop ±8 acc", "crop8_acc"),
+            ("crop ±8 cons", "crop8_cons"), ("circ cons", "circ_cons"), ("Doppler 1 bin cons", "dopp1_cons"),
+            ("Doppler 4 bins acc", "dopp4_acc")]
+    for frac in FRACS:
+        L += [f"## {int(100 * frac)} % of the training chips", "",
+              "| model | seeds | " + " | ".join(c for c, _ in cols) + " |", "|---" * (len(cols) + 2) + "|"]
+        for m in MODELS:
+            rr = g.get((frac, m))
+            if rr:
+                L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
+        L.append("")
+    out = os.path.join(OUT, "MSTAR_RESULTS_v1.md")
+    open(out, "w").write("\n".join(L))
+    print("\n".join(L))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["prepare", "grid", "reeval", "summarize"])
+    ap.add_argument("--shard", default="0/1")
+    ap.add_argument("--steps", type=int, default=3000)
+    ap.add_argument("--bs", type=int, default=64)
+    ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--max-hours", type=float, default=1e9, help="stop starting new runs after this")
+    a = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    {"prepare": prepare, "grid": lambda: grid(a), "reeval": reeval, "summarize": summarize}[a.cmd]()
+
+
+if __name__ == "__main__":
+    main()
