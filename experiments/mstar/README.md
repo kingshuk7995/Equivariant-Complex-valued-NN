@@ -137,7 +137,8 @@ Clean accuracy is identical between v1 and v2 for every model except G-Norm/H0 (
 |---|---|
 | `mstar.py` | `prepare`, `grid [--shard i/n]`, `reeval`, `summarize` (restartable: checkpoint every 250 steps; finished runs skipped) |
 | `kaggle_runner.py`, `kaggle_push.sh` | run grid shards as private Kaggle T4 kernels (code goes up as a private dataset) and `fetch` the results back |
-| `checks/gnorm_f64.py`, `.txt` | float32 vs float64 phase test of G-Norm/H0 (all 3 seeds), with Inv-Herm as a control. A 15-min timeout cut the control after seed 0 (f32 + f64) and seed 1 (f32); all three rows show 100 %, with a logit deviation of 3e-7 to 3e-6 |
+| `checks/gnorm_f64.py`, `.txt` | float32 vs float64 phase test of G-Norm/H0 (all 3 seeds). The Inv-Herm control in `.txt` was cut by a timeout. |
+| `checks/gnorm_f64_invherm.txt` | full Inv-Herm control, 3 seeds: 100 % phase consistency in f32 and f64, identical accuracy, max logit deviation 2–3e-6 (f32) and about 3e-7 (f64). The f64 floor comes from the phase rotation being applied to the complex64 input before conversion. |
 | `results/results.jsonl` | 36 training runs, v1 metrics + training time |
 | `results/results_v2.jsonl` | the same 36 runs, v2 metrics |
 | `results/MSTAR_RESULTS.md` | v2 tables (`MSTAR_RESULTS_v1.md`: v1) |

@@ -1,0 +1,6 @@
+Inv-Herm__f1.0__s0__st3000   f32  acc  85.11  phase cons 100.000  max rel logit dev 2.20e-06
+Inv-Herm__f1.0__s0__st3000   f64  acc  85.11  phase cons 100.000  max rel logit dev 3.35e-07
+Inv-Herm__f1.0__s1__st3000   f32  acc  84.39  phase cons 100.000  max rel logit dev 2.61e-06
+Inv-Herm__f1.0__s1__st3000   f64  acc  84.39  phase cons 100.000  max rel logit dev 3.76e-07
+Inv-Herm__f1.0__s2__st3000   f32  acc  85.42  phase cons 100.000  max rel logit dev 3.12e-06
+Inv-Herm__f1.0__s2__st3000   f64  acc  85.42  phase cons 100.000  max rel logit dev 3.22e-07
