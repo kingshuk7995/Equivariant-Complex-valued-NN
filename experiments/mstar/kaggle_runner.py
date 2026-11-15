@@ -15,6 +15,7 @@ import subprocess
 import sys
 
 SHARD, NSHARDS, STEPS, MAX_HOURS = 0, 3, 3000, 10.5
+GRID = "base"
 
 W = "/kaggle/working"
 code = os.path.join(W, "code")
@@ -47,7 +48,7 @@ subprocess.run([sys.executable, "-c", "import torch; print(torch.__version__, to
                env=env, check=True)
 py = [sys.executable, "-u", os.path.join(code, "experiments", "mstar", "mstar.py")]
 subprocess.run(py + ["prepare"], env=env, check=True)
-subprocess.run(py + ["grid", "--shard", f"{SHARD}/{NSHARDS}", "--steps", str(STEPS),
+subprocess.run(py + ["grid", "--grid", GRID, "--shard", f"{SHARD}/{NSHARDS}", "--steps", str(STEPS),
                      "--max-hours", str(MAX_HOURS)], env=env, check=True)
 subprocess.run(py + ["summarize"], env=env, check=True)
 # keep the output small: drop the data cache and training checkpoints, keep final weights + results

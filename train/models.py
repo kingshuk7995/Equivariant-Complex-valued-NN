@@ -459,7 +459,7 @@ class InvStem(nn.Module):
 class InvClassifier(nn.Module):
     def __init__(self, ncls, stem, cin=1, c=32, levels=3):
         super().__init__()
-        self.stem = InvStem(stem, cin)
+        self.stem = InvStem(stem, cin) if isinstance(stem, str) else stem   # str kind or a stem module
         chans = [c * 2 ** min(i, 2) for i in range(levels + 1)]
         self.bn0 = nn.BatchNorm2d(self.stem.out)
         self.b0 = RBlock(self.stem.out, chans[0])
@@ -486,3 +486,53 @@ def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (extends the compl
     if name in INV_MODELS:
         return InvClassifier(ncls, INV_MODELS[name], cin=cin)
     return _build_classifier_complex(name, ncls, cin=cin, **kw)
+
+
+# ------------------------------------------------------------------ MSTAR follow-up A/B (2026-11-15)
+# A: does phase add anything on top of amplitude?  Fusion stems: [|z|, phase-invariant features].
+# B: residual Doppler.  DopplerCanon removes any linear phase ramp exactly: a ramp e^{j(a n + b m)}
+#    multiplies the lag-1 autocorrelations r_h = sum z[n+1,m] z*[n,m] and r_w = sum z[n,m+1] z*[n,m]
+#    by exactly e^{ja} and e^{jb}, so demodulating by their angles gives the same output for every
+#    ramp (and every global phase). Exact for any ramp, not only whole bins; well defined unless r = 0.
+
+
+class FuseStem(nn.Module):
+    """amp+coh / amp+herm: |z| concatenated with the invariant-first features (all phase-invariant)."""
+
+    def __init__(self, kind, cin=1):
+        super().__init__()
+        self.inv = InvStem(kind, cin)
+        self.out = cin + self.inv.out
+
+    def forward(self, z):
+        return torch.cat([z.abs(), self.inv(z)], 1)
+
+
+class DopplerCanon(nn.Module):
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    @staticmethod
+    def canon(x):
+        rh = (x[..., 1:, :] * x[..., :-1, :].conj()).sum((1, 2, 3))
+        rw = (x[..., :, 1:] * x[..., :, :-1].conj()).sum((1, 2, 3))
+        n = torch.arange(x.shape[-2], device=x.device, dtype=x.real.dtype)
+        m = torch.arange(x.shape[-1], device=x.device, dtype=x.real.dtype)
+        ph = torch.angle(rh)[:, None, None, None] * n[:, None] + torch.angle(rw)[:, None, None, None] * m[None, :]
+        return x * torch.polar(torch.ones_like(ph), -ph)
+
+    def forward(self, x, *a, **kw):
+        return self.model(self.canon(x), *a, **kw)
+
+
+FUSE_MODELS = {"Fuse-AmpCoh": "coh", "Fuse-AmpHerm": "herm"}
+_build_classifier_inv = build_classifier
+
+
+def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (adds fusion stems and +dcanon)
+    if name.endswith("+dcanon"):
+        return DopplerCanon(build_classifier(name[:-len("+dcanon")], ncls, cin=cin, **kw))
+    if name in FUSE_MODELS:
+        return InvClassifier(ncls, FuseStem(FUSE_MODELS[name], cin), cin=cin)
+    return _build_classifier_inv(name, ncls, cin=cin, **kw)

@@ -41,7 +41,7 @@ All models train on 100 % and 20 % of the training chips, except the fully compl
 - The amplitude-only CNN is best: 92.1 %.
 - Invariant-first matches Re/Im accuracy (85 %) with exact phase invariance. Re/Im reaches 96.3 % consistency, 96.8 % with augmentation.
 - Fully complex LPS networks fail on speckled real data.
-- Residual Doppler is the nuisance that remains unsolved.
+- Residual Doppler: solved by an exact lag-1 autocorrelation canonicaliser (follow-up grid A/B). Fusing amplitude with phase features does not beat amplitude alone.
 
 **Tests.** Each test applies a real acquisition nuisance:
 

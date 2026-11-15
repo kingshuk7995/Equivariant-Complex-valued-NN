@@ -118,6 +118,57 @@ This backs the proposal's concern that frequency offsets break phase-based featu
 3. **Choose a dataset where phase matters.** The single-channel MSTAR test is a lower bound: amplitude already contains the class information. The proposal's main experiment should use multi-channel data (PolSAR or InSAR coherence), where cross-channel Hermitian terms hold information that amplitude does not. That is the PolSF/ALOS-2 step (item 1), still waiting on the IETR server.
 4. **Doppler is the open problem.** Global phase and circular shifts are solved by construction. Residual Doppler is not, and it costs phase-using models up to 40 points.
 
+## Follow-up A/B (2026-11-15): does phase add to amplitude, and can Doppler be fixed?
+
+This is grid `ab`: 36 further runs (6 models × 2 data fractions × 3 seeds), run on Kaggle T4s in 4 shards (`GRID=ab NSHARDS=4 bash experiments/mstar/kaggle_push.sh push|fetch`). It used 6.8 GPU-hours and was evaluated with v2.
+
+**New models** (`train/models.py`, end of file):
+- **`Fuse-AmpCoh` / `Fuse-AmpHerm`:** the stem gives [|z|, coherency or Hermitian features] to the same real LPS CNN. Everything stays phase-invariant.
+- **`+dopaug`:** during training, every chip gets a random linear phase ramp of ±4 bins (continuous) on both axes, plus a random global phase.
+- **`+dcanon`:** exact Doppler canonicalisation (`DopplerCanon`):
+  - A ramp e^{j(an+bm)} multiplies the lag-1 autocorrelations r_h = Σ z[n+1,m] z*[n,m] and r_w = Σ z[n,m+1] z*[n,m] by exactly e^{ja} and e^{jb}.
+  - Demodulating by ∠r_h and ∠r_w therefore removes every ramp, whole-bin or fractional, on both axes.
+  - What is left is a global phase, which the invariant stem removes.
+  - Verified in float64: the output deviation is 0 to 1e-19 (`+dcanon` models, ramp of 2.7 and −1.3 bins plus global phase).
+
+**Results** (mean ± std over 3 seeds; earlier models repeated for comparison; "Dopp 4 ax0" is the shift that halved earlier models):
+
+| model | acc (100 %) | Dopp 4 ax0 acc (100 %) | acc (20 %) | Dopp 4 ax0 acc (20 %) | phase cons |
+|---|---|---|---|---|---|
+| Real-Amp | **92.1 ± 0.9** | **92.1** | **82.1 ± 2.2** | **82.1** | 100 |
+| Real-ReIm | 84.5 ± 0.5 | 47.4 | 72.1 ± 1.0 | 38.7 | 96.3 / 89.3 |
+| Real-ReIm+dopaug | 87.3 ± 0.5 | 85.0 | 79.5 ± 0.2 | 77.5 | 97.5 / 96.1 |
+| Inv-Coh | 84.8 ± 0.8 | 58.0 | 73.8 ± 2.4 | 42.8 | 100 |
+| Inv-Coh+dopaug | **87.9 ± 0.4** | 86.3 | **78.4 ± 2.8** | 76.6 | 100 |
+| Inv-Coh+dcanon | 86.1 ± 1.3 | 86.1 (= clean) | 74.1 ± 2.5 | 74.1 (= clean) | 100 |
+| Fuse-AmpCoh | 85.5 ± 0.7 | 57.4 | 73.3 ± 2.1 | 46.9 | 100 |
+| Fuse-AmpHerm | 84.5 ± 0.2 | 49.9 | 71.0 ± 3.0 | 38.5 | 100 |
+| Fuse-AmpCoh+dcanon | 87.1 ± 0.7 | 87.1 (= clean) | 74.3 ± 2.5 | 74.3 (= clean) | 100 |
+
+**A. Adding phase features to amplitude makes the model worse, not better.**
+- Fusion reaches 85.5 % (Coh) and 84.5 % (Herm), against 92.1 % for amplitude alone. That is the same level as the phase-only invariant models.
+- In single-channel MSTAR, the phase-derived features are not just useless. The network uses them in a way that fails to carry over from the 17° training angle to the 15° test angle, and it overfits.
+- This confirms finding 1. A phase benefit has to come from multi-channel data (PolSAR/InSAR, cross-channel terms), not from single-look phase.
+
+**B. Residual Doppler is solved, in two different ways.**
+- **Exact canonicalisation (`+dcanon`)**
+  - Doppler accuracy equals clean accuracy on every seed. This is a guarantee for any linear ramp, of any size, on either axis.
+  - It costs nothing: 86.1 vs 84.8 % for Inv-Coh, and 87.1 vs 85.5 % for Fuse-AmpCoh.
+- **Doppler augmentation (`+dopaug`)**
+  - It gets about 98 % of the robustness. Under the 4-bin shift it loses 1.6 points at 100 % data and 1.8 at 20 %.
+  - It is the most accurate phase-using model: 87.9 % at 100 % data and 78.4 % at 20 %.
+  - Part of the gain is regularisation: Real-ReIm goes from 72.1 to 79.5 % at 20 % data.
+- Neither reaches the amplitude-only CNN, which is immune to both nuisances by construction.
+
+**What this adds to "What this means for the proposal":**
+- Item 4 (Doppler is the open problem) is now solved for linear ramps. The lag-1 autocorrelation canonicaliser is exact, simple, and costs no accuracy. This is the real-data version of the proposal's Doppler canonicalisation, and it needs no coherence gate to be exact.
+  - Its frame is undefined only when r = 0, and in practice only noisy when |r| is small.
+  - Real SAR chips are coherent enough that this did not hurt.
+- The honest headline for the professor, from 72 real-data runs:
+  - The invariant-first design gives exact, guaranteed robustness to absolute phase, circular shift and Doppler, at accuracy equal to or better than the standard phase-using CNN. The standard CNN is not robust to any of them.
+  - For single-channel target recognition, though, amplitude alone is still the best input. The case for phase-aware invariant networks therefore has to be made on multi-channel data.
+- Open, not done: a canonicaliser that combines Doppler with non-circular target displacement (crop ±8 consistency is still about 95 % everywhere), and the PolSF/ALOS-2 test (the IETR server was still down on 2026-11-15).
+
 ## Evaluation correction (v1 → v2)
 
 The first evaluation (v1, kept in `mstar.py:_evaluate`, table in `results/MSTAR_RESULTS_v1.md`) drew the Doppler axis once per seed for all chips:

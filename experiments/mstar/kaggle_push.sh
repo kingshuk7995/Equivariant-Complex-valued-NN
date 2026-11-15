@@ -17,6 +17,11 @@
 #                                                          # version's output (finished runs skipped)
 #   Local shard:  MSTAR_OUT=experiments/mstar/results uv run python experiments/mstar/mstar.py grid --shard 2/3
 #
+#   Follow-up grid A/B (fusion + Doppler, 36 runs in 4 shards; Kaggle allows 2 GPU sessions at once):
+#   GRID=ab NSHARDS=4 bash experiments/mstar/kaggle_push.sh push 0 1     # later: push 2 3
+#   GRID=ab NSHARDS=4 bash experiments/mstar/kaggle_push.sh status|fetch 0 1 2 3
+#   Kernels for grid "ab" are named <user>/ecvnn-mstar-ab-shard<i> (the base grid keeps its names).
+#
 # COST: each shard is 12 runs × ~10–20 min ≈ 2.5–4 GPU-hours of the weekly Kaggle quota
 #   (check with `kaggle quota`). Kernels stop starting new runs after 10.5 h (session limit 12 h).
 # =============================================================================
@@ -25,7 +30,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 CMD="${1:-status}"; shift || true
 SHARDS="${*:-0 1}"
-NSHARDS=3
+NSHARDS="${NSHARDS:-3}"
+GRID="${GRID:-base}"
+KPRE="ecvnn-mstar-shard"; [ "$GRID" = "base" ] || KPRE="ecvnn-mstar-$GRID-shard"
 KUSER="$(kaggle config view 2>/dev/null | awk '/- username:/ {print $3}')"
 [ -n "$KUSER" ] || { echo "kaggle CLI not authenticated"; exit 1; }
 B="experiments/mstar/kaggle_build"
@@ -55,10 +62,11 @@ push_kernel() {
   local i="$1" d="$B/k$i" src="[]"
   rm -rf "$d"; mkdir -p "$d"
   sed -e "s/^SHARD, NSHARDS, STEPS, MAX_HOURS = .*/SHARD, NSHARDS, STEPS, MAX_HOURS = $i, $NSHARDS, 3000, 10.5/" \
+      -e "s/^GRID = .*/GRID = \"$GRID\"/" \
       experiments/mstar/kaggle_runner.py > "$d/runner.py"
-  [ "${RESUME:-0}" = "1" ] && src="[\"$KUSER/ecvnn-mstar-shard$i\"]"
+  [ "${RESUME:-0}" = "1" ] && src="[\"$KUSER/$KPRE$i\"]"
   cat > "$d/kernel-metadata.json" <<EOF
-{"id": "$KUSER/ecvnn-mstar-shard$i", "title": "ecvnn-mstar-shard$i", "code_file": "runner.py",
+{"id": "$KUSER/$KPRE$i", "title": "$KPRE$i", "code_file": "runner.py",
  "language": "python", "kernel_type": "script", "is_private": true,
  "enable_gpu": true, "enable_tpu": false, "enable_internet": false, "machine_shape": "NvidiaTeslaT4",
  "dataset_sources": ["scream11/mstar-complex-mat", "$KUSER/ecvnn-code"],
@@ -69,11 +77,11 @@ EOF
 
 case "$CMD" in
   push)   push_code; for i in $SHARDS; do push_kernel "$i"; done ;;
-  status) for i in $SHARDS; do printf "shard %s: " "$i"; kaggle kernels status "$KUSER/ecvnn-mstar-shard$i" 2>&1 | tail -1; done ;;
+  status) for i in $SHARDS; do printf "shard %s: " "$i"; kaggle kernels status "$KUSER/$KPRE$i" 2>&1 | tail -1; done ;;
   fetch)
     for i in $SHARDS; do
-      o="experiments/mstar/kaggle_out/shard$i"; mkdir -p "$o"
-      kaggle kernels output "$KUSER/ecvnn-mstar-shard$i" -p "$o" -o 2>&1 | tail -2
+      o="experiments/mstar/kaggle_out/${GRID}_shard$i"; [ "$GRID" = "base" ] && o="experiments/mstar/kaggle_out/shard$i"; mkdir -p "$o"
+      kaggle kernels output "$KUSER/$KPRE$i" -p "$o" -o 2>&1 | tail -2
     done
     uv run python - <<'EOF'
 import glob, json, os

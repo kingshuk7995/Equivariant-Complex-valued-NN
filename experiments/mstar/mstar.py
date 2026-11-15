@@ -68,6 +68,14 @@ CLASSES = ["2S1", "BMP2", "BRDM_2", "BTR70", "BTR_60", "D7", "T62", "T72", "ZIL1
 FULL, CROP = 128, 96
 MODELS = ["Real-Amp", "Real-ReIm", "Real-ReIm+phaug", "Inv-Herm", "Inv-Coh", "P-Norm", "G-Norm/H0"]
 COMPLEX_ONLY_FULL = {"P-Norm", "G-Norm/H0"}       # slow learners: 100 % data only
+# Follow-up grid "ab" (2026-11-15):
+#   A  does phase add to amplitude?   Fuse-AmpCoh / Fuse-AmpHerm = [|z|, invariant features] -> real LPS CNN
+#   B  residual Doppler:  +dopaug = random linear phase ramps (±4 bins, both axes) in training;
+#                         +dcanon = exact Doppler canonicalisation (lag-1 autocorrelation demodulation)
+MODELS_AB = ["Fuse-AmpCoh", "Fuse-AmpHerm", "Real-ReIm+dopaug", "Inv-Coh+dopaug", "Inv-Coh+dcanon",
+             "Fuse-AmpCoh+dcanon"]
+GRIDS = {"base": MODELS, "ab": MODELS_AB}
+TRAIN_SUFFIXES = ("+phaug", "+dopaug")             # training-only; "+dcanon" is part of the model
 FRACS = [1.0, 0.2]
 SEEDS = [0, 1, 2]
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
@@ -140,6 +148,12 @@ def modulate(x, k, axis):
 
 
 # ----------------------------------------------------------------- train / eval
+
+
+def base_name(model_name):
+    for suf in TRAIN_SUFFIXES:
+        model_name = model_name.replace(suf, "")
+    return model_name
 
 
 def run_id(model, frac, seed, steps):
@@ -264,7 +278,7 @@ def reeval():
     for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out")]:
         for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
             cks.setdefault(os.path.basename(os.path.dirname(f)), f)
-    names = {m.replace("/", "_"): m for m in MODELS}
+    names = {m.replace("/", "_"): m for m in MODELS + MODELS_AB}
     todo = sorted(set(cks) - done)
     print(f"reeval: {len(cks)} checkpoints, {len(todo)} to evaluate", flush=True)
     if not todo:
@@ -273,7 +287,7 @@ def reeval():
     for rid in todo:
         mname, f_, s_, st_ = rid.split("__")
         model_name, frac, seed, steps = names[mname], float(f_[1:]), int(s_[1:]), int(st_[2:])
-        model = build_classifier(model_name.replace("+phaug", ""), len(CLASSES)).to(DEV)
+        model = build_classifier(base_name(model_name), len(CLASSES)).to(DEV)
         model.load_state_dict(torch.load(cks[rid], map_location=DEV, weights_only=True))
         r = _evaluate_v2(model, Xte, yte)
         meta = old.get(rid, {})
@@ -298,7 +312,8 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
                                for c in range(len(CLASSES))])
         Xtr, ytr = Xtr[keep], ytr[keep]
     aug = model_name.endswith("+phaug")
-    model = build_classifier(model_name.replace("+phaug", ""), len(CLASSES)).to(DEV)
+    dopaug = model_name.endswith("+dopaug")
+    model = build_classifier(base_name(model_name), len(CLASSES)).to(DEV)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.1)
     start, ck = 0, os.path.join(ckdir, "last.pt")
@@ -320,6 +335,12 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
         xb = xtr_c[idx]
         if aug:
             xb = rotate(xb, torch.rand(bs, 1, 1, 1, device=DEV) * 2 * math.pi)
+        if dopaug:   # random linear phase ramp, k ~ U(-4, 4) bins on each axis, plus a random global phase
+            k = (torch.rand(bs, 2, device=DEV) * 8 - 4) * 2 * math.pi / CROP
+            n = torch.arange(CROP, device=DEV, dtype=torch.float32)
+            ph = k[:, 0, None, None, None] * n[:, None] + k[:, 1, None, None, None] * n[None, :]
+            ph = ph + torch.rand(bs, 1, 1, 1, device=DEV) * 2 * math.pi
+            xb = xb * torch.polar(torch.ones_like(ph), ph)
         tau = max(0.05, 0.05 ** (step / steps))
         loss = F.cross_entropy(model(xb, tau=tau), ytr_d[idx])
         opt.zero_grad(set_to_none=True)
@@ -353,12 +374,12 @@ def grid(a):
     done = set()
     if os.path.exists(results):
         done = {run_id(r["model"], r["frac"], r["seed"], r["steps"]) for r in map(json.loads, open(results))}
-    configs = [(m, f, s) for s in SEEDS for f in FRACS for m in MODELS
+    configs = [(m, f, s) for s in SEEDS for f in FRACS for m in GRIDS[a.grid]
                if not (m in COMPLEX_ONLY_FULL and f < 1.0)]
     i, n = map(int, a.shard.split("/"))
     mine = [c for j, c in enumerate(configs) if j % n == i]
     todo = [c for c in mine if run_id(*c, a.steps) not in done]
-    print(f"grid shard {i}/{n}: {len(mine)} configs, {len(todo)} to run, device {DEV}", flush=True)
+    print(f"grid {a.grid} shard {i}/{n}: {len(mine)} configs, {len(todo)} to run, device {DEV}", flush=True)
     if not todo:
         return
     data = load()
@@ -399,7 +420,7 @@ def summarize():
     for frac in FRACS:
         L += [f"## {int(100 * frac)} % of the training chips", "",
               "| model | seeds | " + " | ".join(c for c, _ in cols) + " |", "|---" * (len(cols) + 2) + "|"]
-        for m in MODELS:
+        for m in MODELS + MODELS_AB:
             rr = g.get((frac, m))
             if rr:
                 L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
@@ -427,7 +448,7 @@ def summarize_v1(rows):
     for frac in FRACS:
         L += [f"## {int(100 * frac)} % of the training chips", "",
               "| model | seeds | " + " | ".join(c for c, _ in cols) + " |", "|---" * (len(cols) + 2) + "|"]
-        for m in MODELS:
+        for m in MODELS + MODELS_AB:
             rr = g.get((frac, m))
             if rr:
                 L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
@@ -441,6 +462,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["prepare", "grid", "reeval", "summarize"])
     ap.add_argument("--shard", default="0/1")
+    ap.add_argument("--grid", default="base", choices=sorted(GRIDS))
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--bs", type=int, default=64)
     ap.add_argument("--lr", type=float, default=2e-3)
