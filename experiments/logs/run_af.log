@@ -1,0 +1,304 @@
+=== probe: afeval on saved models (2026-11-25 15:21:49) ===
+afeval: 39 checkpoints, 39 to evaluate
+  Fuse-AmpCoh+dcanon__f1.0__s0__st3000: clean 87.6 | quad8pi ax0/ax1 59.6/73.4 | rw1pi ax0/ax1 66.1/77.0
+  Fuse-AmpCoh+dcanon__f1.0__s1__st3000: clean 87.3 | quad8pi ax0/ax1 60.3/71.7 | rw1pi ax0/ax1 64.2/76.1
+FAILED: /d/envs/pytorch-env/python.exe -u experiments/mstar/mstar.py afeval
+=== probe: afeval on saved models (2026-11-25 15:24:24) ===
+afeval: 39 checkpoints, 37 to evaluate
+FAILED: /d/envs/pytorch-env/python.exe -u experiments/mstar/mstar.py afeval
+--- (restart; earlier FAILED lines are from manual stops) ---
+=== probe: afeval on saved models (2026-11-25 15:25:38) ===
+afeval: 39 checkpoints, 37 to evaluate
+  Fuse-AmpCoh+dcanon__f1.0__s2__st3000: clean 86.3 | quad8pi ax0/ax1 58.9/67.2 | rw1pi ax0/ax1 64.1/73.1
+--- WATCH-FROM-HERE 2026-11-25 15:27:47 ---
+  Fuse-AmpCoh__f1.0__s0__st3000: clean 86.1 | quad8pi ax0/ax1 65.0/70.0 | rw1pi ax0/ax1 69.2/76.1
+  Fuse-AmpCoh__f1.0__s1__st3000: clean 84.8 | quad8pi ax0/ax1 62.1/69.6 | rw1pi ax0/ax1 66.0/75.1
+  Fuse-AmpCoh__f1.0__s2__st3000: clean 85.5 | quad8pi ax0/ax1 63.7/66.7 | rw1pi ax0/ax1 67.8/73.3
+  Fuse-AmpHerm__f1.0__s0__st3000: clean 84.7 | quad8pi ax0/ax1 62.1/67.7 | rw1pi ax0/ax1 67.0/70.7
+  Fuse-AmpHerm__f1.0__s1__st3000: clean 84.4 | quad8pi ax0/ax1 61.4/67.2 | rw1pi ax0/ax1 66.0/71.1
+  Fuse-AmpHerm__f1.0__s2__st3000: clean 84.3 | quad8pi ax0/ax1 58.4/65.7 | rw1pi ax0/ax1 63.4/70.0
+  G-Norm_H0__f1.0__s0__st3000: clean 26.0 | quad8pi ax0/ax1 25.7/25.0 | rw1pi ax0/ax1 25.7/24.3
+  G-Norm_H0__f1.0__s1__st3000: clean 33.3 | quad8pi ax0/ax1 30.1/30.9 | rw1pi ax0/ax1 32.3/31.6
+  G-Norm_H0__f1.0__s2__st3000: clean 30.4 | quad8pi ax0/ax1 29.8/31.1 | rw1pi ax0/ax1 29.7/28.8
+  Inv-Coh+dcanon__f1.0__s0__st3000: clean 87.4 | quad8pi ax0/ax1 61.0/74.0 | rw1pi ax0/ax1 66.2/78.4
+  Inv-Coh+dcanon__f1.0__s1__st3000: clean 86.0 | quad8pi ax0/ax1 61.7/71.9 | rw1pi ax0/ax1 66.5/76.1
+  Inv-Coh+dcanon__f1.0__s2__st3000: clean 84.9 | quad8pi ax0/ax1 63.4/68.9 | rw1pi ax0/ax1 66.7/74.1
+  Inv-Coh+dopaug__f1.0__s0__st3000: clean 88.3 | quad8pi ax0/ax1 64.8/74.5 | rw1pi ax0/ax1 69.4/78.0
+  Inv-Coh+dopaug__f1.0__s1__st3000: clean 87.6 | quad8pi ax0/ax1 67.8/72.9 | rw1pi ax0/ax1 70.1/77.0
+  Inv-Coh+dopaug__f1.0__s2__st3000: clean 87.8 | quad8pi ax0/ax1 66.4/70.0 | rw1pi ax0/ax1 70.2/75.5
+  Inv-Coh__f1.0__s0__st3000: clean 85.7 | quad8pi ax0/ax1 64.3/72.3 | rw1pi ax0/ax1 68.7/76.5
+  Inv-Coh__f1.0__s1__st3000: clean 84.4 | quad8pi ax0/ax1 60.9/69.9 | rw1pi ax0/ax1 65.9/74.2
+  Inv-Coh__f1.0__s2__st3000: clean 84.2 | quad8pi ax0/ax1 60.4/67.4 | rw1pi ax0/ax1 65.4/73.1
+  Inv-Herm__f1.0__s0__st3000: clean 85.1 | quad8pi ax0/ax1 62.3/69.4 | rw1pi ax0/ax1 67.5/73.2
+  Inv-Herm__f1.0__s1__st3000: clean 84.4 | quad8pi ax0/ax1 58.0/68.7 | rw1pi ax0/ax1 64.3/72.7
+  Inv-Herm__f1.0__s2__st3000: clean 85.4 | quad8pi ax0/ax1 61.6/70.6 | rw1pi ax0/ax1 67.4/74.5
+  P-Norm__f1.0__s0__st3000: clean 69.9 | quad8pi ax0/ax1 56.5/62.5 | rw1pi ax0/ax1 57.7/63.3
+  P-Norm__f1.0__s1__st3000: clean 67.7 | quad8pi ax0/ax1 57.0/61.8 | rw1pi ax0/ax1 58.2/62.8
+  P-Norm__f1.0__s2__st3000: clean 68.2 | quad8pi ax0/ax1 59.1/63.0 | rw1pi ax0/ax1 58.0/63.1
+  Real-Amp__f1.0__s0__st3000: clean 93.1 | quad8pi ax0/ax1 37.0/36.7 | rw1pi ax0/ax1 43.2/49.0
+  Real-Amp__f1.0__s1__st3000: clean 91.3 | quad8pi ax0/ax1 35.7/38.4 | rw1pi ax0/ax1 43.4/50.3
+  Real-Amp__f1.0__s2__st3000: clean 91.8 | quad8pi ax0/ax1 26.8/28.5 | rw1pi ax0/ax1 33.7/36.5
+  Real-ReIm+dopaug__f1.0__s0__st3000: clean 87.8 | quad8pi ax0/ax1 63.7/71.2 | rw1pi ax0/ax1 68.9/75.1
+  Real-ReIm+dopaug__f1.0__s1__st3000: clean 87.4 | quad8pi ax0/ax1 60.3/72.0 | rw1pi ax0/ax1 66.3/76.1
+  Real-ReIm+dopaug__f1.0__s2__st3000: clean 86.9 | quad8pi ax0/ax1 54.8/68.0 | rw1pi ax0/ax1 63.6/73.5
+  Real-ReIm+phaug__f1.0__s0__st3000: clean 84.5 | quad8pi ax0/ax1 59.3/68.8 | rw1pi ax0/ax1 64.4/73.5
+  Real-ReIm+phaug__f1.0__s1__st3000: clean 85.2 | quad8pi ax0/ax1 60.3/67.3 | rw1pi ax0/ax1 65.5/72.2
+  Real-ReIm+phaug__f1.0__s2__st3000: clean 84.0 | quad8pi ax0/ax1 54.1/65.9 | rw1pi ax0/ax1 61.4/71.3
+  Real-ReIm__f1.0__s0__st3000: clean 84.2 | quad8pi ax0/ax1 61.2/70.2 | rw1pi ax0/ax1 65.4/74.5
+  Real-ReIm__f1.0__s1__st3000: clean 85.1 | quad8pi ax0/ax1 59.5/70.0 | rw1pi ax0/ax1 64.3/74.5
+  Real-ReIm__f1.0__s2__st3000: clean 84.3 | quad8pi ax0/ax1 61.8/69.5 | rw1pi ax0/ax1 66.9/74.0
+Traceback (most recent call last):
+  File "E:\signal_processing\experiments\mstar\mstar.py", line 623, in <module>
+    main()
+  File "E:\signal_processing\experiments\mstar\mstar.py", line 618, in main
+    {"prepare": prepare, "grid": lambda: grid(a), "reeval": reeval, "summarize": summarize,
+  File "E:\signal_processing\experiments\mstar\mstar.py", line 503, in afeval
+    summarize_af()
+  File "E:\signal_processing\experiments\mstar\mstar.py", line 536, in summarize_af
+    open(os.path.join(OUT, "AF_RESULTS.md"), "w").write("\n".join(L))
+  File "D:\envs\pytorch-env\lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+UnicodeEncodeError: 'charmap' codec can't encode character '\u03c0' in position 239: character maps to <undefined>
+FAILED: /d/envs/pytorch-env/python.exe -u experiments/mstar/mstar.py afeval
+--- restart 2 after UTF-8 fix 2026-11-25 16:02:21 ---
+=== probe: afeval on saved models (2026-11-25 16:02:21) ===
+afeval: 39 checkpoints, 0 to evaluate
+# MSTAR under platform-motion phase errors (SAR defocus)
+
+Accuracy (%) on the 15° test set, mean ± std over seeds, when every test chip gets an azimuth phase error along image axis 0 or 1. quadXpi: quadratic error with band-edge phase X·π (defocus); sine1pi: sinusoidal error, amplitude π, 1–4 cycles (vibration); rwXpi: smoothed random walk with RMS X·π (irregular motion). One fixed set of errors for all models; strict float32.
+
+## 100 % training data, error along axis 0
+
+| model | seeds | clean | quad1pi | quad4pi | quad8pi | sine1pi | rw0.5pi | rw1pi |
+|---|---|---|---|---|---|---|---|---|
+| Real-Amp | 3 | 92.1 ± 0.9 | 64.9 ± 2.6 | 53.9 ± 7.0 | 33.2 ± 5.6 | 40.6 ± 5.1 | 58.4 ± 5.0 | 40.1 ± 5.5 |
+| Real-ReIm | 3 | 84.5 ± 0.5 | 84.1 ± 0.5 | 76.0 ± 0.7 | 60.8 ± 1.2 | 62.5 ± 1.5 | 77.2 ± 0.5 | 65.5 ± 1.3 |
+| Real-ReIm+phaug | 3 | 84.6 ± 0.6 | 84.0 ± 0.7 | 74.7 ± 1.7 | 57.9 ± 3.3 | 61.0 ± 1.8 | 76.4 ± 1.1 | 63.8 ± 2.1 |
+| Inv-Herm | 3 | 85.0 ± 0.5 | 84.7 ± 0.7 | 75.4 ± 2.1 | 60.6 ± 2.3 | 63.7 ± 1.3 | 77.5 ± 1.3 | 66.4 ± 1.8 |
+| Inv-Coh | 3 | 84.8 ± 0.8 | 84.3 ± 0.6 | 76.7 ± 1.9 | 61.9 ± 2.1 | 63.1 ± 1.9 | 78.5 ± 1.4 | 66.7 ± 1.8 |
+| P-Norm | 3 | 68.6 ± 1.2 | 68.2 ± 0.8 | 62.8 ± 0.5 | 57.5 ± 1.4 | 57.3 ± 0.5 | 62.3 ± 0.4 | 58.0 ± 0.2 |
+| G-Norm/H0 | 3 | 29.9 ± 3.7 | 29.7 ± 3.5 | 29.6 ± 2.9 | 28.5 ± 2.4 | 28.6 ± 3.3 | 29.3 ± 3.3 | 29.2 ± 3.3 |
+| Fuse-AmpCoh | 3 | 85.5 ± 0.7 | 85.3 ± 0.7 | 77.6 ± 2.2 | 63.6 ± 1.5 | 64.8 ± 2.1 | 79.5 ± 0.9 | 67.6 ± 1.6 |
+| Fuse-AmpHerm | 3 | 84.5 ± 0.2 | 82.6 ± 0.2 | 73.4 ± 1.3 | 60.7 ± 2.0 | 61.9 ± 1.7 | 76.7 ± 0.7 | 65.5 ± 1.9 |
+| Real-ReIm+dopaug | 3 | 87.3 ± 0.5 | 86.9 ± 1.0 | 77.5 ± 2.7 | 59.6 ± 4.5 | 62.2 ± 2.2 | 79.4 ± 2.1 | 66.3 ± 2.6 |
+| Inv-Coh+dopaug | 3 | 87.9 ± 0.4 | 87.7 ± 0.4 | 80.6 ± 0.7 | 66.4 ± 1.5 | 66.9 ± 1.4 | 81.9 ± 0.8 | 69.9 ± 0.4 |
+| Inv-Coh+dcanon | 3 | 86.1 ± 1.3 | 85.3 ± 1.3 | 75.6 ± 1.2 | 62.0 ± 1.2 | 62.8 ± 0.5 | 76.9 ± 1.4 | 66.4 ± 0.3 |
+| Fuse-AmpCoh+dcanon | 3 | 87.1 ± 0.7 | 85.7 ± 0.5 | 73.5 ± 1.4 | 59.6 ± 0.7 | 61.6 ± 1.5 | 76.6 ± 0.6 | 64.8 ± 1.1 |
+
+## 100 % training data, error along axis 1
+
+| model | seeds | clean | quad1pi | quad4pi | quad8pi | sine1pi | rw0.5pi | rw1pi |
+|---|---|---|---|---|---|---|---|---|
+| Real-Amp | 3 | 92.1 ± 0.9 | 79.9 ± 2.7 | 52.4 ± 9.3 | 34.5 ± 5.3 | 41.3 ± 6.4 | 64.0 ± 7.6 | 45.2 ± 7.6 |
+| Real-ReIm | 3 | 84.5 ± 0.5 | 84.7 ± 0.5 | 82.6 ± 0.2 | 69.9 ± 0.4 | 69.5 ± 0.5 | 83.4 ± 0.6 | 74.3 ± 0.3 |
+| Real-ReIm+phaug | 3 | 84.6 ± 0.6 | 84.8 ± 0.7 | 81.4 ± 0.9 | 67.3 ± 1.4 | 67.2 ± 1.2 | 82.5 ± 0.9 | 72.3 ± 1.1 |
+| Inv-Herm | 3 | 85.0 ± 0.5 | 84.7 ± 0.5 | 82.1 ± 0.6 | 69.6 ± 0.9 | 67.9 ± 0.3 | 82.9 ± 0.6 | 73.5 ± 0.9 |
+| Inv-Coh | 3 | 84.8 ± 0.8 | 84.9 ± 0.8 | 82.3 ± 1.6 | 69.9 ± 2.5 | 70.3 ± 2.0 | 83.0 ± 1.1 | 74.6 ± 1.8 |
+| P-Norm | 3 | 68.6 ± 1.2 | 68.4 ± 1.1 | 65.9 ± 1.2 | 62.5 ± 0.6 | 62.1 ± 0.5 | 66.3 ± 0.8 | 63.1 ± 0.3 |
+| G-Norm/H0 | 3 | 29.9 ± 3.7 | 29.4 ± 3.5 | 29.1 ± 3.0 | 29.0 ± 3.4 | 28.1 ± 3.6 | 29.0 ± 3.3 | 28.2 ± 3.7 |
+| Fuse-AmpCoh | 3 | 85.5 ± 0.7 | 85.8 ± 0.6 | 82.6 ± 1.8 | 68.8 ± 1.8 | 70.9 ± 0.9 | 83.7 ± 1.1 | 74.8 ± 1.4 |
+| Fuse-AmpHerm | 3 | 84.5 ± 0.2 | 82.7 ± 0.4 | 78.7 ± 1.3 | 66.9 ± 1.1 | 66.1 ± 1.0 | 80.3 ± 0.8 | 70.6 ± 0.6 |
+| Real-ReIm+dopaug | 3 | 87.3 ± 0.5 | 87.4 ± 0.7 | 83.7 ± 1.0 | 70.4 ± 2.1 | 69.4 ± 1.9 | 85.0 ± 0.8 | 74.9 ± 1.3 |
+| Inv-Coh+dopaug | 3 | 87.9 ± 0.4 | 87.9 ± 0.4 | 85.1 ± 1.6 | 72.5 ± 2.3 | 72.5 ± 1.4 | 85.9 ± 0.9 | 76.8 ± 1.2 |
+| Inv-Coh+dcanon | 3 | 86.1 ± 1.3 | 86.2 ± 1.4 | 84.3 ± 2.0 | 71.6 ± 2.5 | 72.0 ± 1.0 | 84.6 ± 1.5 | 76.2 ± 2.1 |
+| Fuse-AmpCoh+dcanon | 3 | 87.1 ± 0.7 | 86.9 ± 0.9 | 83.5 ± 2.0 | 70.8 ± 3.2 | 72.0 ± 1.8 | 84.5 ± 1.4 | 75.4 ± 2.0 |
+
+=== defocus_probe (finish remaining) (2026-11-25 16:02:26) ===
+Fuse-AmpCoh+dcanon__f1.0__s2__st3000 86.3 85.8 84.7 82.8 75.3 59.6
+Fuse-AmpCoh__f1.0__s0__st3000 86.1 86.0 85.6 85.5 81.5 68.2
+Fuse-AmpCoh__f1.0__s1__st3000 84.8 84.5 83.7 82.9 77.3 63.8
+Fuse-AmpCoh__f1.0__s2__st3000 85.5 85.3 85.1 84.9 78.2 63.5
+Fuse-AmpHerm__f1.0__s0__st3000 84.7 84.2 82.8 82.0 77.2 66.3
+Fuse-AmpHerm__f1.0__s1__st3000 84.4 83.6 82.4 81.7 78.6 65.5
+Fuse-AmpHerm__f1.0__s2__st3000 84.3 82.3 81.4 80.0 72.6 58.2
+G-Norm_H0__f1.0__s0__st3000 25.7 25.9 25.8 25.8 26.3 25.6
+G-Norm_H0__f1.0__s1__st3000 33.3 33.0 32.2 31.4 30.5 29.5
+G-Norm_H0__f1.0__s2__st3000 30.4 30.9 31.0 30.3 30.3 29.6
+Inv-Coh+dcanon__f1.0__s0__st3000 87.4 86.7 86.1 84.5 77.3 62.5
+Inv-Coh+dcanon__f1.0__s1__st3000 86.0 85.0 84.4 82.2 75.3 61.8
+Inv-Coh+dcanon__f1.0__s2__st3000 84.9 84.3 83.8 82.4 77.0 64.2
+Inv-Coh+dopaug__f1.0__s0__st3000 88.3 88.3 88.2 87.6 83.0 65.8
+Inv-Coh+dopaug__f1.0__s1__st3000 87.6 87.2 87.4 87.1 80.8 68.5
+Inv-Coh+dopaug__f1.0__s2__st3000 87.8 87.9 87.5 87.3 82.0 67.3
+Inv-Coh__f1.0__s0__st3000 85.7 85.4 85.2 84.7 80.9 67.9
+Inv-Coh__f1.0__s1__st3000 84.4 84.2 84.0 83.3 76.1 62.5
+Inv-Coh__f1.0__s2__st3000 84.2 84.1 83.9 83.3 77.8 62.1
+Inv-Herm__f1.0__s0__st3000 85.1 85.0 84.4 83.1 76.6 64.2
+Inv-Herm__f1.0__s1__st3000 84.4 84.2 83.8 82.5 72.5 57.7
+Inv-Herm__f1.0__s2__st3000 85.4 85.1 85.1 84.7 79.0 64.1
+P-Norm__f1.0__s0__st3000 69.9 70.3 70.0 67.4 61.8 56.4
+P-Norm__f1.0__s1__st3000 67.7 67.5 67.7 67.3 64.1 56.7
+P-Norm__f1.0__s2__st3000 68.2 68.7 68.8 68.0 61.8 58.3
+Real-Amp__f1.0__s0__st3000 93.1 83.3 62.3 66.3 59.6 37.4
+Real-Amp__f1.0__s1__st3000 91.3 82.0 61.1 66.7 61.4 36.4
+Real-Amp__f1.0__s2__st3000 91.8 81.6 57.5 58.2 49.8 27.9
+Real-ReIm+dopaug__f1.0__s0__st3000 87.8 87.8 87.7 87.3 83.3 65.3
+Real-ReIm+dopaug__f1.0__s1__st3000 87.4 87.0 87.1 86.3 80.9 61.6
+Real-ReIm+dopaug__f1.0__s2__st3000 86.9 86.7 86.0 85.2 78.5 55.9
+Real-ReIm+phaug__f1.0__s0__st3000 84.5 84.3 84.2 83.2 77.5 59.1
+Real-ReIm+phaug__f1.0__s1__st3000 85.2 84.5 84.0 82.9 74.7 58.6
+Real-ReIm+phaug__f1.0__s2__st3000 84.0 83.7 82.8 82.3 74.5 53.3
+Real-ReIm__f1.0__s0__st3000 84.2 84.0 83.4 82.2 78.0 61.6
+Real-ReIm__f1.0__s1__st3000 85.1 85.0 84.4 83.5 77.0 58.3
+Real-ReIm__f1.0__s2__st3000 84.3 84.2 83.6 83.2 77.6 61.2
+
+mean accuracy (%) vs band-edge phase error alpha, axis 0
+model                 0.0pi  0.5pi  1.0pi  2.0pi  4.0pi  8.0pi
+Real-Amp               92.1   82.3   60.3   63.8   56.9   33.9
+Real-ReIm              84.5   84.4   83.8   83.0   77.5   60.4
+Real-ReIm+phaug        84.6   84.2   83.7   82.8   75.6   57.0
+Inv-Herm               85.0   84.8   84.4   83.4   76.0   62.0
+Inv-Coh                84.8   84.6   84.4   83.8   78.3   64.2
+P-Norm                 68.6   68.8   68.8   67.6   62.5   57.1
+G-Norm/H0              29.8   30.0   29.6   29.2   29.0   28.3
+Fuse-AmpCoh            85.5   85.2   84.8   84.4   79.0   65.1
+Fuse-AmpHerm           84.5   83.4   82.2   81.2   76.1   63.3
+Real-ReIm+dopaug       87.3   87.2   86.9   86.3   80.9   60.9
+Inv-Coh+dopaug         87.9   87.8   87.7   87.4   81.9   67.2
+Inv-Coh+dcanon         86.1   85.3   84.8   83.0   76.5   62.8
+Fuse-AmpCoh+dcanon     87.1   86.5   85.2   83.1   75.7   60.8
+
+mean accuracy (%) vs band-edge phase error alpha, axis 1
+model                 0.0pi  0.5pi  1.0pi  2.0pi  4.0pi  8.0pi
+Real-Amp               92.1   87.0   80.4   68.1   53.8   35.9
+Real-ReIm              84.5   84.5   84.6   84.1   82.8   71.1
+Real-ReIm+phaug        84.6   84.6   84.4   83.6   81.2   68.4
+Inv-Herm               85.0   84.8   84.5   84.0   81.9   69.6
+Inv-Coh                84.8   84.8   84.8   84.7   82.8   70.9
+P-Norm                 68.6   68.8   68.3   68.2   66.7   63.3
+G-Norm/H0              29.9   29.6   29.4   29.1   28.9   29.3
+Fuse-AmpCoh            85.5   85.3   85.2   85.0   83.0   69.4
+Fuse-AmpHerm           84.5   83.7   82.5   80.9   78.4   67.2
+Real-ReIm+dopaug       87.3   87.2   87.0   86.6   84.0   72.0
+Inv-Coh+dopaug         87.9   87.8   87.6   87.4   85.3   73.4
+Inv-Coh+dcanon         86.1   86.0   86.0   85.8   84.5   72.1
+Fuse-AmpCoh+dcanon     87.1   87.2   86.9   86.2   83.5   71.2
+=== train: grid af (2026-11-25 16:39:00) ===
+grid af shard 0/1: 36 configs, 36 to run, device cuda
+    Real-Amp+defaug__f1.0__s0__st3000 step 0 loss 2.3021
+    Real-Amp+defaug__f1.0__s0__st3000 step 500 loss 0.5027
+    Real-Amp+defaug__f1.0__s0__st3000 step 1000 loss 0.0627
+    Real-Amp+defaug__f1.0__s0__st3000 step 1500 loss 0.1505
+    Real-Amp+defaug__f1.0__s0__st3000 step 2000 loss 0.0252
+    Real-Amp+defaug__f1.0__s0__st3000 step 2500 loss 0.0169
+  Real-Amp+defaug__f1.0__s0__st3000: acc 89.29 | phase cons 100.00 | crop8 cons 96.10 | dopp2 cons 100.00 (903 s)
+    Real-ReIm+defaug__f1.0__s0__st3000 step 0 loss 2.2985
+    Real-ReIm+defaug__f1.0__s0__st3000 step 500 loss 0.4561
+    Real-ReIm+defaug__f1.0__s0__st3000 step 1000 loss 0.1231
+    Real-ReIm+defaug__f1.0__s0__st3000 step 1500 loss 0.0707
+    Real-ReIm+defaug__f1.0__s0__st3000 step 2000 loss 0.0507
+    Real-ReIm+defaug__f1.0__s0__st3000 step 2500 loss 0.0406
+FAILED: /d/envs/pytorch-env/python.exe -u experiments/mstar/mstar.py grid --grid af --steps 3000
+=== eval: afeval on the 36 Kaggle-trained af models (2026-11-25 22:36:01) ===
+afeval: 75 checkpoints, 36 to evaluate
+  Fuse-AmpCoh+afcanon__f0.2__s0__st3000: clean 56.0 | quad8pi ax0/ax1 56.0/56.0 | rw1pi ax0/ax1 56.0/56.0
+  Fuse-AmpCoh+afcanon__f0.2__s1__st3000: clean 56.8 | quad8pi ax0/ax1 56.8/56.8 | rw1pi ax0/ax1 56.8/56.8
+  Fuse-AmpCoh+afcanon__f0.2__s2__st3000: clean 60.3 | quad8pi ax0/ax1 60.3/60.3 | rw1pi ax0/ax1 60.3/60.3
+  Fuse-AmpCoh+afcanon__f1.0__s0__st3000: clean 72.9 | quad8pi ax0/ax1 72.9/72.9 | rw1pi ax0/ax1 72.9/72.9
+  Fuse-AmpCoh+afcanon__f1.0__s1__st3000: clean 73.5 | quad8pi ax0/ax1 73.5/73.5 | rw1pi ax0/ax1 73.5/73.5
+  Fuse-AmpCoh+afcanon__f1.0__s2__st3000: clean 70.4 | quad8pi ax0/ax1 70.4/70.4 | rw1pi ax0/ax1 70.4/70.4
+  Inv-Coh+afcanon__f0.2__s0__st3000: clean 55.9 | quad8pi ax0/ax1 55.9/55.9 | rw1pi ax0/ax1 55.9/55.9
+  Inv-Coh+afcanon__f0.2__s1__st3000: clean 57.1 | quad8pi ax0/ax1 57.1/57.1 | rw1pi ax0/ax1 57.1/57.1
+  Inv-Coh+afcanon__f0.2__s2__st3000: clean 59.0 | quad8pi ax0/ax1 59.0/59.0 | rw1pi ax0/ax1 59.0/59.0
+  Inv-Coh+afcanon__f1.0__s0__st3000: clean 73.4 | quad8pi ax0/ax1 73.4/73.4 | rw1pi ax0/ax1 73.4/73.4
+  Inv-Coh+afcanon__f1.0__s1__st3000: clean 73.1 | quad8pi ax0/ax1 73.1/73.1 | rw1pi ax0/ax1 73.1/73.1
+  Inv-Coh+afcanon__f1.0__s2__st3000: clean 72.3 | quad8pi ax0/ax1 72.3/72.3 | rw1pi ax0/ax1 72.3/72.3
+  Real-Amp+afcanon__f0.2__s0__st3000: clean 55.0 | quad8pi ax0/ax1 55.0/55.0 | rw1pi ax0/ax1 55.0/55.0
+  Real-Amp+afcanon__f0.2__s1__st3000: clean 58.5 | quad8pi ax0/ax1 58.5/58.5 | rw1pi ax0/ax1 58.5/58.5
+  Real-Amp+afcanon__f0.2__s2__st3000: clean 58.2 | quad8pi ax0/ax1 58.2/58.2 | rw1pi ax0/ax1 58.2/58.2
+  Real-Amp+afcanon__f1.0__s0__st3000: clean 71.5 | quad8pi ax0/ax1 71.5/71.5 | rw1pi ax0/ax1 71.5/71.5
+  Real-Amp+afcanon__f1.0__s1__st3000: clean 72.6 | quad8pi ax0/ax1 72.6/72.6 | rw1pi ax0/ax1 72.6/72.6
+  Real-Amp+afcanon__f1.0__s2__st3000: clean 72.6 | quad8pi ax0/ax1 72.6/72.6 | rw1pi ax0/ax1 72.6/72.6
+  Real-Amp+defaug__f0.2__s0__st3000: clean 76.0 | quad8pi ax0/ax1 64.9/67.1 | rw1pi ax0/ax1 65.7/69.0
+  Real-Amp+defaug__f0.2__s1__st3000: clean 77.5 | quad8pi ax0/ax1 67.1/69.6 | rw1pi ax0/ax1 67.0/70.2
+  Real-Amp+defaug__f0.2__s2__st3000: clean 81.1 | quad8pi ax0/ax1 70.2/72.4 | rw1pi ax0/ax1 70.2/73.0
+  Real-Amp+defaug__f1.0__s0__st3000: clean 89.7 | quad8pi ax0/ax1 77.4/76.8 | rw1pi ax0/ax1 76.9/79.1
+  Real-Amp+defaug__f1.0__s1__st3000: clean 88.2 | quad8pi ax0/ax1 76.5/77.8 | rw1pi ax0/ax1 75.7/79.4
+  Real-Amp+defaug__f1.0__s2__st3000: clean 89.9 | quad8pi ax0/ax1 77.4/79.2 | rw1pi ax0/ax1 77.7/80.9
+  Real-Amp+pga__f0.2__s0__st3000: clean 72.8 | quad8pi ax0/ax1 70.6/71.3 | rw1pi ax0/ax1 68.9/70.8
+  Real-Amp+pga__f0.2__s1__st3000: clean 76.1 | quad8pi ax0/ax1 74.7/74.4 | rw1pi ax0/ax1 73.1/73.9
+  Real-Amp+pga__f0.2__s2__st3000: clean 79.0 | quad8pi ax0/ax1 76.9/77.4 | rw1pi ax0/ax1 75.2/75.4
+  Real-Amp+pga__f1.0__s0__st3000: clean 87.6 | quad8pi ax0/ax1 86.7/86.5 | rw1pi ax0/ax1 84.5/85.3
+  Real-Amp+pga__f1.0__s1__st3000: clean 86.5 | quad8pi ax0/ax1 84.3/84.9 | rw1pi ax0/ax1 83.1/83.6
+  Real-Amp+pga__f1.0__s2__st3000: clean 87.2 | quad8pi ax0/ax1 85.2/85.5 | rw1pi ax0/ax1 84.1/84.6
+  Real-ReIm+defaug__f0.2__s0__st3000: clean 69.1 | quad8pi ax0/ax1 61.6/65.3 | rw1pi ax0/ax1 63.6/65.3
+  Real-ReIm+defaug__f0.2__s1__st3000: clean 71.6 | quad8pi ax0/ax1 65.8/66.4 | rw1pi ax0/ax1 67.1/67.8
+  Real-ReIm+defaug__f0.2__s2__st3000: clean 71.6 | quad8pi ax0/ax1 68.2/69.2 | rw1pi ax0/ax1 67.2/70.2
+  Real-ReIm+defaug__f1.0__s0__st3000: clean 83.6 | quad8pi ax0/ax1 75.8/76.4 | rw1pi ax0/ax1 77.2/78.0
+  Real-ReIm+defaug__f1.0__s1__st3000: clean 81.6 | quad8pi ax0/ax1 75.1/75.2 | rw1pi ax0/ax1 74.4/76.4
+  Real-ReIm+defaug__f1.0__s2__st3000: clean 80.2 | quad8pi ax0/ax1 73.3/75.9 | rw1pi ax0/ax1 74.2/76.5
+# MSTAR under platform-motion phase errors (SAR defocus)
+
+Accuracy (%) on the 15° test set, mean ± std over seeds, when every test chip gets an azimuth phase error along image axis 0 or 1. quadXpi: quadratic error with band-edge phase X·π (defocus); sine1pi: sinusoidal error, amplitude π, 1–4 cycles (vibration); rwXpi: smoothed random walk with RMS X·π (irregular motion). One fixed set of errors for all models; strict float32.
+
+## 100 % training data, error along axis 0
+
+| model | seeds | clean | quad1pi | quad4pi | quad8pi | sine1pi | rw0.5pi | rw1pi |
+|---|---|---|---|---|---|---|---|---|
+| Real-Amp | 3 | 92.1 ± 0.9 | 64.9 ± 2.6 | 53.9 ± 7.0 | 33.2 ± 5.6 | 40.6 ± 5.1 | 58.4 ± 5.0 | 40.1 ± 5.5 |
+| Real-ReIm | 3 | 84.5 ± 0.5 | 84.1 ± 0.5 | 76.0 ± 0.7 | 60.8 ± 1.2 | 62.5 ± 1.5 | 77.2 ± 0.5 | 65.5 ± 1.3 |
+| Real-ReIm+phaug | 3 | 84.6 ± 0.6 | 84.0 ± 0.7 | 74.7 ± 1.7 | 57.9 ± 3.3 | 61.0 ± 1.8 | 76.4 ± 1.1 | 63.8 ± 2.1 |
+| Inv-Herm | 3 | 85.0 ± 0.5 | 84.7 ± 0.7 | 75.4 ± 2.1 | 60.6 ± 2.3 | 63.7 ± 1.3 | 77.5 ± 1.3 | 66.4 ± 1.8 |
+| Inv-Coh | 3 | 84.8 ± 0.8 | 84.3 ± 0.6 | 76.7 ± 1.9 | 61.9 ± 2.1 | 63.1 ± 1.9 | 78.5 ± 1.4 | 66.7 ± 1.8 |
+| P-Norm | 3 | 68.6 ± 1.2 | 68.2 ± 0.8 | 62.8 ± 0.5 | 57.5 ± 1.4 | 57.3 ± 0.5 | 62.3 ± 0.4 | 58.0 ± 0.2 |
+| G-Norm/H0 | 3 | 29.9 ± 3.7 | 29.7 ± 3.5 | 29.6 ± 2.9 | 28.5 ± 2.4 | 28.6 ± 3.3 | 29.3 ± 3.3 | 29.2 ± 3.3 |
+| Fuse-AmpCoh | 3 | 85.5 ± 0.7 | 85.3 ± 0.7 | 77.6 ± 2.2 | 63.6 ± 1.5 | 64.8 ± 2.1 | 79.5 ± 0.9 | 67.6 ± 1.6 |
+| Fuse-AmpHerm | 3 | 84.5 ± 0.2 | 82.6 ± 0.2 | 73.4 ± 1.3 | 60.7 ± 2.0 | 61.9 ± 1.7 | 76.7 ± 0.7 | 65.5 ± 1.9 |
+| Real-ReIm+dopaug | 3 | 87.3 ± 0.5 | 86.9 ± 1.0 | 77.5 ± 2.7 | 59.6 ± 4.5 | 62.2 ± 2.2 | 79.4 ± 2.1 | 66.3 ± 2.6 |
+| Inv-Coh+dopaug | 3 | 87.9 ± 0.4 | 87.7 ± 0.4 | 80.6 ± 0.7 | 66.4 ± 1.5 | 66.9 ± 1.4 | 81.9 ± 0.8 | 69.9 ± 0.4 |
+| Inv-Coh+dcanon | 3 | 86.1 ± 1.3 | 85.3 ± 1.3 | 75.6 ± 1.2 | 62.0 ± 1.2 | 62.8 ± 0.5 | 76.9 ± 1.4 | 66.4 ± 0.3 |
+| Fuse-AmpCoh+dcanon | 3 | 87.1 ± 0.7 | 85.7 ± 0.5 | 73.5 ± 1.4 | 59.6 ± 0.7 | 61.6 ± 1.5 | 76.6 ± 0.6 | 64.8 ± 1.1 |
+| Real-Amp+defaug | 3 | 89.3 ± 1.0 | 83.0 ± 0.4 | 82.9 ± 0.9 | 77.1 ± 0.5 | 73.7 ± 1.5 | 82.1 ± 0.3 | 76.8 ± 1.0 |
+| Real-ReIm+defaug | 3 | 81.8 ± 1.7 | 81.5 ± 1.6 | 80.0 ± 1.2 | 74.7 ± 1.3 | 72.3 ± 1.7 | 80.0 ± 1.7 | 75.3 ± 1.7 |
+| Real-Amp+pga | 3 | 87.1 ± 0.5 | 86.9 ± 1.0 | 86.8 ± 1.1 | 85.4 ± 1.2 | 77.8 ± 1.2 | 87.0 ± 0.7 | 83.9 ± 0.7 |
+| Real-Amp+afcanon | 3 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 |
+| Inv-Coh+afcanon | 3 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 |
+| Fuse-AmpCoh+afcanon | 3 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 |
+
+## 100 % training data, error along axis 1
+
+| model | seeds | clean | quad1pi | quad4pi | quad8pi | sine1pi | rw0.5pi | rw1pi |
+|---|---|---|---|---|---|---|---|---|
+| Real-Amp | 3 | 92.1 ± 0.9 | 79.9 ± 2.7 | 52.4 ± 9.3 | 34.5 ± 5.3 | 41.3 ± 6.4 | 64.0 ± 7.6 | 45.2 ± 7.6 |
+| Real-ReIm | 3 | 84.5 ± 0.5 | 84.7 ± 0.5 | 82.6 ± 0.2 | 69.9 ± 0.4 | 69.5 ± 0.5 | 83.4 ± 0.6 | 74.3 ± 0.3 |
+| Real-ReIm+phaug | 3 | 84.6 ± 0.6 | 84.8 ± 0.7 | 81.4 ± 0.9 | 67.3 ± 1.4 | 67.2 ± 1.2 | 82.5 ± 0.9 | 72.3 ± 1.1 |
+| Inv-Herm | 3 | 85.0 ± 0.5 | 84.7 ± 0.5 | 82.1 ± 0.6 | 69.6 ± 0.9 | 67.9 ± 0.3 | 82.9 ± 0.6 | 73.5 ± 0.9 |
+| Inv-Coh | 3 | 84.8 ± 0.8 | 84.9 ± 0.8 | 82.3 ± 1.6 | 69.9 ± 2.5 | 70.3 ± 2.0 | 83.0 ± 1.1 | 74.6 ± 1.8 |
+| P-Norm | 3 | 68.6 ± 1.2 | 68.4 ± 1.1 | 65.9 ± 1.2 | 62.5 ± 0.6 | 62.1 ± 0.5 | 66.3 ± 0.8 | 63.1 ± 0.3 |
+| G-Norm/H0 | 3 | 29.9 ± 3.7 | 29.4 ± 3.5 | 29.1 ± 3.0 | 29.0 ± 3.4 | 28.1 ± 3.6 | 29.0 ± 3.3 | 28.2 ± 3.7 |
+| Fuse-AmpCoh | 3 | 85.5 ± 0.7 | 85.8 ± 0.6 | 82.6 ± 1.8 | 68.8 ± 1.8 | 70.9 ± 0.9 | 83.7 ± 1.1 | 74.8 ± 1.4 |
+| Fuse-AmpHerm | 3 | 84.5 ± 0.2 | 82.7 ± 0.4 | 78.7 ± 1.3 | 66.9 ± 1.1 | 66.1 ± 1.0 | 80.3 ± 0.8 | 70.6 ± 0.6 |
+| Real-ReIm+dopaug | 3 | 87.3 ± 0.5 | 87.4 ± 0.7 | 83.7 ± 1.0 | 70.4 ± 2.1 | 69.4 ± 1.9 | 85.0 ± 0.8 | 74.9 ± 1.3 |
+| Inv-Coh+dopaug | 3 | 87.9 ± 0.4 | 87.9 ± 0.4 | 85.1 ± 1.6 | 72.5 ± 2.3 | 72.5 ± 1.4 | 85.9 ± 0.9 | 76.8 ± 1.2 |
+| Inv-Coh+dcanon | 3 | 86.1 ± 1.3 | 86.2 ± 1.4 | 84.3 ± 2.0 | 71.6 ± 2.5 | 72.0 ± 1.0 | 84.6 ± 1.5 | 76.2 ± 2.1 |
+| Fuse-AmpCoh+dcanon | 3 | 87.1 ± 0.7 | 86.9 ± 0.9 | 83.5 ± 2.0 | 70.8 ± 3.2 | 72.0 ± 1.8 | 84.5 ± 1.4 | 75.4 ± 2.0 |
+| Real-Amp+defaug | 3 | 89.3 ± 1.0 | 86.9 ± 0.3 | 83.4 ± 0.7 | 77.9 ± 1.2 | 76.7 ± 1.3 | 84.5 ± 0.3 | 79.8 ± 0.9 |
+| Real-ReIm+defaug | 3 | 81.8 ± 1.7 | 82.0 ± 1.5 | 80.6 ± 1.0 | 75.8 ± 0.6 | 75.0 ± 1.4 | 81.2 ± 1.6 | 76.9 ± 0.9 |
+| Real-Amp+pga | 3 | 87.1 ± 0.5 | 86.8 ± 0.8 | 86.6 ± 0.8 | 85.6 ± 0.8 | 82.2 ± 0.6 | 87.1 ± 0.9 | 84.5 ± 0.8 |
+| Real-Amp+afcanon | 3 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 | 72.2 ± 0.6 |
+| Inv-Coh+afcanon | 3 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 | 72.9 ± 0.5 |
+| Fuse-AmpCoh+afcanon | 3 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 | 72.3 ± 1.6 |
+
+## 20 % training data, error along axis 0
+
+| model | seeds | clean | quad1pi | quad4pi | quad8pi | sine1pi | rw0.5pi | rw1pi |
+|---|---|---|---|---|---|---|---|---|
+| Real-Amp+defaug | 3 | 78.2 ± 2.6 | 72.3 ± 2.4 | 72.3 ± 2.7 | 67.4 ± 2.6 | 64.9 ± 2.0 | 72.2 ± 2.8 | 67.6 ± 2.3 |
+| Real-ReIm+defaug | 3 | 70.8 ± 1.4 | 70.4 ± 1.9 | 68.9 ± 2.6 | 65.2 ± 3.3 | 64.1 ± 2.2 | 69.1 ± 2.1 | 66.0 ± 2.0 |
+| Real-Amp+pga | 3 | 76.0 ± 3.1 | 75.8 ± 2.9 | 75.2 ± 2.9 | 74.1 ± 3.2 | 67.4 ± 3.7 | 75.3 ± 3.0 | 72.4 ± 3.2 |
+| Real-Amp+afcanon | 3 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 |
+| Inv-Coh+afcanon | 3 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 |
+| Fuse-AmpCoh+afcanon | 3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 |
+
+## 20 % training data, error along axis 1
+
+| model | seeds | clean | quad1pi | quad4pi | quad8pi | sine1pi | rw0.5pi | rw1pi |
+|---|---|---|---|---|---|---|---|---|
+| Real-Amp+defaug | 3 | 78.2 ± 2.6 | 75.9 ± 2.3 | 73.6 ± 2.0 | 69.7 ± 2.6 | 68.2 ± 2.3 | 74.5 ± 2.1 | 70.7 ± 2.1 |
+| Real-ReIm+defaug | 3 | 70.8 ± 1.4 | 70.7 ± 1.6 | 70.1 ± 2.2 | 66.9 ± 2.0 | 66.4 ± 2.4 | 70.4 ± 2.3 | 67.7 ± 2.5 |
+| Real-Amp+pga | 3 | 76.0 ± 3.1 | 75.9 ± 2.7 | 75.6 ± 2.9 | 74.4 ± 3.0 | 71.4 ± 2.1 | 75.9 ± 3.1 | 73.4 ± 2.4 |
+| Real-Amp+afcanon | 3 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 | 57.2 ± 1.9 |
+| Inv-Coh+afcanon | 3 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 | 57.3 ± 1.6 |
+| Fuse-AmpCoh+afcanon | 3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 | 57.7 ± 2.3 |
+
+=== ALL DONE (2026-11-25 23:37:21) ===

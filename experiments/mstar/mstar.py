@@ -88,6 +88,20 @@ TRAIN_SUFFIXES = ("+phaug", "+dopaug", "+defaug")  # training-only; "+dcanon", "
 FRACS = [1.0, 0.2]
 SEEDS = [0, 1, 2]
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
+# MSTAR_GPU_DUTY < 1 pauses after each GPU step so the GPU is busy only about that fraction of the time
+# (e.g. 0.6 -> ~60 % utilisation, ~1.7x wall time). Same computation, so results are unchanged; train_s includes pauses.
+GPU_DUTY = float(os.environ.get("MSTAR_GPU_DUTY", "1.0"))
+_t_last = [None]
+
+
+def throttle():
+    if GPU_DUTY >= 1.0 or DEV != "cuda":
+        return
+    torch.cuda.synchronize()
+    now = time.perf_counter()
+    if _t_last[0] is not None:
+        time.sleep(min(0.5, (now - _t_last[0]) * (1.0 / GPU_DUTY - 1.0)))
+    _t_last[0] = time.perf_counter()
 
 
 # ----------------------------------------------------------------- data
@@ -214,6 +228,7 @@ def predict(model, x, bs=256):
         o, s = model(x[i:i + bs].to(DEV), return_sel=True)
         ps.append(o.argmax(1).cpu())
         ss.append(torch.stack(s, 1).cpu())
+        throttle()
     return torch.cat(ps), torch.cat(ss)
 
 
@@ -265,6 +280,7 @@ def predict_logits(model, x, bs=256):
         o, s = model(x[i:i + bs].to(DEV), return_sel=True)
         os_.append(o.double().cpu())
         ss.append(torch.stack(s, 1).cpu())
+        throttle()
     return torch.cat(os_), torch.cat(ss)
 
 
@@ -403,6 +419,7 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
         torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
         opt.step()
         sched.step()
+        throttle()
         if step % 500 == 0:
             print(f"    {rid} step {step} loss {loss.item():.4f}", flush=True)
         if (step + 1) % 250 == 0 and step + 1 < steps:
@@ -516,7 +533,7 @@ def summarize_af():
                     vals = [ms([r["acc"] for r in rr])] + [ms([r[f"{t}_ax{ax}_acc"] for r in rr]) for t in tests]
                     L.append(f"| {m} | {len(rr)} | " + " | ".join(vals) + " |")
             L.append("")
-    open(os.path.join(OUT, "AF_RESULTS.md"), "w").write("\n".join(L))
+    open(os.path.join(OUT, "AF_RESULTS.md"), "w", encoding="utf-8").write("\n".join(L))
     print("\n".join(L))
 
 
@@ -555,7 +572,7 @@ def summarize():
                 L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
         L.append("")
     out = os.path.join(OUT, "MSTAR_RESULTS.md")
-    open(out, "w").write("\n".join(L))
+    open(out, "w", encoding="utf-8").write("\n".join(L))
     print("\n".join(L))
 
 
@@ -583,7 +600,7 @@ def summarize_v1(rows):
                 L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
         L.append("")
     out = os.path.join(OUT, "MSTAR_RESULTS_v1.md")
-    open(out, "w").write("\n".join(L))
+    open(out, "w", encoding="utf-8").write("\n".join(L))
     print("\n".join(L))
 
 

@@ -1,0 +1,11 @@
+A1 axis=0    : canon(P_phi z) = e^(j c) canon(z), max rel. error 7.2e-15
+A2 axis=0    : plus a global phase, max rel. error 9.3e-15
+A1 axis=1    : canon(P_phi z) = e^(j c) canon(z), max rel. error 8.5e-15
+A2 axis=1    : plus a global phase, max rel. error 6.9e-15
+A1 axis=both : canon(P_phi z) = e^(j c) canon(z), max rel. error 7.8e-15
+A2 axis=both : plus a global phase, max rel. error 1.3e-14
+A3 Real-Amp+afcanon    : max rel. logit change under phase error (both axes) + global phase 1.6e-16
+A3 Inv-Coh+afcanon     : max rel. logit change under phase error (both axes) + global phase 1.3e-18
+A3 Fuse-AmpCoh+afcanon : max rel. logit change under phase error (both axes) + global phase 0.0e+00
+A4 entropy of |z|^2 (lower = sharper): clean 3.185 | defocused 6.340 | PGA 4.224 | canon 4.779
+A5 single range line: two different scenes with equal power spectrum -> same canonical form up to phase, rel. difference 1.9e-15 (the method needs many range lines)
