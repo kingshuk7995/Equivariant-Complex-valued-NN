@@ -536,3 +536,93 @@ def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (adds fusion stems
     if name in FUSE_MODELS:
         return InvClassifier(ncls, FuseStem(FUSE_MODELS[name], cin), cin=cin)
     return _build_classifier_inv(name, ncls, cin=cin, **kw)
+
+
+# ------------------------------------------------------------------ MSTAR application: SAR autofocus (2026-11-25)
+# Uncompensated platform motion leaves an azimuth phase error: every azimuth frequency k of the image
+# is multiplied by e^{j phi(k)} (the same phi for every range line and channel). This defocuses |z|.
+#
+# AutofocusCanon removes ANY such phi exactly, up to a global phase (phase-gradient canonicaliser):
+#   Z = FFT_az(z);  r(k) = sum_{c, range} Z(k+1) conj(Z(k))  ->  under the error r(k) gains e^{j(phi(k+1)-phi(k))}
+#   phi_hat(k) = sum_{m<k} arg r(m);   Z' = Z e^{-j phi_hat}   =>   canon(P_phi z) = e^{j phi(0)} canon(z).
+# The leftover global phase is removed by any phase-invariant stem (|z|, Hermitian, coherency).
+# Side effects: it also removes azimuth circular shifts (a shift is a linear phase error) and any
+# class information carried by the azimuth spectral phase. axis = 0, 1 or "both" (sequential; each
+# step is unchanged by unitary circulant operators along the other axis, so both errors are removed).
+#
+# PGAFocus is the classical practical baseline: simplified phase gradient autofocus (Wahl et al. 1994):
+# per range line, circularly centre the brightest sample, window it, estimate the phase gradient
+# summed over range lines, integrate, remove the linear trend, apply; 4 iterations, shrinking window.
+
+
+def _af_axes(axis):
+    return (-2, -1) if axis == "both" else ((-2,) if int(axis) == 0 else (-1,))
+
+
+class AutofocusCanon(nn.Module):
+    def __init__(self, model, axis="both"):
+        super().__init__()
+        self.model, self.axis = model, axis
+
+    @staticmethod
+    def canon1(x, dim):
+        Z = torch.fft.fftshift(torch.fft.fft(x, dim=dim), dim=dim).movedim(dim, -1)     # (B, C, R, N)
+        r = (Z[..., 1:] * Z[..., :-1].conj()).sum((1, 2))                               # (B, N-1)
+        phi = torch.cat([torch.zeros_like(r[:, :1].real), torch.cumsum(torch.angle(r), -1)], -1)
+        Z = Z * torch.polar(torch.ones_like(phi), -phi)[:, None, None, :]
+        return torch.fft.ifft(torch.fft.ifftshift(Z.movedim(-1, dim), dim=dim), dim=dim)
+
+    @classmethod
+    def canon(cls, x, axis="both"):
+        for d in _af_axes(axis):
+            x = cls.canon1(x, d)
+        return x
+
+    def forward(self, x, *a, **kw):
+        with torch.no_grad():
+            x = self.canon(x, self.axis)
+        return self.model(x, *a, **kw)
+
+
+class PGAFocus(nn.Module):
+    def __init__(self, model, axis="both", iters=4):
+        super().__init__()
+        self.model, self.axis, self.iters = model, axis, iters
+
+    @staticmethod
+    def pga1(x, dim, iters=4):
+        x = x.movedim(dim, -1)                                                 # (B, C, R, N)
+        N = x.shape[-1]
+        n = torch.arange(N, device=x.device)
+        kc = (torch.arange(N, device=x.device, dtype=x.real.dtype) - N // 2)
+        for it in range(iters):
+            p = x.abs().sum(1, keepdim=True).argmax(-1, keepdim=True)          # brightest sample per line
+            idx = (n + p - N // 2) % N                                          # centre it (circular)
+            g = torch.gather(x, -1, idx.expand(x.shape))
+            w = max(8, N // (2 ** (it + 1)))
+            g = g * ((n - N // 2).abs() <= w // 2).to(x.real.dtype)             # window around the centre
+            G = torch.fft.fftshift(torch.fft.fft(g, dim=-1), dim=-1)
+            r = (G[..., 1:] * G[..., :-1].conj()).sum((1, 2))
+            phi = torch.cat([torch.zeros_like(r[:, :1].real), torch.cumsum(torch.angle(r), -1)], -1)
+            A = torch.stack([torch.ones_like(kc), kc], -1)                     # remove the linear trend
+            coef = torch.linalg.lstsq(A, phi.T).solution
+            phi = phi - (A @ coef).T
+            X = torch.fft.fftshift(torch.fft.fft(x, dim=-1), dim=-1) * torch.polar(torch.ones_like(phi), -phi)[:, None, None, :]
+            x = torch.fft.ifft(torch.fft.ifftshift(X, dim=-1), dim=-1)
+        return x.movedim(-1, dim)
+
+    def forward(self, x, *a, **kw):
+        with torch.no_grad():
+            for d in _af_axes(self.axis):
+                x = self.pga1(x, d, self.iters)
+        return self.model(x, *a, **kw)
+
+
+_build_classifier_dc = build_classifier
+
+
+def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (adds +afcanon and +pga front-ends)
+    for suf, cls in (("+afcanon", AutofocusCanon), ("+pga", PGAFocus)):
+        if name.endswith(suf):
+            return cls(build_classifier(name[:-len(suf)], ncls, cin=cin, **kw))
+    return _build_classifier_dc(name, ncls, cin=cin, **kw)

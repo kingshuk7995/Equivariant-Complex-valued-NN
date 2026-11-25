@@ -40,6 +40,8 @@ runs (in results.jsonl) are skipped. Shard the grid over several machines with -
 Usage:
   python mstar.py prepare                      # build the cache (once)
   python mstar.py grid [--shard 0/2] [--steps 3000]
+  python mstar.py grid --grid af               # application: SAR autofocus models (see MODELS_AF)
+  python mstar.py afeval                       # all saved models under motion phase errors -> AF_RESULTS.md
   python mstar.py reeval                       # re-evaluate all saved final.pt with evaluation v2
   python mstar.py summarize                    # -> MSTAR_RESULTS.md (v2) or MSTAR_RESULTS_v1.md
 Env: MSTAR_DIR (folder containing the .mat tree), MSTAR_OUT (results folder), CODE_ROOT (repo root).
@@ -74,8 +76,15 @@ COMPLEX_ONLY_FULL = {"P-Norm", "G-Norm/H0"}       # slow learners: 100 % data on
 #                         +dcanon = exact Doppler canonicalisation (lag-1 autocorrelation demodulation)
 MODELS_AB = ["Fuse-AmpCoh", "Fuse-AmpHerm", "Real-ReIm+dopaug", "Inv-Coh+dopaug", "Inv-Coh+dcanon",
              "Fuse-AmpCoh+dcanon"]
-GRIDS = {"base": MODELS, "ab": MODELS_AB}
-TRAIN_SUFFIXES = ("+phaug", "+dopaug")             # training-only; "+dcanon" is part of the model
+# Application grid "af" (2026-11-25): SAR autofocus. Uncompensated platform motion = azimuth phase error.
+#   +defaug  = random azimuth phase errors (quadratic defocus, vibration, random-walk motion) in training
+#   +pga     = classical phase gradient autofocus front-end (the practical baseline)
+#   +afcanon = exact autofocus canonicaliser (removes any azimuth phase error up to a global phase)
+MODELS_AF = ["Real-Amp+defaug", "Real-ReIm+defaug", "Real-Amp+pga", "Real-Amp+afcanon", "Inv-Coh+afcanon",
+             "Fuse-AmpCoh+afcanon"]
+GRIDS = {"base": MODELS, "ab": MODELS_AB, "af": MODELS_AF}
+ALL_MODELS = MODELS + MODELS_AB + MODELS_AF
+TRAIN_SUFFIXES = ("+phaug", "+dopaug", "+defaug")  # training-only; "+dcanon", "+afcanon", "+pga" are part of the model
 FRACS = [1.0, 0.2]
 SEEDS = [0, 1, 2]
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
@@ -154,6 +163,43 @@ def base_name(model_name):
     for suf in TRAIN_SUFFIXES:
         model_name = model_name.replace(suf, "")
     return model_name
+
+
+def phase_error(x, phi, axis):
+    """Apply an azimuth phase error: multiply each frequency of image axis `axis` (0 or 1) by e^{j phi}.
+    phi has shape (B, N) in fftshift order (frequency -N/2 ... N/2-1)."""
+    dim = -2 if axis == 0 else -1
+    X = torch.fft.fftshift(torch.fft.fft(x, dim=dim), dim=dim)
+    h = torch.polar(torch.ones_like(phi), phi)
+    h = h[:, None, :, None] if axis == 0 else h[:, None, None, :]
+    return torch.fft.ifft(torch.fft.ifftshift(X * h, dim=dim), dim=dim)
+
+
+def random_phase_error(B, N, kind, strength, g=None, device="cpu"):
+    """Phase-error families from platform motion, phi of shape (B, N); u = normalised frequency in [-1, 1).
+    quad : +-strength * u^2                        (constant velocity error: defocus; strength = band-edge phase)
+    sine : strength * sin(pi f u + theta), f=1..4  (vibration: paired echoes)
+    rw   : smoothed random walk with RMS = strength (irregular motion)"""
+    u = (torch.arange(N, dtype=torch.float32) - N // 2) / (N / 2)
+    r = lambda *sh: torch.rand(*sh, generator=g)
+    if kind == "quad":
+        sign = torch.where(r(B, 1) < 0.5, -1.0, 1.0)
+        phi = strength * sign * u ** 2
+    elif kind == "sine":
+        f = torch.randint(1, 5, (B, 1), generator=g).float()
+        phi = strength * torch.sin(math.pi * f * u + 2 * math.pi * r(B, 1))
+    elif kind == "rw":
+        w = torch.cumsum(torch.randn(B, N, generator=g), -1)
+        w = F.avg_pool1d(w[:, None], 9, 1, 4, count_include_pad=False)[:, 0]
+        w = w - w.mean(-1, keepdim=True)
+        phi = strength * w / w.pow(2).mean(-1, keepdim=True).sqrt().clamp_min(1e-6)
+    else:
+        raise ValueError(kind)
+    return phi.to(device)
+
+
+AF_TESTS = [("quad", math.pi), ("quad", 4 * math.pi), ("quad", 8 * math.pi), ("sine", math.pi),
+            ("rw", math.pi / 2), ("rw", math.pi)]
 
 
 def run_id(model, frac, seed, steps):
@@ -278,7 +324,7 @@ def reeval():
     for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]:
         for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
             cks.setdefault(os.path.basename(os.path.dirname(f)), f)
-    names = {m.replace("/", "_"): m for m in MODELS + MODELS_AB}
+    names = {m.replace("/", "_"): m for m in ALL_MODELS}
     todo = sorted(set(cks) - done)
     print(f"reeval: {len(cks)} checkpoints, {len(todo)} to evaluate", flush=True)
     if not todo:
@@ -313,6 +359,7 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
         Xtr, ytr = Xtr[keep], ytr[keep]
     aug = model_name.endswith("+phaug")
     dopaug = model_name.endswith("+dopaug")
+    defaug = model_name.endswith("+defaug")
     model = build_classifier(base_name(model_name), len(CLASSES)).to(DEV)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.1)
@@ -334,6 +381,14 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
         idx = torch.randint(0, len(xtr_c), (bs,), device=DEV)
         xb = xtr_c[idx]
         if aug:
+            xb = rotate(xb, torch.rand(bs, 1, 1, 1, device=DEV) * 2 * math.pi)
+        if defaug:   # random motion phase error on each axis with prob 1/2 (azimuth axis is not recorded), plus global phase
+            for ax in (0, 1):
+                kind = ("quad", "sine", "rw")[int(torch.randint(0, 3, (1,)))]
+                top = {"quad": 8 * math.pi, "sine": math.pi, "rw": math.pi}[kind]
+                phi = random_phase_error(bs, CROP, kind, 1.0, device=DEV) * (torch.rand(bs, 1, device=DEV) * top)
+                phi = phi * (torch.rand(bs, 1, device=DEV) < 0.5)
+                xb = phase_error(xb, phi, ax)
             xb = rotate(xb, torch.rand(bs, 1, 1, 1, device=DEV) * 2 * math.pi)
         if dopaug:   # random linear phase ramp, k ~ U(-4, 4) bins on each axis, plus a random global phase
             k = (torch.rand(bs, 2, device=DEV) * 8 - 4) * 2 * math.pi / CROP
@@ -391,6 +446,80 @@ def grid(a):
         train_one(m, f, s, a.steps, a.bs, a.lr, data, results)
 
 
+def afeval():
+    """Accuracy and consistency of every saved model (local ckpt/, kaggle_out/, weights/) under motion phase
+    errors (AF_TESTS) along image axis 0 and 1, with one fixed set of errors for all models; strict float32.
+    Writes results_af.jsonl (resumable) and AF_RESULTS.md."""
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    out = os.path.join(OUT, "results_af.jsonl")
+    done = {r["run"] for r in map(json.loads, open(out))} if os.path.exists(out) else set()
+    cks = {}
+    for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]:
+        for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
+            cks.setdefault(os.path.basename(os.path.dirname(f)), f)
+    names = {m.replace("/", "_"): m for m in ALL_MODELS}
+    todo = sorted(r for r in cks if r not in done and r.split("__")[0] in names)
+    print(f"afeval: {len(cks)} checkpoints, {len(todo)} to evaluate", flush=True)
+    if todo:
+        _, _, Xte, yte = load()
+        xc = crop(Xte)
+        g = torch.Generator().manual_seed(EVAL_SEED)
+        tests = {}
+        for kind, st in AF_TESTS:
+            for ax in (0, 1):
+                tests[f"{kind}{st / math.pi:g}pi_ax{ax}"] = phase_error(xc, random_phase_error(len(xc), CROP, kind, st, g), ax)
+        for rid in todo:
+            mname, f_, s_, st_ = rid.split("__")
+            model_name = names[mname]
+            model = build_classifier(base_name(model_name), len(CLASSES)).to(DEV)
+            model.load_state_dict(torch.load(cks[rid], map_location=DEV, weights_only=True))
+            p0 = predict(model, xc)[0]
+            r = {"run": rid, "model": model_name, "frac": float(f_[1:]), "seed": int(s_[1:]),
+                 "acc": (p0 == yte).float().mean().item()}
+            for k, x in tests.items():
+                p = predict(model, x)[0]
+                r[k + "_acc"], r[k + "_cons"] = (p == yte).float().mean().item(), (p == p0).float().mean().item()
+            open(out, "a").write(json.dumps(r) + "\n")
+            print(f"  {rid}: clean {100 * r['acc']:.1f} | quad8pi ax0/ax1 {100 * r['quad8pi_ax0_acc']:.1f}/"
+                  f"{100 * r['quad8pi_ax1_acc']:.1f} | rw1pi ax0/ax1 {100 * r['rw1pi_ax0_acc']:.1f}/{100 * r['rw1pi_ax1_acc']:.1f}", flush=True)
+    summarize_af()
+
+
+def summarize_af():
+    p = os.path.join(OUT, "results_af.jsonl")
+    if not os.path.exists(p):
+        return
+    rows = [json.loads(l) for l in open(p)]
+    from collections import defaultdict
+    from statistics import mean, stdev
+    ms = lambda v: f"{100 * v[0]:.1f}" if len(v) == 1 else f"{100 * mean(v):.1f} ± {100 * stdev(v):.1f}"
+    g = defaultdict(list)
+    for r in rows:
+        g[(r["frac"], r["model"])].append(r)
+    tests = [f"{k}{st / math.pi:g}pi" for k, st in AF_TESTS]
+    L = ["# MSTAR under platform-motion phase errors (SAR defocus)", "",
+         "Accuracy (%) on the 15° test set, mean ± std over seeds, when every test chip gets an azimuth phase error "
+         "along image axis 0 or 1. quadXpi: quadratic error with band-edge phase X·π (defocus); sine1pi: sinusoidal "
+         "error, amplitude π, 1–4 cycles (vibration); rwXpi: smoothed random walk with RMS X·π (irregular motion). "
+         "One fixed set of errors for all models; strict float32.", ""]
+    for frac in FRACS:
+        if not any(f == frac for f, _ in g):
+            continue
+        for ax in (0, 1):
+            cols = ["clean"] + tests
+            L += [f"## {int(100 * frac)} % training data, error along axis {ax}", "",
+                  "| model | seeds | " + " | ".join(cols) + " |", "|---" * (len(cols) + 2) + "|"]
+            for m in ALL_MODELS:
+                rr = g.get((frac, m))
+                if rr:
+                    vals = [ms([r["acc"] for r in rr])] + [ms([r[f"{t}_ax{ax}_acc"] for r in rr]) for t in tests]
+                    L.append(f"| {m} | {len(rr)} | " + " | ".join(vals) + " |")
+            L.append("")
+    open(os.path.join(OUT, "AF_RESULTS.md"), "w").write("\n".join(L))
+    print("\n".join(L))
+
+
 def summarize():
     # v2 rows (results_v2.jsonl from `reeval`, or grid rows evaluated with _evaluate_v2) take precedence;
     # with no v2 rows at all, fall back to the v1 table.
@@ -420,7 +549,7 @@ def summarize():
     for frac in FRACS:
         L += [f"## {int(100 * frac)} % of the training chips", "",
               "| model | seeds | " + " | ".join(c for c, _ in cols) + " |", "|---" * (len(cols) + 2) + "|"]
-        for m in MODELS + MODELS_AB:
+        for m in ALL_MODELS:
             rr = g.get((frac, m))
             if rr:
                 L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
@@ -448,7 +577,7 @@ def summarize_v1(rows):
     for frac in FRACS:
         L += [f"## {int(100 * frac)} % of the training chips", "",
               "| model | seeds | " + " | ".join(c for c, _ in cols) + " |", "|---" * (len(cols) + 2) + "|"]
-        for m in MODELS + MODELS_AB:
+        for m in ALL_MODELS:
             rr = g.get((frac, m))
             if rr:
                 L.append(f"| {m} | {len(rr)} | " + " | ".join(ms([r[k] for r in rr]) for _, k in cols) + " |")
@@ -460,7 +589,7 @@ def summarize_v1(rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["prepare", "grid", "reeval", "summarize"])
+    ap.add_argument("cmd", choices=["prepare", "grid", "reeval", "summarize", "afeval", "summarize-af"])
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--grid", default="base", choices=sorted(GRIDS))
     ap.add_argument("--steps", type=int, default=3000)
@@ -469,7 +598,8 @@ def main():
     ap.add_argument("--max-hours", type=float, default=1e9, help="stop starting new runs after this")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    {"prepare": prepare, "grid": lambda: grid(a), "reeval": reeval, "summarize": summarize}[a.cmd]()
+    {"prepare": prepare, "grid": lambda: grid(a), "reeval": reeval, "summarize": summarize,
+     "afeval": afeval, "summarize-af": summarize_af}[a.cmd]()
 
 
 if __name__ == "__main__":

@@ -51,6 +51,8 @@ subprocess.run(py + ["prepare"], env=env, check=True)
 subprocess.run(py + ["grid", "--grid", GRID, "--shard", f"{SHARD}/{NSHARDS}", "--steps", str(STEPS),
                      "--max-hours", str(MAX_HOURS)], env=env, check=True)
 subprocess.run(py + ["summarize"], env=env, check=True)
+if GRID == "af":
+    subprocess.run(py + ["afeval"], env=env, check=True)
 # keep the output small: drop the data cache and training checkpoints, keep final weights + results
 os.remove(os.path.join(out, "mstar_cache.npz"))
 for f in glob.glob(os.path.join(out, "ckpt", "*", "last.pt")):

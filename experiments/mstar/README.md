@@ -170,6 +170,59 @@ This is grid `ab`: 36 further runs (6 models × 2 data fractions × 3 seeds), ru
   - For single-channel target recognition, though, amplitude alone is still the best input. The case for phase-aware invariant networks therefore has to be made on multi-channel data.
 - Open, not done: a canonicaliser that combines Doppler with non-circular target displacement (crop ±8 consistency is still about 95 % everywhere), and the PolSF/ALOS-2 test (the IETR server was still down on 2026-11-15).
 
+## Application: SAR autofocus (grid `af`, ready to run)
+
+**Problem.** Small airborne and drone SAR systems often lack precise motion sensors. Uncompensated platform motion leaves an azimuth *phase error*: every azimuth frequency of the image is multiplied by e^{jφ(k)}, with the same φ for all range lines. This defocuses the amplitude image, and target recognition degrades. The usual fix is a separate autofocus step (phase gradient autofocus, PGA) before the classifier.
+
+**What is compared.** Each model is trained under the usual protocol (3,000 steps, 3 seeds, 100 % and 20 % of the training chips):
+
+| model | idea |
+|---|---|
+| Real-Amp+defaug | amplitude CNN trained on randomly defocused chips (learned robustness) |
+| Real-ReIm+defaug | the usual Re/Im CNN, same augmentation |
+| Real-Amp+pga | classical PGA front-end, then the amplitude CNN: the practical pipeline |
+| Real-Amp+afcanon | exact autofocus canonicaliser, then the amplitude CNN |
+| Inv-Coh+afcanon | canonicaliser, then the invariant coherency CNN |
+| Fuse-AmpCoh+afcanon | canonicaliser, then amplitude + coherency |
+
+The **autofocus canonicaliser** (`train/models.py:AutofocusCanon`) works as follows:
+- It takes the azimuth spectrum Z(k) and computes the phase gradient arg Σ Z(k+1)·conj(Z(k)), summed over range lines.
+- It integrates that gradient and removes the resulting phase.
+- A phase error multiplies each term of the sum by exactly e^{j(φ(k+1)−φ(k))}. So the canonicaliser removes *any* azimuth phase error, up to a global phase that the phase-invariant stem then removes.
+
+It is applied on both image axes, because the MSTAR files do not record which axis is azimuth. `checks/check_10_autofocus_canon.py` verifies it:
+- the output changes by about 1e-14 under arbitrary phase errors plus a global phase;
+- the full models' logits change by at most 2e-17.
+
+**Caveats** (also printed by the check):
+- The canonicaliser maps every defocused version of a scene to one canonical image, which is not necessarily the focused one. On a synthetic scene, PGA gives a sharper picture (entropy 4.22 vs 4.78; clean 3.19, defocused 6.34). So the canonicaliser is the tool for *recognition*, and PGA for *pictures*.
+- It also removes azimuth position, and any class information in the azimuth spectral phase.
+- It relies on many range lines sharing the same φ.
+
+**Test** (`mstar.py afeval`): every saved model, the 39 earlier ones and the new ones, is evaluated with one fixed set of phase errors per chip, along axis 0 and axis 1:
+- quadratic defocus with band-edge phase π, 4π and 8π;
+- sinusoidal vibration with amplitude π;
+- smoothed random-walk motion with RMS π/2 and π.
+
+Results go to `results/results_af.jsonl` and `results/AF_RESULTS.md`. The quick probe `checks/defocus_probe.py` (quadratic error only, saved models only) is superseded by `afeval`.
+
+**How to run (locally):**
+```bash
+git lfs pull                                        # the 39 saved weights (experiments/mstar/weights)
+export MSTAR_OUT=experiments/mstar/results          # PowerShell: $env:MSTAR_OUT="experiments/mstar/results"
+uv run python experiments/mstar/mstar.py prepare    # once, after downloading the data
+uv run python experiments/mstar/mstar.py grid --grid af      # 36 trainings, about 5–7 h on a laptop GPU
+uv run python experiments/mstar/mstar.py afeval              # all saved models under phase errors, ~1 h
+```
+The grid can be split across machines with `--shard i/n` (for example `--shard 0/2` and `--shard 1/2`). Both `grid` and `afeval` resume where they stopped.
+
+**On Kaggle instead:**
+```bash
+GRID=af NSHARDS=4 bash experiments/mstar/kaggle_push.sh push 0 1    # later: push 2 3
+GRID=af NSHARDS=4 bash experiments/mstar/kaggle_push.sh fetch 0 1 2 3
+uv run python experiments/mstar/mstar.py afeval    # locally afterwards: adds the 39 earlier models
+```
+
 ## Evaluation correction (v1 → v2)
 
 The first evaluation (v1, kept in `mstar.py:_evaluate`, its table regenerable with `summarize_v1`) drew the Doppler axis once per seed for all chips:
