@@ -1,6 +1,0 @@
-white complex Gaussian       norm      rel.logit noise max 1.8e-07 | rel.top-2 gap: median 1.3e-02, min 3.5e-05 | flips@pi/4=0.00% flips@pi/2=0.00% flips@pi=0.00%
-oversampled x4 (near ties)   norm      rel.logit noise max 2.4e-07 | rel.top-2 gap: median 2.2e-04, min 8.9e-07 | flips@pi/4=0.00% flips@pi/2=0.00% flips@pi=0.00%
-oversampled x8 (near ties)   norm      rel.logit noise max 2.3e-07 | rel.top-2 gap: median 4.1e-05, min 0.0e+00 | flips@pi/4=0.00% flips@pi/2=0.00% flips@pi=0.00%
-white complex Gaussian       hermitian rel.logit noise max 6.5e-07 | rel.top-2 gap: median 7.1e-02, min 2.3e-04 | flips@pi/4=0.00% flips@pi/2=0.00% flips@pi=0.00%
-oversampled x4 (near ties)   hermitian rel.logit noise max 9.0e-06 | rel.top-2 gap: median 1.6e-03, min 7.0e-06 | flips@pi/4=0.00% flips@pi/2=0.00% flips@pi=0.00%
-oversampled x8 (near ties)   hermitian rel.logit noise max 5.6e-05 | rel.top-2 gap: median 2.7e-04, min 1.3e-06 | flips@pi/4=0.00% flips@pi/2=0.00% flips@pi=0.00%

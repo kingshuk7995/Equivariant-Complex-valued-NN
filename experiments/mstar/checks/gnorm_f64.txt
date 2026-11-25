@@ -1,9 +1,0 @@
-G-Norm_H0__f1.0__s0__st3000  f32  acc  25.98  phase cons  93.631  max rel logit dev 9.79e-01
-G-Norm_H0__f1.0__s0__st3000  f64  acc  30.25  phase cons 100.000  max rel logit dev 4.15e-06
-G-Norm_H0__f1.0__s1__st3000  f32  acc  33.34  phase cons 100.000  max rel logit dev 6.22e-03
-G-Norm_H0__f1.0__s1__st3000  f64  acc  33.34  phase cons 100.000  max rel logit dev 6.34e-07
-G-Norm_H0__f1.0__s2__st3000  f32  acc  30.35  phase cons  99.313  max rel logit dev 4.80e-01
-G-Norm_H0__f1.0__s2__st3000  f64  acc  30.35  phase cons 100.000  max rel logit dev 3.97e-06
-Inv-Herm__f1.0__s0__st3000   f32  acc  85.11  phase cons 100.000  max rel logit dev 2.20e-06
-Inv-Herm__f1.0__s0__st3000   f64  acc  85.11  phase cons 100.000  max rel logit dev 3.35e-07
-Inv-Herm__f1.0__s1__st3000   f32  acc  84.39  phase cons 100.000  max rel logit dev 2.61e-06

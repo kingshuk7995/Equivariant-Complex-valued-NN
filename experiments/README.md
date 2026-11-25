@@ -17,7 +17,7 @@ Code for the six follow-up items proposed after the v3 check. Two entry points, 
 | 2 | Selector × head, full 2×2, 5 seeds, 3000 steps | `local/grid.py 2` | `results/item2.jsonl` |
 | 3 | Normalised coherency projection (bounded, texture-invariant on its input) | `local/grid.py 3`, `train/models.py:Coherency` | `results/item3.jsonl` |
 | 4 | Does the phase shortcut need a non-circular class? | `local/grid.py 4` | `results/item4.jsonl` |
-| 5 | Soft (weighted) Doppler frame vs hard canonicalization | `checks/check_09_soft_frame.py` | `checks/results_09.txt` |
+| 5 | Soft (weighted) Doppler frame vs hard canonicalization | `checks/check_09_soft_frame.py` | `checks/results_09.txt` (regenerated on run; results in `RESULTS.md` §3) |
 | 6 | Is the pilot's Ph.S < 100 % numerical? TF32 vs float32 vs float64 | `local/eval_f64.py` | `results/item6.jsonl` |
 
 Tables: `results/LOCAL_RESULTS.md` and `realdata/results/REALDATA_RESULTS.md` (auto-generated).

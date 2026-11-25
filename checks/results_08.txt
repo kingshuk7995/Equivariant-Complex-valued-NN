@@ -1,5 +1,0 @@
-E1 per-axis covariance failures: own-axis 0/600, cross-axis 0/600
-E2 two-axis phase factor, max rel. error: 1.1e-14
-E3 two-axis F o C: joint-modulation err 3.0e-15, shift-after-modulation err 3.0e-15
-E4 gate statistic rho_a: max rel. change under shift + phase + 2-axis modulation 4.4e-16
-E5 gated (rho* = median = 0.344): shift err max 9.1e-16; az-modulation err gated-on max 1.1e-15, gated-off median 0.27; gate decision flips under 20 dB noise: 0/100

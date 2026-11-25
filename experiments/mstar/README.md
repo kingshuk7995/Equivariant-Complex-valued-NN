@@ -109,7 +109,7 @@ This backs the proposal's concern that frequency offsets break phase-based featu
 - Random per-pixel phase makes complex convolutions sum random phasors. The network then cannot build intensity-like features before its first nonlinearity, and bias-free MagNorm/modReLU (the G-backbone) makes this worse.
 - Ablations at 500 steps (learning rate, pooling, stem size, width, near-hard selection) did not fix it. Taking the invariant first did.
 
-**G-Norm/H0 is exactly invariant, but numerically fragile.** In float32 its phase consistency is 93.6 % / 100 % / 99.3 % for seeds 0 / 1 / 2, and its relative logit change reaches 98 %. In float64 it is 100 % on all 3 seeds, with a logit change of about 4e-6 ([checks/gnorm_f64.txt](checks/gnorm_f64.txt)). So the architecture is exactly invariant, but the trained (mostly dead) network amplifies rounding error enormously: about 1e-7 rounding becomes about 1 in the logits, i.e. roughly 1e7×. Evidence: the same weights score 30.5 % on a Kaggle T4 and 26.0 % on the local GPU for seed 0. Proposal-level claims of "exact" phase invariance should therefore state the arithmetic precision and how well conditioned the trained network is.
+**G-Norm/H0 is exactly invariant, but numerically fragile.** In float32 its phase consistency is 93.6 % / 100 % / 99.3 % for seeds 0 / 1 / 2, and its relative logit change reaches 98 %. In float64 it is 100 % on all 3 seeds, with a logit change of about 4e-6 (`checks/gnorm_f64.py`; numbers in [RESULTS.md](../../RESULTS.md) §6). So the architecture is exactly invariant, but the trained (mostly dead) network amplifies rounding error enormously: about 1e-7 rounding becomes about 1 in the logits, i.e. roughly 1e7×. Evidence: the same weights score 30.5 % on a Kaggle T4 and 26.0 % on the local GPU for seed 0. Proposal-level claims of "exact" phase invariance should therefore state the arithmetic precision and how well conditioned the trained network is.
 
 ## What this means for the proposal
 
@@ -153,7 +153,8 @@ This is grid `ab`: 36 further runs (6 models × 2 data fractions × 3 seeds), ru
 **B. Residual Doppler is solved, in two different ways.**
 - **Exact canonicalisation (`+dcanon`)**
   - Doppler accuracy equals clean accuracy on every seed. This is a guarantee for any linear ramp, of any size, on either axis.
-  - It costs nothing: 86.1 vs 84.8 % for Inv-Coh, and 87.1 vs 85.5 % for Fuse-AmpCoh.
+  - It costs no accuracy: 86.1 vs 84.8 % for Inv-Coh, and 87.1 vs 85.5 % for Fuse-AmpCoh.
+  - It does cost exact circular-shift consistency, which falls to 97.0–97.1 % (100 % data) and 95.0–95.5 % (20 % data). Demodulating by a non-integer frequency leaves a non-periodic chip; rounding the frequency to a whole bin would keep circular shifts exact, but would only handle whole-bin ramps.
 - **Doppler augmentation (`+dopaug`)**
   - It gets about 98 % of the robustness. Under the 4-bin shift it loses 1.6 points at 100 % data and 1.8 at 20 %.
   - It is the most accurate phase-using model: 87.9 % at 100 % data and 78.4 % at 20 %.
@@ -171,7 +172,7 @@ This is grid `ab`: 36 further runs (6 models × 2 data fractions × 3 seeds), ru
 
 ## Evaluation correction (v1 → v2)
 
-The first evaluation (v1, kept in `mstar.py:_evaluate`, table in `results/MSTAR_RESULTS_v1.md`) drew the Doppler axis once per seed for all chips:
+The first evaluation (v1, kept in `mstar.py:_evaluate`, its table regenerable with `summarize_v1`) drew the Doppler axis once per seed for all chips:
 - seed 0 always got one axis, and seeds 1–2 the other;
 - that produced a ±23 % std in "Doppler 4 bins" that came from the evaluation, not the models.
 
@@ -188,11 +189,10 @@ Clean accuracy is identical between v1 and v2 for every model except G-Norm/H0 (
 |---|---|
 | `mstar.py` | `prepare`, `grid [--shard i/n]`, `reeval`, `summarize` (restartable: checkpoint every 250 steps; finished runs skipped) |
 | `kaggle_runner.py`, `kaggle_push.sh` | run grid shards as private Kaggle T4 kernels (code goes up as a private dataset) and `fetch` the results back |
-| `checks/gnorm_f64.py`, `.txt` | float32 vs float64 phase test of G-Norm/H0 (all 3 seeds). The Inv-Herm control in `.txt` was cut by a timeout. |
-| `checks/gnorm_f64_invherm.txt` | full Inv-Herm control, 3 seeds: 100 % phase consistency in f32 and f64, identical accuracy, max logit deviation 2–3e-6 (f32) and about 3e-7 (f64). The f64 floor comes from the phase rotation being applied to the complex64 input before conversion. |
+| `checks/gnorm_f64.py` | float32 vs float64 phase test of G-Norm/H0 and the Inv-Herm control (3 seeds each); results in [RESULTS.md](../../RESULTS.md) §6, finding 6 |
 | `results/results.jsonl` | 36 training runs, v1 metrics + training time |
 | `results/results_v2.jsonl` | the same 36 runs, v2 metrics |
-| `results/MSTAR_RESULTS.md` | v2 tables (`MSTAR_RESULTS_v1.md`: v1) |
+| `results/MSTAR_RESULTS.md` | v2 tables |
 | `kaggle_out/` | Kaggle kernel logs and the 24 Kaggle-trained weights (git-ignored) |
 
 **Reproduce**
