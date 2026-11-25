@@ -64,6 +64,7 @@ param(
     [int]$TrainSteps = 6000
 )
 $ErrorActionPreference = "Continue"
+$env:PYTHONIOENCODING = "utf-8"   # Windows consoles default to cp1252, which cannot print the result tables
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 if (-not $Src) { $Src = Join-Path $Root "experiments\s1slc\raw\extracted" }
