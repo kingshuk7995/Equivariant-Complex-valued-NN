@@ -42,7 +42,7 @@ def main():
     xc = M.crop(Xte)
     names = {m.replace("/", "_"): m for m in M.MODELS + M.MODELS_AB}
     cks = {}
-    for root in [os.path.join(M.OUT, "ckpt"), os.path.join(M.HERE, "kaggle_out")]:
+    for root in [os.path.join(M.OUT, "ckpt"), os.path.join(M.HERE, "kaggle_out"), os.path.join(M.HERE, "weights")]:
         for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
             cks.setdefault(os.path.basename(os.path.dirname(f)), f)
     out = os.path.join(M.OUT, "defocus_probe.jsonl")

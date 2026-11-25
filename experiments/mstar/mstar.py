@@ -275,7 +275,7 @@ def reeval():
     done = {run_id(r["model"], r["frac"], r["seed"], r["steps"]) for r in map(json.loads, open(p2))} \
         if os.path.exists(p2) else set()
     cks = {}
-    for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out")]:
+    for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]:
         for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
             cks.setdefault(os.path.basename(os.path.dirname(f)), f)
     names = {m.replace("/", "_"): m for m in MODELS + MODELS_AB}
