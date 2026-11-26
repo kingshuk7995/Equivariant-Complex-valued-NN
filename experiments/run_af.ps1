@@ -47,6 +47,7 @@ param(
     [string]$Shard = "0/1"
 )
 $ErrorActionPreference = "Continue"
+$env:PYTHONIOENCODING = "utf-8"   # Windows consoles default to cp1252, which cannot print the result tables
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 $env:MSTAR_OUT = "experiments/mstar/results"
