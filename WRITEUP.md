@@ -43,17 +43,17 @@ Every complex-valued SAR pixel $z[n, m] = |z[n, m]| e^{j\theta[n, m]}$ encodes b
 ### 2.1 Exact $\mathbb{Z}^2 \times U(1)$ Equivariance for Complex LPS
 Spatial shifts $(T_s z)[n] = z[n + s]$ and global phase rotations $(R_\phi z)[n] = e^{j\phi}z[n]$ commute, forming the direct product group $G = \mathbb{Z}^2 \times U(1)$.
 
-**Proposition 1 (Phase-equivariant polyphase sampling).** *If the polyphase selector score $f(\operatorname{Poly}_k z)$ is shift-invariant and $U(1)$-invariant, then polyphase downsampling ($\operatorname{PD}$) and the down/up-sampling pair ($\operatorname{PU}\circ\operatorname{PD}$) are exactly equivariant to $G = \mathbb{Z}^2 \times U(1)$.*
+**Proposition 1 (Phase-equivariant polyphase sampling).** *If the polyphase selector score $f(\mathrm{Poly}_k z)$ is shift-invariant and $U(1)$-invariant, then polyphase downsampling ($\mathrm{PD}$) and the down/up-sampling pair ($\mathrm{PU}\circ\mathrm{PD}$) are exactly equivariant to $G = \mathbb{Z}^2 \times U(1)$.*
 
-*Proof.* $\operatorname{Poly}_k$ is $\mathbb{C}$-linear, so $\operatorname{Poly}_k(e^{j\phi} z) = e^{j\phi}\operatorname{Poly}_k(z)$. A phase-invariant selector produces identical logits and therefore the same selected index $k^*$ for $z$ and $e^{j\phi}z$ (including sample-by-sample during training with Gumbel noise independent of $z$). Hence $\operatorname{PD}(e^{j\phi}z) = e^{j\phi}\operatorname{PD}(z)$, and likewise for $\operatorname{PU}\circ\operatorname{PD}$. Shift equivariance follows directly from LPS. $\square$
+*Proof.* $\mathrm{Poly}_k$ is $\mathbb{C}$-linear, so $\mathrm{Poly}_k(e^{j\phi} z) = e^{j\phi}\mathrm{Poly}_k(z)$. A phase-invariant selector produces identical logits and therefore the same selected index $k^*$ for $z$ and $e^{j\phi}z$ (including sample-by-sample during training with Gumbel noise independent of $z$). Hence $\mathrm{PD}(e^{j\phi}z) = e^{j\phi}\mathrm{PD}(z)$, and likewise for $\mathrm{PU}\circ\mathrm{PD}$. Shift equivariance follows directly from LPS. $\square$
 
 **Symmetry-preserving implementation requirements.** Every layer in a $G$-equivariant CVNN must commute with both factors:
 - **Bias-free complex convolutions** (including inside the selector): a fixed bias breaks $U(1)$ because $e^{j\phi}(Wz) + b \neq e^{j\phi}(Wz + b)$.
-- **Magnitude normalization** (channel-wise RMS of $|z|$ with real gain) instead of complex batch normalization (which whitens $[\operatorname{Re}, \operatorname{Im}]$ with a $2\times 2$ covariance and adds a complex shift, breaking $U(1)$).
+- **Magnitude normalization** (channel-wise RMS of $|z|$ with real gain) instead of complex batch normalization (which whitens $[\mathrm{Re}, \mathrm{Im}]$ with a $2\times 2$ covariance and adds a complex shift, breaking $U(1)$).
 - **Real input scaling** (e.g., $\log(1 + |z|/s)\,e^{j\angle z}$), never complex mean subtraction.
 - **Circular padding** for all spatial convolutions and spatial lags inside polyphase components; zero padding breaks $\mathbb{Z}^2$ equivariance.
 - **Phase-invariant readout head** (magnitudes or Hermitian/coherency features followed by real layers).
-- **Equivariant activations/filters:** $\operatorname{modReLU}$, real low-pass filters, and magnitude-based max-pooling already commute with $G$.
+- **Equivariant activations/filters:** $\mathrm{modReLU}$, real low-pass filters, and magnitude-based max-pooling already commute with $G$.
 
 ### 2.2 Invariant Theory and the Polarization Identity
 **Proposition 2 (Generators of $U(1)$-invariants).** *The Hermitian products $z_i\overline{z_j}$ generate all polynomial $U(1)$-invariants of $z \in \mathbb{C}^n$. The Gram map $z \mapsto zz^H$ separates $U(1)$ orbits and is proper ($\|zz^H\|_F = \|z\|^2$).*
@@ -68,9 +68,9 @@ Therefore, any Hermitian feature $(Ay)[n]\overline{(By)[n+\delta]}$ is a signed 
 
 **Signal-processing interpretation:**
 - *Zero-lag quad-pol / Pauli:* $zz^H$ is the single-look coherency matrix $T = kk^H$.
-- *Zero-lag dual-pol:* For a Jones vector $(E_x, E_y)$, the Hermitian products yield the four **Stokes parameters** ($S_0 = |E_x|^2 + |E_y|^2$, $S_1 = |E_x|^2 - |E_y|^2$, $S_2 = 2\operatorname{Re}(E_x\overline{E_y})$, $S_3 = 2\operatorname{Im}(E_x\overline{E_y})$); quotienting global phase on unit vectors is the Hopf map $S^3 \to S^2$.
+- *Zero-lag dual-pol:* For a Jones vector $(E_x, E_y)$, the Hermitian products yield the four **Stokes parameters** ($S_0 = |E_x|^2 + |E_y|^2$, $S_1 = |E_x|^2 - |E_y|^2$, $S_2 = 2\mathrm{Re}(E_x\overline{E_y})$, $S_3 = 2\mathrm{Im}(E_x\overline{E_y})$); quotienting global phase on unit vectors is the Hopf map $S^3 \to S^2$.
 - *Lag-1:* Pooled $\hat{R}(1) = \sum z[n]\overline{z[n+1]}$ is the pulse-pair frequency estimator $\hat{\omega} = -\arg \hat{R}(1)$. Inside a stride-2 polyphase component, lag 1 corresponds to lag 2 on the full grid and aliases above $|\omega| > \pi/2$.
-- *Circularity:* The circularity coefficient $\kappa = |\mathbb{E}[z^2]| / \mathbb{E}[|z|^2] \in [0, 1]$ is $U(1)$-invariant, with finite-sample noise floor $\approx \sqrt{\pi / (2 N_{\text{eff}})}$ on perfectly circular tiles. Pooled local Hermitian features are nearly blind to global non-circularity, which can be restored by a global phase-invariant branch $|\operatorname{mean}_n (Ay)[n]^2|$.
+- *Circularity:* The circularity coefficient $\kappa = |\mathbb{E}[z^2]| / \mathbb{E}[|z|^2] \in [0, 1]$ is $U(1)$-invariant, with finite-sample noise floor $\approx \sqrt{\pi / (2 N_{\text{eff}})}$ on perfectly circular tiles. Pooled local Hermitian features are nearly blind to global non-circularity, which can be restored by a global phase-invariant branch $|\mathrm{mean}_n (Ay)[n]^2|$.
 
 ### 2.3 Heisenberg No-Go Theorem and Doppler Canonicalization
 On a circular axis of length $N$, a shift $T_s$ and a frequency modulation $(M_k z)[n] = e^{2\pi j k n / N} z[n]$ satisfy the Weyl–Heisenberg commutation relation
@@ -91,9 +91,9 @@ Two variants trade off exactness:
 - **Soft (weighted) frames** (following Dym et al., 2024) average predictions over neighbouring frequency bins to smooth discontinuities at rounding ties at the cost of $2\text{--}5\times$ forward passes.
 
 ### 2.4 Autofocus Canonicalization for Arbitrary Azimuth Phase Errors
-Uncompensated platform motion multiplies the 1D azimuth spectrum $Z(k) = \operatorname{FFT}_{\text{az}}(z)$ by an arbitrary phase error $e^{j\phi(k)}$ shared across all range lines and channels. Defining the range-summed spectral lag-1 autocorrelation
+Uncompensated platform motion multiplies the 1D azimuth spectrum $Z(k) = \mathrm{FFT}_{\text{az}}(z)$ by an arbitrary phase error $e^{j\phi(k)}$ shared across all range lines and channels. Defining the range-summed spectral lag-1 autocorrelation
 $$r(k) = \sum_{c,\text{range}} Z_c(k+1)\overline{Z_c(k)}, \qquad \hat{\phi}(k) = \sum_{m < k} \arg r(m),$$
-and multiplying $Z'(k) = Z(k)e^{-j\hat{\phi}(k)}$ yields the **autofocus canonicalizer (`AutofocusCanon`)**. Because $P_\phi$ multiplies $r(k)$ by $e^{j(\phi(k+1)-\phi(k))}$, $\operatorname{canon}(P_\phi z) = e^{j\phi(0)}\operatorname{canon}(z)$ for *arbitrary* $\phi(k)$ (linear, quadratic, sinusoidal, or random-walk). The remaining global phase $e^{j\phi(0)}$ is removed by any phase-invariant stem. Crucially, however, `AutofocusCanon` maps every defocused scene to a single canonical phase state that is **not** necessarily focused, and discards both azimuth position and any class-discriminative azimuth spectral phase.
+and multiplying $Z'(k) = Z(k)e^{-j\hat{\phi}(k)}$ yields the **autofocus canonicalizer (`AutofocusCanon`)**. Because $P_\phi$ multiplies $r(k)$ by $e^{j(\phi(k+1)-\phi(k))}$, $\mathrm{canon}(P_\phi z) = e^{j\phi(0)}\mathrm{canon}(z)$ for *arbitrary* $\phi(k)$ (linear, quadratic, sinusoidal, or random-walk). The remaining global phase $e^{j\phi(0)}$ is removed by any phase-invariant stem. Crucially, however, `AutofocusCanon` maps every defocused scene to a single canonical phase state that is **not** necessarily focused, and discards both azimuth position and any class-discriminative azimuth spectral phase.
 
 ---
 
@@ -106,7 +106,7 @@ All theoretical claims were verified numerically in `checks/check_01` through `c
 | `check_01` | Monomial rotation, Reynolds averaging, Gram separation, polarization identity | Monomial error $1.9\times 10^{-15}$; Reynolds $5.3\times 10^{-16}$; polarization identity $8\times 10^{-15}$ to $3\times 10^{-14}$ |
 | `check_02` | Symmetry audit of complex LPS (288 random rotations) | Selection flips under rotation: `PolyDec` **65%**, `MLP` **60%**, `MSoftmax` **79%**, conv bias **10–12%**, complex BN **45%**. Bias-free `Norm`/`Hermitian` + MagNorm + circular lags: **0% flips**, error $2.3\text{--}3.0\times 10^{-16}$. Zero-padded lags break shift equivariance (error **1.45**) |
 | `check_03` | Float32 rounding and near-ties | Float32 rotation induces $1.8\times 10^{-7}$ to $5.6\times 10^{-5}$ relative logit drift; smooth inputs exhibit polyphase score gaps down to $10^{-6}$ |
-| `check_04` | Circularity $\hat{\kappa}$ noise floor & global branch | Empirical $\hat{\kappa}$ matches $\sqrt{\pi/(2 N_{\text{eff}})}$ across $1\times, 2\times, 4\times$ oversampling; local Hermitian features differ by only 2.4% for $\kappa=1.00$ vs $0.13$, while $|\operatorname{mean}(Ay)^2|$ separates them (0.597 vs 0.082) |
+| `check_04` | Circularity $\hat{\kappa}$ noise floor & global branch | Empirical $\hat{\kappa}$ matches $\sqrt{\pi/(2 N_{\text{eff}})}$ across $1\times, 2\times, 4\times$ oversampling; local Hermitian features differ by only 2.4% for $\kappa=1.00$ vs $0.13$, while $|\mathrm{mean}(Ay)^2|$ separates them (0.597 vs 0.082) |
 | `check_05` | Pulse-pair estimator & Stokes/Hopf identities | Pulse-pair estimator is phase-invariant and aliases above $\pi/2$ on polyphase sub-grids; Stokes/Hopf exact to $2.2\text{--}3.3\times 10^{-16}$ |
 | `check_07–08` | Heisenberg no-go & 2-axis Doppler canonicalization | Commuting linear space dim = 1 ($C=1$) and 4 ($C=2$); canonicalized toy LPS modulation error $1.1\times 10^{-15}$ with 0/20 flips (vs 0.69 error, 14/20 flips without); coherence gate invariant to $4.4\times 10^{-16}$; quadratic chirp drift (2 bins) still causes 8% output change |
 | `check_09` | Soft (weighted) Doppler frame | Exact modulation invariance ($1.3\times 10^{-15}$) and shift equivariance ($1.6\times 10^{-15}$); tie-crossing output jump drops from **0.143** (hard) to **0.0013** (soft) at 2–5 forward passes; no improvement under additive noise |
@@ -117,7 +117,7 @@ All theoretical claims were verified numerically in `checks/check_01` through `c
 ## 4. Synthetic Polarimetric SAR Experiments
 
 ### 4.1 Setup
-Tiles ($64\times 64$, 3-channel Pauli vectors) are generated from K-distributed texture $\tau \sim \operatorname{Gamma}(3, 1/3)$ and complex speckle across 6 classes: surface, dihedral, volume, **improper volume** (identical coherency matrix to volume, distinguished solely by non-circularity $\kappa \approx 0.83$), and **coherent A / B** (identical channel powers, distinguished solely by relative inter-channel phase $0.9$ vs $0.9j$). Two-level LPS U-Nets (~0.25M params, 2 seeds, 1000 steps) compare standard backbones (`P`: conv bias + complex BN) against equivariant backbones (`G`: bias-free + MagNorm).
+Tiles ($64\times 64$, 3-channel Pauli vectors) are generated from K-distributed texture $\tau \sim \mathrm{Gamma}(3, 1/3)$ and complex speckle across 6 classes: surface, dihedral, volume, **improper volume** (identical coherency matrix to volume, distinguished solely by non-circularity $\kappa \approx 0.83$), and **coherent A / B** (identical channel powers, distinguished solely by relative inter-channel phase $0.9$ vs $0.9j$). Two-level LPS U-Nets (~0.25M params, 2 seeds, 1000 steps) compare standard backbones (`P`: conv bias + complex BN) against equivariant backbones (`G`: bias-free + MagNorm).
 
 ### 4.2 Results
 
@@ -158,7 +158,7 @@ MSTAR standard operating conditions (SOC): single-look complex X-band chips of 1
 We compare:
 - **Fully complex LPS classifiers:** `P-Norm` (standard backbone) and `G-Norm/H0` ($G$-equivariant backbone).
 - **Invariant-first real-LPS classifiers (`InvClassifier`):** a learned $5\times 5$ complex filter bank maps $z$ to exact zero-lag Hermitian (`Inv-Herm`) or normalized coherency + log-power (`Inv-Coh`) features, followed by a real CNN with real LPS downsampling.
-- **Baselines and extensions:** `Real-Amp` ($|z|$), `Real-ReIm` ($[\operatorname{Re} z, \operatorname{Im} z]$), `Fuse-AmpCoh`/`Fuse-AmpHerm` ($[|z|, \text{inv}(z)]$), `+phaug` (random global phase), `+dopaug` (random $\pm 4$-bin continuous ramps + global phase), and `+dcanon` (unquantised lag-1 Doppler canonicalizer).
+- **Baselines and extensions:** `Real-Amp` ($|z|$), `Real-ReIm` ($[\mathrm{Re} z, \mathrm{Im} z]$), `Fuse-AmpCoh`/`Fuse-AmpHerm` ($[|z|, \text{inv}(z)]$), `+phaug` (random global phase), `+dopaug` (random $\pm 4$-bin continuous ramps + global phase), and `+dcanon` (unquantised lag-1 Doppler canonicalizer).
 
 ### 5.2 Results (mean ± std over 3 seeds)
 
