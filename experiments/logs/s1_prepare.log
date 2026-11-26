@@ -1,0 +1,59 @@
+scene 'Chicago':
+  labels: {'AG': 42359, 'FR': 33089, 'HD': 1247, 'HR': 191, 'LD': 11348, 'IR': 22515, 'WR': 9}
+scene 'Houston':
+  labels: {'AG': 12941, 'FR': 32599, 'HD': 1781, 'HR': 379, 'LD': 2330, 'IR': 12033, 'WR': 19512}
+scene 'Sao Paulo':
+  labels: {'AG': 4027, 'FR': 43293, 'HD': 4856, 'HR': 1110, 'LD': 2949, 'IR': 6199, 'WR': 21804}
+writing 11047 patches from 'Chicago' ...
+writing 14090 patches from 'Houston' ...
+writing 15510 patches from 'Sao Paulo' ...
+{
+ "cities": [
+  "Chicago",
+  "Houston",
+  "Sao Paulo"
+ ],
+ "classes": [
+  "AG",
+  "FR",
+  "HD",
+  "HR",
+  "LD",
+  "IR",
+  "WR"
+ ],
+ "n": 40647,
+ "per_class": 2400,
+ "seed": 0,
+ "counts": {
+  "Chicago": {
+   "AG": 2400,
+   "FR": 2400,
+   "HD": 1247,
+   "HR": 191,
+   "LD": 2400,
+   "IR": 2400,
+   "WR": 9
+  },
+  "Houston": {
+   "AG": 2400,
+   "FR": 2400,
+   "HD": 1781,
+   "HR": 379,
+   "LD": 2330,
+   "IR": 2400,
+   "WR": 2400
+  },
+  "Sao Paulo": {
+   "AG": 2400,
+   "FR": 2400,
+   "HD": 2400,
+   "HR": 1110,
+   "LD": 2400,
+   "IR": 2400,
+   "WR": 2400
+  }
+ },
+ "format": "X float16 (N, ch[HH,HV], [Re,Im], 100, 100); y int8 0..6; city int8"
+}
+done: 40647 patches, 3.25 GB in experiments/s1slc/data/prepared

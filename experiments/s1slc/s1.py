@@ -299,7 +299,7 @@ def summarize():
         rr = g.get(("rand", m))
         if rr:
             L.append(f"| {m} | " + " | ".join(f"{100 * mean(r['recall'].get(c, 0) for r in rr):.1f}" for c in CLASSES) + " |")
-    open(os.path.join(OUT, "S1_RESULTS.md"), "w").write("\n".join(L) + "\n")
+    open(os.path.join(OUT, "S1_RESULTS.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
 
