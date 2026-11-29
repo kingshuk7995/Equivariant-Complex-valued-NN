@@ -44,6 +44,8 @@ Usage:
   python mstar.py afeval                       # all saved models under motion phase errors -> AF_RESULTS.md
   python mstar.py reeval                       # re-evaluate all saved final.pt with evaluation v2
   python mstar.py summarize                    # -> MSTAR_RESULTS.md (v2) or MSTAR_RESULTS_v1.md
+  python mstar.py --domain linear grid --grid af   # corrected autofocus pipeline (see DOMAIN below)
+  python mstar.py --domain linear afeval           # -> results_af_lin.jsonl, AF_RESULTS_lin.md
 Env: MSTAR_DIR (folder containing the .mat tree), MSTAR_OUT (results folder), CODE_ROOT (repo root).
 """
 
@@ -62,7 +64,7 @@ import torch.nn.functional as F
 HERE = os.path.dirname(os.path.abspath(__file__))
 CODE_ROOT = os.environ.get("CODE_ROOT", os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(CODE_ROOT, "train"))
-from models import build_classifier  # noqa: E402
+from models import AutofocusCanon, PGAFocus, build_classifier  # noqa: E402
 
 MSTAR_DIR = os.environ.get("MSTAR_DIR", os.path.join(HERE, "data"))
 OUT = os.environ.get("MSTAR_OUT", os.path.join(HERE, "results"))
@@ -92,6 +94,47 @@ DEV = "cuda" if torch.cuda.is_available() else "cpu"
 # (e.g. 0.6 -> ~60 % utilisation, ~1.7x wall time). Same computation, so results are unchanged; train_s includes pauses.
 GPU_DUTY = float(os.environ.get("MSTAR_GPU_DUTY", "1.0"))
 _t_last = [None]
+
+# DOMAIN (2026-11-29, correction of the autofocus experiment).
+#   "log"    (original): load() returns log(1 + |z|/s) e^{j arg z}; every nuisance and front-end acts on that.
+#            Fine for global phase, Doppler ramps and crops (per-pixel phase factors / pixel moves commute with
+#            the per-pixel amplitude compression), but NOT for motion phase errors: physically the azimuth
+#            phase error convolves the LINEAR complex image, before any compression.
+#   "linear" (corrected): load() returns z/s; motion errors, +defaug, +pga and +afcanon act on the linear
+#            signal, and the compression log(1+|z|) e^{j arg z} is applied inside the network, right before the
+#            classifier proper (a forward pre-hook on the innermost model, so state_dict keys are unchanged).
+#            On clean / phase / Doppler / crop inputs this is the same function as "log", so the saved
+#            weights of models without an autofocus component are reused as they are (AF_SENSITIVE below
+#            must be retrained). Outputs get a "_lin" suffix: ckpt_lin/, results_lin.jsonl,
+#            results_af_lin.jsonl, AF_RESULTS_lin.md.
+DOMAIN = os.environ.get("MSTAR_DOMAIN", "log")
+AF_SENSITIVE = ("+defaug", "+pga", "+afcanon")   # training or front-end touches the motion error
+
+
+def sfx():
+    return "_lin" if DOMAIN == "linear" else ""
+
+
+def af_sensitive(model_name):
+    return any(t in model_name for t in AF_SENSITIVE)
+
+
+def _compress_hook(module, args, kwargs):
+    x = args[0]
+    return (torch.polar(torch.log1p(x.abs()), x.angle()),) + tuple(args[1:]), kwargs
+
+
+def make_model(model_name):
+    """build_classifier + (linear domain) amplitude compression right after the autofocus front-ends
+    (+afcanon / +pga), i.e. in front of everything else, including +dcanon: a Doppler ramp commutes with the
+    compression, and keeping +dcanon on compressed data keeps those saved models the same function."""
+    model = build_classifier(base_name(model_name), len(CLASSES))
+    if DOMAIN == "linear":
+        inner = model
+        while isinstance(inner, (AutofocusCanon, PGAFocus)):
+            inner = inner.model
+        inner.register_forward_pre_hook(_compress_hook, with_kwargs=True)
+    return model
 
 
 def throttle():
@@ -148,7 +191,10 @@ def load():
     X, y, dep = d["X"], d["y"], d["dep"]
     tr, te = dep == 17, dep == 15
     s = np.sqrt(np.mean(np.abs(X[tr]) ** 2))
-    Xc = np.log1p(np.abs(X) / s) * np.exp(1j * np.angle(X))           # phase-equivariant compression
+    if DOMAIN == "linear":
+        Xc = X / s                                                       # compression happens in make_model
+    else:
+        Xc = np.log1p(np.abs(X) / s) * np.exp(1j * np.angle(X))           # phase-equivariant compression
     Xt = torch.as_tensor(Xc.astype(np.complex64))[:, None]              # (n, 1, 128, 128)
     yt = torch.as_tensor(y.astype(np.int64))
     return Xt[tr], yt[tr], Xt[te], yt[te]
@@ -349,7 +395,7 @@ def reeval():
     for rid in todo:
         mname, f_, s_, st_ = rid.split("__")
         model_name, frac, seed, steps = names[mname], float(f_[1:]), int(s_[1:]), int(st_[2:])
-        model = build_classifier(base_name(model_name), len(CLASSES)).to(DEV)
+        model = make_model(model_name).to(DEV)
         model.load_state_dict(torch.load(cks[rid], map_location=DEV, weights_only=True))
         r = _evaluate_v2(model, Xte, yte)
         meta = old.get(rid, {})
@@ -364,7 +410,7 @@ def reeval():
 def train_one(model_name, frac, seed, steps, bs, lr, data, results):
     Xtr, ytr, Xte, yte = data
     rid = run_id(model_name, frac, seed, steps)
-    ckdir = os.path.join(OUT, "ckpt", rid)
+    ckdir = os.path.join(OUT, "ckpt" + sfx(), rid)
     os.makedirs(ckdir, exist_ok=True)
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -376,7 +422,7 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
     aug = model_name.endswith("+phaug")
     dopaug = model_name.endswith("+dopaug")
     defaug = model_name.endswith("+defaug")
-    model = build_classifier(base_name(model_name), len(CLASSES)).to(DEV)
+    model = make_model(model_name).to(DEV)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.1)
     start, ck = 0, os.path.join(ckdir, "last.pt")
@@ -442,12 +488,14 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
 def grid(a):
     torch.backends.cudnn.allow_tf32 = True
     torch.backends.cuda.matmul.allow_tf32 = True
-    results = os.path.join(OUT, "results.jsonl")
+    results = os.path.join(OUT, f"results{sfx()}.jsonl")
     done = set()
     if os.path.exists(results):
         done = {run_id(r["model"], r["frac"], r["seed"], r["steps"]) for r in map(json.loads, open(results))}
     configs = [(m, f, s) for s in SEEDS for f in FRACS for m in GRIDS[a.grid]
                if not (m in COMPLEX_ONLY_FULL and f < 1.0)]
+    if DOMAIN == "linear":   # the other models are the same function in both domains: reuse their weights
+        configs = [c for c in configs if af_sensitive(c[0])]
     i, n = map(int, a.shard.split("/"))
     mine = [c for j, c in enumerate(configs) if j % n == i]
     todo = [c for c in mine if run_id(*c, a.steps) not in done]
@@ -466,15 +514,22 @@ def grid(a):
 def afeval():
     """Accuracy and consistency of every saved model (local ckpt/, kaggle_out/, weights/) under motion phase
     errors (AF_TESTS) along image axis 0 and 1, with one fixed set of errors for all models; strict float32.
-    Writes results_af.jsonl (resumable) and AF_RESULTS.md."""
+    Writes results_af.jsonl (resumable) and AF_RESULTS.md (linear domain: results_af_lin.jsonl, AF_RESULTS_lin.md;
+    models in AF_SENSITIVE are then taken only from ckpt_lin/, all others from every root)."""
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cuda.matmul.allow_tf32 = False
-    out = os.path.join(OUT, "results_af.jsonl")
+    out = os.path.join(OUT, f"results_af{sfx()}.jsonl")
     done = {r["run"] for r in map(json.loads, open(out))} if os.path.exists(out) else set()
     cks = {}
-    for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]:
+    roots = [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]
+    if DOMAIN == "linear":
+        roots = [os.path.join(OUT, "ckpt_lin")] + roots
+    for root in roots:
         for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
-            cks.setdefault(os.path.basename(os.path.dirname(f)), f)
+            rid = os.path.basename(os.path.dirname(f))
+            if DOMAIN == "linear" and af_sensitive(rid) and "ckpt_lin" not in f:
+                continue   # trained in the log domain: not valid here
+            cks.setdefault(rid, f)
     names = {m.replace("/", "_"): m for m in ALL_MODELS}
     todo = sorted(r for r in cks if r not in done and r.split("__")[0] in names)
     print(f"afeval: {len(cks)} checkpoints, {len(todo)} to evaluate", flush=True)
@@ -489,7 +544,7 @@ def afeval():
         for rid in todo:
             mname, f_, s_, st_ = rid.split("__")
             model_name = names[mname]
-            model = build_classifier(base_name(model_name), len(CLASSES)).to(DEV)
+            model = make_model(model_name).to(DEV)
             model.load_state_dict(torch.load(cks[rid], map_location=DEV, weights_only=True))
             p0 = predict(model, xc)[0]
             r = {"run": rid, "model": model_name, "frac": float(f_[1:]), "seed": int(s_[1:]),
@@ -504,7 +559,7 @@ def afeval():
 
 
 def summarize_af():
-    p = os.path.join(OUT, "results_af.jsonl")
+    p = os.path.join(OUT, f"results_af{sfx()}.jsonl")
     if not os.path.exists(p):
         return
     rows = [json.loads(l) for l in open(p)]
@@ -515,7 +570,13 @@ def summarize_af():
     for r in rows:
         g[(r["frac"], r["model"])].append(r)
     tests = [f"{k}{st / math.pi:g}pi" for k, st in AF_TESTS]
-    L = ["# MSTAR under platform-motion phase errors (SAR defocus)", "",
+    L = ["# MSTAR under platform-motion phase errors (SAR defocus)" +
+         (" — linear-domain pipeline" if DOMAIN == "linear" else ""), "",
+         ("Corrected pipeline: the phase error, blur augmentation, PGA and the canonicaliser act on the linear "
+          "complex image; the amplitude compression log(1+|z|) is applied inside the network afterwards."
+          if DOMAIN == "linear" else
+          "Original pipeline: the phase error is applied AFTER the amplitude compression log(1+|z|/s) "
+          "(not physical; see AF_RESULTS_lin.md for the corrected version)."), "",
          "Accuracy (%) on the 15° test set, mean ± std over seeds, when every test chip gets an azimuth phase error "
          "along image axis 0 or 1. quadXpi: quadratic error with band-edge phase X·π (defocus); sine1pi: sinusoidal "
          "error, amplitude π, 1–4 cycles (vibration); rwXpi: smoothed random walk with RMS X·π (irregular motion). "
@@ -533,7 +594,7 @@ def summarize_af():
                     vals = [ms([r["acc"] for r in rr])] + [ms([r[f"{t}_ax{ax}_acc"] for r in rr]) for t in tests]
                     L.append(f"| {m} | {len(rr)} | " + " | ".join(vals) + " |")
             L.append("")
-    open(os.path.join(OUT, "AF_RESULTS.md"), "w", encoding="utf-8").write("\n".join(L))
+    open(os.path.join(OUT, f"AF_RESULTS{sfx()}.md"), "w", encoding="utf-8").write("\n".join(L))
     print("\n".join(L))
 
 
@@ -606,6 +667,7 @@ def summarize_v1(rows):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--domain", choices=["log", "linear"], default=None, help="see DOMAIN (default: env MSTAR_DOMAIN or log)")
     ap.add_argument("cmd", choices=["prepare", "grid", "reeval", "summarize", "afeval", "summarize-af"])
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--grid", default="base", choices=sorted(GRIDS))
@@ -614,6 +676,10 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--max-hours", type=float, default=1e9, help="stop starting new runs after this")
     a = ap.parse_args()
+    global DOMAIN
+    if a.domain:
+        DOMAIN = a.domain
+    print(f"domain: {DOMAIN}", flush=True)
     os.makedirs(OUT, exist_ok=True)
     {"prepare": prepare, "grid": lambda: grid(a), "reeval": reeval, "summarize": summarize,
      "afeval": afeval, "summarize-af": summarize_af}[a.cmd]()
