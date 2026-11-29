@@ -529,6 +529,8 @@ def afeval():
             rid = os.path.basename(os.path.dirname(f))
             if DOMAIN == "linear" and af_sensitive(rid) and "ckpt_lin" not in f:
                 continue   # trained in the log domain: not valid here
+            if DOMAIN != "linear" and "ckpt_lin" in f:
+                continue   # trained in the linear domain (weights/ckpt_lin): not valid in the log pipeline
             cks.setdefault(rid, f)
     names = {m.replace("/", "_"): m for m in ALL_MODELS}
     todo = sorted(r for r in cks if r not in done and r.split("__")[0] in names)

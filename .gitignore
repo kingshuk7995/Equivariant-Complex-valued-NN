@@ -15,6 +15,7 @@ experiments/mstar/kaggle_build/
 experiments/mstar/kaggle_out/
 experiments/mstar/results/mstar_cache.npz
 experiments/mstar/results/ckpt/
+experiments/mstar/results/ckpt_lin/
 experiments/s1slc/data/
 experiments/s1slc/raw/
 experiments/s1slc/results/ckpt/
