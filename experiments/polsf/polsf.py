@@ -32,7 +32,7 @@ PROTOCOL
   train/models.py with an identity stem). Spatially disjoint split: the image is cut into 32 x 32 blocks,
   30 % of the blocks (random per seed, every class present) are training area, the rest test area; a
   patch is used only if its whole window lies in one area, so train and test patches never overlap.
-  Training budget n patches per class (100 = label-scarce, 1000), 3 seeds, 2000 steps.
+  Training budget n patches per class (100 = label-scarce, 1000), 5 seeds, 2000 steps.
   Test: every valid labelled test pixel. Metrics: overall accuracy (OA), average per-class recall (AA),
   Cohen's kappa, per-class recall.
 
@@ -68,7 +68,7 @@ H, W = 900, 1024
 CLASSES = ["Bare soil", "Mountain", "Water", "Urban", "Vegetation"]   # label values 1..5 (see docstring)
 MODELS = {"Pow": 3, "Pow+Mag": 6, "Pow+HHVV": 5, "Pow+Coh": 9}
 NPC = [100, 1000]
-SEEDS = [0, 1, 2]
+SEEDS = [0, 1, 2, 3, 4]
 P, BLOCK, TRAIN_SHARE = 16, 32, 0.3
 
 
@@ -259,7 +259,7 @@ def summarize():
         g[(r["npc"], r["model"])].append(r)
     L = ["# PolSF AIRSAR San Francisco (L-band quad-pol): does the polarimetric phase help?", "",
          "Patch classification (16×16), spatially disjoint block split (30 % of 32×32 blocks train area, "
-         "no train/test window overlap), n training patches per class, mean ± std over 3 seeds (split and init). "
+         "no train/test window overlap), n training patches per class, mean ± std over 5 seeds (split and init). "
          "OA overall accuracy, AA mean per-class recall, κ Cohen's kappa; then recall per class. "
          "Pow = log powers only; +Mag = coherence magnitudes; +HHVV = HH–VV correlation (with phase); "
          "+Coh = full normalised covariance (all correlations with phase).", ""]
