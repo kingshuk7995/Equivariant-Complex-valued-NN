@@ -170,7 +170,7 @@ This is grid `ab`: 36 further runs (6 models × 2 data fractions × 3 seeds), ru
   - For single-channel target recognition, though, amplitude alone is still the best input. The case for phase-aware invariant networks therefore has to be made on multi-channel data.
 - Open, not done: a canonicaliser that combines Doppler with non-circular target displacement (crop ±8 consistency is still about 95 % everywhere), and the PolSF/ALOS-2 test (the IETR server was still down on 2026-11-15).
 
-## Application: SAR autofocus (grid `af`, ready to run)
+## Application: SAR autofocus (grid `af`; see the correction at the end of this section)
 
 **Problem.** Small airborne and drone SAR systems often lack precise motion sensors. Uncompensated platform motion leaves an azimuth *phase error*: every azimuth frequency of the image is multiplied by e^{jφ(k)}, with the same φ for all range lines. This defocuses the amplitude image, and target recognition degrades. The usual fix is a separate autofocus step (phase gradient autofocus, PGA) before the classifier.
 
@@ -222,6 +222,29 @@ GRID=af NSHARDS=4 bash experiments/mstar/kaggle_push.sh push 0 1    # later: pus
 GRID=af NSHARDS=4 bash experiments/mstar/kaggle_push.sh fetch 0 1 2 3
 uv run python experiments/mstar/mstar.py afeval    # locally afterwards: adds the 39 earlier models
 ```
+
+### Correction (2026-11-29): blur must act on the linear signal
+
+The first `af` run (`results/AF_RESULTS.md`) applied the phase error, the blur augmentation, PGA and the canonicaliser **after** the amplitude compression log(1+|z|/s). Physically, the phase error acts on the linear complex image before any compression. Because blur mixes pixels and the compression is non-linear, the two orders differ: by 14 % (quad1π) to 28 % (quad8π) of the signal norm (`checks/check_11_linear_domain.py`).
+
+`mstar.py --domain linear` keeps the data linear (z/s) and applies the compression inside the network, after `+afcanon` / `+pga` and before everything else (including `+dcanon`). Models without an autofocus component compute the same function in both pipelines: check 11 shows 100 % prediction agreement on clean, phase-rotated and Doppler-shifted chips. So their saved weights are reused, and only the 36 `af` models were retrained. The canonicaliser stays exact (logits change by ~1e-17). Run with `bash experiments/run_af_lin.sh`. Results: `results/AF_RESULTS_lin.md`, `results/results_af_lin.jsonl`, `results/results_lin.jsonl`.
+
+**Corrected results** (100 % data, accuracy %, mean of 3 seeds):
+
+| model | clean | quad1π ax0 | quad8π ax0 | rw1π ax0 | quad8π ax1 |
+|---|---|---|---|---|---|
+| Real-Amp | 92.1 | 87.7 (old 64.9) | 45.3 (old 33.2) | 44.6 (old 40.1) | 64.1 (old 34.5) |
+| Inv-Coh | 84.8 | 84.8 | 48.0 (old 61.9) | 49.1 (old 66.7) | 58.5 (old 69.9) |
+| Inv-Coh+dopaug | 87.9 | 88.2 | 50.0 (old 66.4) | 49.9 (old 69.9) | 63.1 (old 72.5) |
+| Real-Amp+defaug | 88.7 | 84.0 | 79.2 | 75.1 | 78.6 |
+| **Real-Amp+pga** | 87.9 | **87.8** | **88.0** | **86.6** | **86.9** |
+| Real-Amp+afcanon | 84.4 | 84.4 | 84.4 | 84.4 | 84.4 (old 72.2 everywhere) |
+| Inv-Coh+afcanon | 82.8 | 82.8 | 82.8 | 82.8 | 82.8 |
+
+What changed:
+1. **The robustness of phase-aware models was largely an artifact of the wrong order.** With physical blur, Inv-Coh beats Real-Amp by only about 3 points on axis 0 under strong errors. It is *worse* on axis 1 (58.5 vs 64.1) and under mild defocus (84.8 vs 87.7). The old "+22 to +33 points" claim does not hold.
+2. **The canonicaliser improved by about 12 points** (72.2 → 84.4; at 20 % data 57.2 → 68.4). Most of the information loss blamed on it came from running it on compressed data. It remains exactly immune to every error, but it is 3.5 points below PGA (6.7 at 20 % data). It still discards the azimuth spectral phase structure, which PGA keeps.
+3. **Classical PGA + amplitude CNN is the best practical pipeline:** it stays within about 1 point of its clean accuracy under every tested error. Training with blur augmentation is second (75–79 under strong errors).
 
 ## Evaluation correction (v1 → v2)
 
