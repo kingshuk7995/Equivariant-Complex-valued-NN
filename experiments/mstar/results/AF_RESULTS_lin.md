@@ -1,6 +1,8 @@
 # MSTAR under platform-motion phase errors (SAR defocus) — linear-domain pipeline
 
-Corrected pipeline: the phase error, blur augmentation, PGA and the canonicaliser act on the linear complex image; the amplitude compression log(1+|z|) is applied inside the network afterwards.
+> **Superseded by AF_RESULTS_linf.md.** Linear-domain pipeline, but the phase error is applied to the 96 × 96 crop: the FFT phase multiply is circular over exactly the network's window, which is the operator the canonicaliser inverts, so its flat rows hold by construction.
+
+Linear domain: the phase error, blur augmentation, PGA and the canonicaliser act on the linear complex image; the amplitude compression log(1+|z|) is applied inside the network afterwards.
 
 Accuracy (%) on the 15° test set, mean ± std over seeds, when every test chip gets an azimuth phase error along image axis 0 or 1. quadXpi: quadratic error with band-edge phase X·π (defocus); sine1pi: sinusoidal error, amplitude π, 1–4 cycles (vibration); rwXpi: smoothed random walk with RMS X·π (irregular motion). One fixed set of errors for all models; strict float32.
 

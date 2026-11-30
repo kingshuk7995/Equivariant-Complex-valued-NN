@@ -32,13 +32,15 @@ PROTOCOL
   train/models.py with an identity stem). Spatially disjoint split: the image is cut into 32 x 32 blocks,
   30 % of the blocks (random per seed, every class present) are training area, the rest test area; a
   patch is used only if its whole window lies in one area, so train and test patches never overlap.
-  Training budget n patches per class (100 = label-scarce, 1000), 5 seeds, 2000 steps.
+  Training budget n patches per class (100 = label-scarce, 1000), 5 seeds, 2000 steps. A class with fewer
+  valid training-area pixels than n uses all of them (bare soil, a thin coastal strip, in some 1000-splits):
+  the actual counts are stored per run (n_train_per_class) and listed in the summary.
   Test: every valid labelled test pixel. Metrics: overall accuracy (OA), average per-class recall (AA),
   Cohen's kappa, per-class recall.
 
 USAGE (repo root)
   uv run python experiments/polsf/polsf.py prepare     # download (8.7 MB) + decode -> experiments/polsf/data
-  uv run python experiments/polsf/polsf.py grid        # 24 runs, ~1-2 min each on a laptop GPU (resumable)
+  uv run python experiments/polsf/polsf.py grid        # 40 runs (4 features x 2 budgets x 5 seeds), ~30 s each on a laptop GPU (resumable)
   uv run python experiments/polsf/polsf.py summarize   # -> experiments/polsf/results/POLSF_RESULTS.md
 """
 
@@ -126,6 +128,24 @@ def prepare(a):
     np.savez(out + ".tmp.npz", C=tri.astype(np.complex64), label=label.astype(np.int64))
     os.replace(out + ".tmp.npz", out)
     print(f"saved {out}; label counts " + ", ".join(f"{n}: {(label == k + 1).sum()}" for k, n in enumerate(CLASSES)))
+    # evidence for the class names (see docstring): per-class polarimetric statistics
+    span = C[..., 0, 0].real + C[..., 1, 1].real + C[..., 2, 2].real
+    rho13 = C[..., 0, 2] / np.sqrt(C[..., 0, 0].real * C[..., 2, 2].real + 1e-30)
+    stats = {"label_counts_by_value": {int(k): int((label == k).sum()) for k in range(6)},
+             "negative_eigenvalue_share": float(((ev[:, 0] / ev.sum(1)) < -1e-6).mean()), "per_class": {}}
+    for k, n in enumerate(CLASSES, start=1):
+        m = label == k
+        stats["per_class"][f"{k} {n}"] = {
+            "pixels": int(m.sum()), "mean_span_dB": float(10 * np.log10(span[m]).mean()),
+            "mean_HV_over_span": float((C[..., 1, 1].real / span)[m].mean()),
+            "mean_cos_arg_C13": float(np.cos(np.angle(C[..., 0, 2]))[m].mean()),
+            "mean_abs_rho13": float(np.abs(rho13)[m].mean())}
+        print(f"  {k} {n:10s} " + " ".join(f"{a} {b:.3f}" for a, b in stats["per_class"][f"{k} {n}"].items()))
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "label_check.json"), "w") as fh:
+        json.dump(stats, fh, indent=1)
+    print("  expected: water = low HV/span and cos arg C13 ~ +1 (surface); urban = cos arg C13 < 0 (double bounce); "
+          f"vegetation = highest HV/span (volume). Saved {os.path.join(OUT, 'label_check.json')}")
 
 
 def features(C, model):
@@ -191,6 +211,9 @@ def train_one(model_name, npc, seed, steps, C, label, results):
     rng = np.random.default_rng(seed + 100)
     ytr_all = label[tuple(tr.T)]
     pick = np.concatenate([rng.permutation(np.flatnonzero(ytr_all == k))[:npc] for k in range(1, 6)])
+    per_class = [int(min(npc, (ytr_all == k).sum())) for k in range(1, 6)]
+    if min(per_class) < npc:
+        print(f"  note: budget {npc}/class not met: " + ", ".join(f"{c} {v}" for c, v in zip(CLASSES, per_class) if v < npc), flush=True)
     tr = tr[pick]
     f = features(C, model_name)
     mu = f[:, tr[:, 0], tr[:, 1]].mean(1, keepdims=True)[..., None]
@@ -228,7 +251,7 @@ def train_one(model_name, npc, seed, steps, C, label, results):
     pe = (cm.sum(0) * cm.sum(1)).sum() / cm.sum() ** 2
     r = {"model": model_name, "npc": npc, "seed": seed, "steps": steps, "oa": oa, "aa": rec.mean(),
          "kappa": (oa - pe) / (1 - pe), "recall": dict(zip(CLASSES, rec.tolist())), "cm": cm.tolist(),
-         "n_train": len(tr), "n_test": len(te), "train_s": round(train_s, 1), "final_loss": loss.item()}
+         "n_train": len(tr), "n_train_per_class": dict(zip(CLASSES, per_class)), "n_test": len(te), "train_s": round(train_s, 1), "final_loss": loss.item()}
     with open(results, "a") as fh:
         fh.write(json.dumps(r) + "\n")
     print(f"  {run_id(model_name, npc, seed, steps)}: OA {100 * oa:.2f} AA {100 * rec.mean():.2f} kappa {r['kappa']:.3f} | "
@@ -263,6 +286,16 @@ def summarize():
          "OA overall accuracy, AA mean per-class recall, κ Cohen's kappa; then recall per class. "
          "Pow = log powers only; +Mag = coherence magnitudes; +HHVV = HH–VV correlation (with phase); "
          "+Coh = full normalised covariance (all correlations with phase).", ""]
+    short = [r for r in rows if r["model"] == "Pow" and r["n_train"] < 5 * r["npc"]]
+    if short:
+        L += ["Training budget not met in some splits (a class has fewer valid training-area pixels than n; it then "
+              "uses all of them): " + "; ".join(f"n={r['npc']}, seed {r['seed']}: {r['n_train']} patches"
+                                              + (" (" + ", ".join(f"{c} {v}" for c, v in r["n_train_per_class"].items() if v < r["npc"]) + ")"
+                                                 if "n_train_per_class" in r else "")
+                                              for r in sorted(short, key=lambda r: (r["npc"], r["seed"]))) + ".", ""]
+    L.append("Test pixels per seed: " + ", ".join(f"{r['n_test']:,}" for r in sorted(
+        {r["seed"]: r for r in rows}.values(), key=lambda r: r["seed"])) + ".")
+    L.append("")
     for npc in NPC:
         L += [f"## {npc} training patches per class", "",
               "| features | seeds | OA | AA | κ | " + " | ".join(CLASSES) + " |", "|---" * (5 + len(CLASSES)) + "|"]

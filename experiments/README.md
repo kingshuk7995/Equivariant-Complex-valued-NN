@@ -28,7 +28,7 @@ This was added because the course asks for real-world usage, and the ALOS-2 / Po
 
 **Task.** MSTAR is the standard real SAR automatic-target-recognition benchmark:
 - single-look complex X-band chips, 10 vehicle classes;
-- train on 17° depression angle (3,671 chips), test on 15° (3,203 chips);
+- train on 17° depression angle (3,671 chips), test on 15° (3,203 chips), all serial numbers (the standard SOC subset has 2,747 / 2,425);
 - data from the Kaggle dataset `scream11/mstar-complex-mat`, which stores magnitude and phase.
 
 **Models:**

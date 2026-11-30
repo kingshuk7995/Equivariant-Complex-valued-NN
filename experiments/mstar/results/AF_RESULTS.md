@@ -1,5 +1,7 @@
 # MSTAR under platform-motion phase errors (SAR defocus)
 
+> **Superseded.** First pipeline: the phase error was applied AFTER the amplitude compression log(1+|z|/s), which is not physical, and on the 96 × 96 crop. Kept for the record; see AF_RESULTS_linf.md.
+
 Accuracy (%) on the 15° test set, mean ± std over seeds, when every test chip gets an azimuth phase error along image axis 0 or 1. quadXpi: quadratic error with band-edge phase X·π (defocus); sine1pi: sinusoidal error, amplitude π, 1–4 cycles (vibration); rwXpi: smoothed random walk with RMS X·π (irregular motion). One fixed set of errors for all models; strict float32.
 
 ## 100 % training data, error along axis 0

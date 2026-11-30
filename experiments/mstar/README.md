@@ -8,7 +8,7 @@ Full tables: [results/MSTAR_RESULTS.md](results/MSTAR_RESULTS.md). Raw rows: `re
 
 **Data**
 - 10 vehicle classes of single-look complex X-band chips.
-- Train on the 17° depression angle (3,671 chips), test on 15° (3,203 chips). This is the standard SOC split.
+- Train on the 17° depression angle (3,671 chips), test on 15° (3,203 chips), with **all serial numbers**. The usual 10-class SOC benchmark keeps only one serial of BMP2 (SN 9563) and of T72 (SN 132), giving 2,747 / 2,425 chips; here BMP2 has 698 / 587 and T72 691 / 582 chips. Accuracies are therefore not directly comparable with SOC numbers in the literature.
 - Source: Kaggle dataset `scream11/mstar-complex-mat`, which stores magnitude and phase. We rebuild `z = |z|·e^{j∠z}`.
 - 128 px centre crop, compressed by `log1p(|z|/s)·e^{j∠z}` (phase-equivariant); the network sees the central 96 px.
 
@@ -225,6 +225,8 @@ uv run python experiments/mstar/mstar.py afeval    # locally afterwards: adds th
 
 ### Correction (2026-11-29): blur must act on the linear signal
 
+> **Second correction (2026-11-30).** The results below still applied the phase error to the 96 × 96 crop the network sees. The FFT phase multiply is then circular over exactly that window, which is the operator `+afcanon` inverts (and the model PGA assumes), so the flat `+afcanon` rows hold by construction, and blur wraps around the chip edges. Real defocus blurs the whole scene. `mstar.py --blur full` (now the default) applies the error to the full 128 × 128 chip and crops afterwards; results go to `results/AF_RESULTS_linf.md`. Also note: the `+afcanon` models with a phase-using classifier (`Inv-Coh`, `Fuse-AmpCoh`) collapse under a Doppler ramp along axis 0 (35–46 % at 4 bins, `results/results_lin.jsonl`), because a ramp shifts the azimuth spectrum instead of changing its phase.
+
 The first `af` run (`results/AF_RESULTS.md`) applied the phase error, the blur augmentation, PGA and the canonicaliser **after** the amplitude compression log(1+|z|/s). Physically, the phase error acts on the linear complex image before any compression. Because blur mixes pixels and the compression is non-linear, the two orders differ: by 14 % (quad1π) to 28 % (quad8π) of the signal norm (`checks/check_11_linear_domain.py`).
 
 `mstar.py --domain linear` keeps the data linear (z/s) and applies the compression inside the network, after `+afcanon` / `+pga` and before everything else (including `+dcanon`). Models without an autofocus component compute the same function in both pipelines: check 11 shows 100 % prediction agreement on clean, phase-rotated and Doppler-shifted chips. So their saved weights are reused, and only the 36 `af` models were retrained. The canonicaliser stays exact (logits change by ~1e-17). Run with `bash experiments/run_af_lin.sh`. Results: `results/AF_RESULTS_lin.md`, `results/results_af_lin.jsonl`, `results/results_lin.jsonl`.
@@ -266,10 +268,10 @@ Clean accuracy is identical between v1 and v2 for every model except G-Norm/H0 (
 | `mstar.py` | `prepare`, `grid [--shard i/n]`, `reeval`, `summarize` (restartable: checkpoint every 250 steps; finished runs skipped) |
 | `kaggle_runner.py`, `kaggle_push.sh` | run grid shards as private Kaggle T4 kernels (code goes up as a private dataset) and `fetch` the results back |
 | `checks/gnorm_f64.py` | float32 vs float64 phase test of G-Norm/H0 and the Inv-Herm control (3 seeds each); results in [RESULTS.md](../../RESULTS.md) §6, finding 6 |
-| `results/results.jsonl` | 36 training runs, v1 metrics + training time |
-| `results/results_v2.jsonl` | the same 36 runs, v2 metrics |
+| `results/results.jsonl` | 108 training runs (grids base, ab and the first af run), v1 metrics + training time |
+| `results/results_v2.jsonl` | the 36 base-grid runs, v2 metrics (the ab runs were evaluated with v2 directly) |
 | `results/MSTAR_RESULTS.md` | v2 tables |
-| `kaggle_out/` | Kaggle kernel logs and the 24 Kaggle-trained weights (git-ignored) |
+| `kaggle_out/` | Kaggle kernel logs and the 60 Kaggle-trained weights (git-ignored) |
 
 **Reproduce**
 ```

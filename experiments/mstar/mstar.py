@@ -1,8 +1,11 @@
 """Real-world test: SAR automatic target recognition on MSTAR complex chips.
 
 Data: MSTAR public release (10 vehicle classes, X-band, single-look complex chips), from the
-Kaggle dataset scream11/mstar-complex-mat (magnitude + phase per chip). Standard SOC protocol:
-train on 17 deg depression angle (3,671 chips), test on 15 deg (3,203 chips).
+Kaggle dataset scream11/mstar-complex-mat (magnitude + phase per chip). SOC-style protocol with ALL
+serial numbers: train on 17 deg depression angle (3,671 chips), test on 15 deg (3,203 chips). The usual
+10-class SOC benchmark keeps only one serial of BMP2 (SN 9563) and T72 (SN 132): 2,747 / 2,425 chips.
+This repository uses all serials (BMP2: 698 / 587 chips, T72: 691 / 582), so its accuracies are not
+directly comparable with SOC numbers in the literature.
 
 Why this is the right real-world check: in SAR ATR the nuisances are exactly the proposal's group.
   * global phase  : the absolute phase of a chip depends on the range to the target modulo the
@@ -45,7 +48,8 @@ Usage:
   python mstar.py reeval                       # re-evaluate all saved final.pt with evaluation v2
   python mstar.py summarize                    # -> MSTAR_RESULTS.md (v2) or MSTAR_RESULTS_v1.md
   python mstar.py --domain linear grid --grid af   # corrected autofocus pipeline (see DOMAIN below)
-  python mstar.py --domain linear afeval           # -> results_af_lin.jsonl, AF_RESULTS_lin.md
+  python mstar.py --domain linear afeval           # -> results_af_linf.jsonl, AF_RESULTS_linf.md
+  python mstar.py --domain linear --blur crop afeval   # earlier variant (blur on the crop) -> *_lin
 Env: MSTAR_DIR (folder containing the .mat tree), MSTAR_OUT (results folder), CODE_ROOT (repo root).
 """
 
@@ -110,9 +114,49 @@ _t_last = [None]
 DOMAIN = os.environ.get("MSTAR_DOMAIN", "log")
 AF_SENSITIVE = ("+defaug", "+pga", "+afcanon")   # training or front-end touches the motion error
 
+# BLUR (2026-11-30, linear domain only): where the motion phase error is applied.
+#   "crop" (earlier): on the 96 x 96 crop the network sees. The FFT phase multiply is then circular over
+#          exactly the network's window, i.e. exactly the operator +afcanon inverts and PGA models, so the
+#          canonicaliser is flat BY CONSTRUCTION and blur wraps around the chip edges. Outputs "_lin".
+#   "full" (default): on the full 128 x 128 chip, then the centre 96 x 96 is cropped. Energy now leaks into
+#          and out of the window as with a real defocused scene, and no front-end is exact any more.
+#          Outputs "_linf". Only the +defaug models must be retrained (their training blur moves to the
+#          full chip too); +pga / +afcanon weights from ckpt_lin are reused (their training sees no blur).
+BLUR = os.environ.get("MSTAR_BLUR", "full")
+
 
 def sfx():
-    return "_lin" if DOMAIN == "linear" else ""
+    if DOMAIN != "linear":
+        return ""
+    return "_linf" if BLUR == "full" else "_lin"
+
+
+def ckpt_ok(rid, path):
+    """Is checkpoint `path` (run id `rid`) valid for the current DOMAIN / BLUR?"""
+    path = path.replace("\\", "/")
+    lin, linf = "/ckpt_lin/" in path, "/ckpt_linf/" in path
+    if DOMAIN != "linear":
+        return not (lin or linf)                 # linear-domain weights are not valid in the log pipeline
+    if not af_sensitive(rid):
+        return True                              # same function in both domains (check_11)
+    if "+defaug" in rid:                         # trained with blur: must match where the blur is applied
+        return linf if BLUR == "full" else lin
+    return lin or linf                           # +pga / +afcanon: trained without blur, linear domain
+
+
+def find_checkpoints():
+    """run id -> final.pt over every root, filtered by ckpt_ok; earlier roots win."""
+    roots = [os.path.join(OUT, "ckpt" + sfx())]
+    if DOMAIN == "linear":
+        roots.append(os.path.join(OUT, "ckpt_lin"))
+    roots += [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]
+    cks = {}
+    for root in dict.fromkeys(roots):
+        for f in sorted(glob.glob(os.path.join(root, "**", "final.pt"), recursive=True)):
+            rid = os.path.basename(os.path.dirname(f))
+            if ckpt_ok(rid, f):
+                cks.setdefault(rid, f)
+    return cks
 
 
 def af_sensitive(model_name):
@@ -379,15 +423,12 @@ def reeval():
     p1 = os.path.join(OUT, "results.jsonl")
     if os.path.exists(p1):
         old = {run_id(r["model"], r["frac"], r["seed"], r["steps"]): r for r in map(json.loads, open(p1))}
-    p2 = os.path.join(OUT, "results_v2.jsonl")
+    p2 = os.path.join(OUT, f"results_v2{sfx()}.jsonl")
     done = {run_id(r["model"], r["frac"], r["seed"], r["steps"]) for r in map(json.loads, open(p2))} \
         if os.path.exists(p2) else set()
-    cks = {}
-    for root in [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]:
-        for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
-            cks.setdefault(os.path.basename(os.path.dirname(f)), f)
+    cks = find_checkpoints()
     names = {m.replace("/", "_"): m for m in ALL_MODELS}
-    todo = sorted(set(cks) - done)
+    todo = sorted(r for r in set(cks) - done if r.split("__")[0] in names)
     print(f"reeval: {len(cks)} checkpoints, {len(todo)} to evaluate", flush=True)
     if not todo:
         return
@@ -434,7 +475,9 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
             torch.cuda.set_rng_state(st["rng_cuda"].cpu())
         start = st["step"]
         print(f"  resumed {rid} at step {start}", flush=True)
-    xtr_c = crop(Xtr).to(DEV)
+    blur_full = defaug and DOMAIN == "linear" and BLUR == "full"
+    assert not (blur_full and (aug or dopaug)), "full-chip blur is implemented for +defaug alone"
+    xtr_c = (Xtr[:, :, :FULL, :FULL] if blur_full else crop(Xtr)).to(DEV)   # full chips: blur first, crop after
     ytr_d = ytr.to(DEV)
     t0 = time.time()
     model.train()
@@ -448,9 +491,12 @@ def train_one(model_name, frac, seed, steps, bs, lr, data, results):
             for ax in (0, 1):
                 kind = ("quad", "sine", "rw")[int(torch.randint(0, 3, (1,)))]
                 top = {"quad": 8 * math.pi, "sine": math.pi, "rw": math.pi}[kind]
-                phi = random_phase_error(bs, CROP, kind, 1.0, device=DEV) * (torch.rand(bs, 1, device=DEV) * top)
+                n_err = FULL if blur_full else CROP
+                phi = random_phase_error(bs, n_err, kind, 1.0, device=DEV) * (torch.rand(bs, 1, device=DEV) * top)
                 phi = phi * (torch.rand(bs, 1, device=DEV) < 0.5)
                 xb = phase_error(xb, phi, ax)
+            if blur_full:
+                xb = crop(xb)
             xb = rotate(xb, torch.rand(bs, 1, 1, 1, device=DEV) * 2 * math.pi)
         if dopaug:   # random linear phase ramp, k ~ U(-4, 4) bins on each axis, plus a random global phase
             k = (torch.rand(bs, 2, device=DEV) * 8 - 4) * 2 * math.pi / CROP
@@ -496,6 +542,8 @@ def grid(a):
                if not (m in COMPLEX_ONLY_FULL and f < 1.0)]
     if DOMAIN == "linear":   # the other models are the same function in both domains: reuse their weights
         configs = [c for c in configs if af_sensitive(c[0])]
+        if BLUR == "full":   # +pga / +afcanon see no blur in training: their ckpt_lin weights are reused
+            configs = [c for c in configs if "+defaug" in c[0]]
     i, n = map(int, a.shard.split("/"))
     mine = [c for j, c in enumerate(configs) if j % n == i]
     todo = [c for c in mine if run_id(*c, a.steps) not in done]
@@ -514,24 +562,13 @@ def grid(a):
 def afeval():
     """Accuracy and consistency of every saved model (local ckpt/, kaggle_out/, weights/) under motion phase
     errors (AF_TESTS) along image axis 0 and 1, with one fixed set of errors for all models; strict float32.
-    Writes results_af.jsonl (resumable) and AF_RESULTS.md (linear domain: results_af_lin.jsonl, AF_RESULTS_lin.md;
-    models in AF_SENSITIVE are then taken only from ckpt_lin/, all others from every root)."""
+    Writes results_af{sfx}.jsonl (resumable) and AF_RESULTS{sfx}.md; checkpoints are chosen by ckpt_ok.
+    BLUR == "full" (linear domain): the error is applied to the full 128 x 128 chip, then cropped."""
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cuda.matmul.allow_tf32 = False
     out = os.path.join(OUT, f"results_af{sfx()}.jsonl")
     done = {r["run"] for r in map(json.loads, open(out))} if os.path.exists(out) else set()
-    cks = {}
-    roots = [os.path.join(OUT, "ckpt"), os.path.join(HERE, "kaggle_out"), os.path.join(HERE, "weights")]
-    if DOMAIN == "linear":
-        roots = [os.path.join(OUT, "ckpt_lin")] + roots
-    for root in roots:
-        for f in glob.glob(os.path.join(root, "**", "final.pt"), recursive=True):
-            rid = os.path.basename(os.path.dirname(f))
-            if DOMAIN == "linear" and af_sensitive(rid) and "ckpt_lin" not in f:
-                continue   # trained in the log domain: not valid here
-            if DOMAIN != "linear" and "ckpt_lin" in f:
-                continue   # trained in the linear domain (weights/ckpt_lin): not valid in the log pipeline
-            cks.setdefault(rid, f)
+    cks = find_checkpoints()
     names = {m.replace("/", "_"): m for m in ALL_MODELS}
     todo = sorted(r for r in cks if r not in done and r.split("__")[0] in names)
     print(f"afeval: {len(cks)} checkpoints, {len(todo)} to evaluate", flush=True)
@@ -540,9 +577,13 @@ def afeval():
         xc = crop(Xte)
         g = torch.Generator().manual_seed(EVAL_SEED)
         tests = {}
+        blur_full = DOMAIN == "linear" and BLUR == "full"
         for kind, st in AF_TESTS:
             for ax in (0, 1):
-                tests[f"{kind}{st / math.pi:g}pi_ax{ax}"] = phase_error(xc, random_phase_error(len(xc), CROP, kind, st, g), ax)
+                if blur_full:   # blur the whole chip, then crop: not circular within the network's window
+                    tests[f"{kind}{st / math.pi:g}pi_ax{ax}"] = crop(phase_error(Xte, random_phase_error(len(Xte), FULL, kind, st, g), ax))
+                else:
+                    tests[f"{kind}{st / math.pi:g}pi_ax{ax}"] = phase_error(xc, random_phase_error(len(xc), CROP, kind, st, g), ax)
         for rid in todo:
             mname, f_, s_, st_ = rid.split("__")
             model_name = names[mname]
@@ -573,9 +614,15 @@ def summarize_af():
         g[(r["frac"], r["model"])].append(r)
     tests = [f"{k}{st / math.pi:g}pi" for k, st in AF_TESTS]
     L = ["# MSTAR under platform-motion phase errors (SAR defocus)" +
-         (" — linear-domain pipeline" if DOMAIN == "linear" else ""), "",
-         ("Corrected pipeline: the phase error, blur augmentation, PGA and the canonicaliser act on the linear "
-          "complex image; the amplitude compression log(1+|z|) is applied inside the network afterwards."
+         ({"_linf": " — linear domain, blur on the full chip", "_lin": " — linear domain, blur on the crop"}.get(sfx(), "")), "",
+         ("Linear-domain pipeline, blur on the full chip: the phase error is applied to the linear 128×128 chip and "
+          "the centre 96×96 is cropped afterwards (energy leaks across the window edge, as for a real defocused "
+          "scene); blur augmentation, PGA and the canonicaliser act on the linear signal; the amplitude compression "
+          "log(1+|z|) is applied inside the network afterwards."
+          if DOMAIN == "linear" and BLUR == "full" else
+          "Linear-domain pipeline, blur on the 96×96 crop (superseded by AF_RESULTS_linf.md): the FFT phase error is "
+          "circular over exactly the network's window, which is the operator the canonicaliser inverts, so its flat "
+          "rows hold by construction."
           if DOMAIN == "linear" else
           "Original pipeline: the phase error is applied AFTER the amplitude compression log(1+|z|/s) "
           "(not physical; see AF_RESULTS_lin.md for the corrected version)."), "",
@@ -670,6 +717,7 @@ def summarize_v1(rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--domain", choices=["log", "linear"], default=None, help="see DOMAIN (default: env MSTAR_DOMAIN or log)")
+    ap.add_argument("--blur", choices=["full", "crop"], default=None, help="see BLUR (default: env MSTAR_BLUR or full)")
     ap.add_argument("cmd", choices=["prepare", "grid", "reeval", "summarize", "afeval", "summarize-af"])
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--grid", default="base", choices=sorted(GRIDS))
@@ -678,10 +726,12 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--max-hours", type=float, default=1e9, help="stop starting new runs after this")
     a = ap.parse_args()
-    global DOMAIN
+    global DOMAIN, BLUR
     if a.domain:
         DOMAIN = a.domain
-    print(f"domain: {DOMAIN}", flush=True)
+    if a.blur:
+        BLUR = a.blur
+    print(f"domain: {DOMAIN}" + (f", blur on the {BLUR} chip, outputs *{sfx()}" if DOMAIN == "linear" else ""), flush=True)
     os.makedirs(OUT, exist_ok=True)
     {"prepare": prepare, "grid": lambda: grid(a), "reeval": reeval, "summarize": summarize,
      "afeval": afeval, "summarize-af": summarize_af}[a.cmd]()

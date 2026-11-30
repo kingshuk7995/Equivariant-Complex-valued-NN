@@ -20,3 +20,7 @@ experiments/s1slc/data/
 experiments/s1slc/raw/
 experiments/s1slc/results/ckpt/
 experiments/polsf/data/
+notebook/kaggle_build/
+notebook/local_inputs/
+notebook/work/
+notebook/local_inputs_kg/

@@ -1,5 +1,7 @@
 # Phase- and Shift-Equivariant Complex-Valued CNNs for SAR: Theory, Verification and Experiments
 
+> **Superseded by [WRITEUP.md](WRITEUP.md)** (2026-11-30). This earlier report predates the autofocus, S1SLC_CVDL and PolSF experiments and some corrections (e.g. the MSTAR split uses all serial numbers, not the standard SOC subset). Kept for the record.
+
 ## Abstract
 
 Complex-valued convolutional networks for synthetic aperture radar (SAR) are usually made robust to image shifts, but not to a second nuisance that every coherent image carries: an arbitrary global phase. Learnable polyphase sampling (LPS; Gabot et al., arXiv 2511.21250) makes complex CNNs exactly equivariant to integer circular shifts. This work extends that guarantee to the group G = Z² × U(1) of shifts and global phase rotations, and studies a third nuisance, residual Doppler (a linear phase ramp).
