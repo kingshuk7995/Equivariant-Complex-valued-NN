@@ -1616,10 +1616,21 @@ for f in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
     print(" ", os.path.basename(f), sum(1 for _ in open(f)), "rows")
 """)
 
+import sys
+
+name = "sar_cvnn_project.ipynb"
+if "--plots" in sys.argv:   # edition with extra figures: cells from plot_cells.py inserted after their anchors
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from plot_cells import CELLS as PLOT_CELLS
+    for anchor, extra in reversed(PLOT_CELLS):
+        i = next(j for j, c in enumerate(CELLS) if c.cell_type == "code" and anchor in c.source)
+        CELLS[i + 1:i + 1] = [nbf.v4.new_code_cell(e.strip("\n")) for e in extra]
+    name = "sar_cvnn_project_with_plots.ipynb"
+
 nb = nbf.v4.new_notebook()
 nb["cells"] = CELLS
 nb["metadata"] = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                   "language_info": {"name": "python"}}
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sar_cvnn_project.ipynb")
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
 nbf.write(nb, out)
 print("wrote", out, len(CELLS), "cells")

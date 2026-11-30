@@ -1,0 +1,1435 @@
+[{"stream_name":"stderr","time":7.838132832,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.838194013,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.83819881,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.838201679,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.444221079,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.444250747,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.444257423,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.444265273,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":15.089174461,"data":"QUICK=False  input=/kaggle/input  output=/kaggle/working/results  GPUs=2  torch 2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":15.429127013,"data":"Real-Amp                 779,148 parameters\n"}
+,{"stream_name":"stdout","time":15.429183966,"data":"Inv-Coh+dcanon           792,658 parameters\n"}
+,{"stream_name":"stdout","time":15.429189819,"data":"G-Norm/H0                201,178 parameters\n"}
+,{"stream_name":"stdout","time":15.429193713,"data":"Real-Amp+pga             779,148 parameters\n"}
+,{"stream_name":"stdout","time":15.429197422,"data":"Fuse-AmpCoh+afcanon      792,948 parameters\n"}
+,{"stream_name":"stdout","time":15.566215995,"data":"(a) polarisation identity  a*conj(b) = 1/4 sum j^k |a + j^k b|^2 : max error 9.9e-16\n"}
+,{"stream_name":"stdout","time":15.705151318,"data":"(b) linear maps commuting with all shifts and modulations (N=8): dimension 1 (only multiples of the identity)\n"}
+,{"stream_name":"stdout","time":15.799986061,"data":"(c) global phase rotation, G-Norm/H0 : max |logit change| = 5.6e-17\n"}
+,{"stream_name":"stdout","time":15.973419168,"data":"(c) global phase rotation, P-Norm    : max |logit change| = 8.6e-02\n"}
+,{"stream_name":"stdout","time":15.973446178,"data":"(c) global phase rotation, Inv-Coh   : max |logit change| = 0.0e+00\n"}
+,{"stream_name":"stdout","time":16.079506323,"data":"(c) global phase rotation, Real-ReIm : max |logit change| = 1.9e-04\n"}
+,{"stream_name":"stdout","time":16.177850541,"data":"(d) circular shift (5, 11),  G-Norm/H0 : max |logit change| = 2.8e-17\n"}
+,{"stream_name":"stdout","time":16.177882298,"data":"(d) circular shift (5, 11),  Inv-Coh   : max |logit change| = 0.0e+00\n"}
+,{"stream_name":"stdout","time":16.177886641,"data":"(e) Doppler canonicaliser, fractional ramp: canonical images equal up to a global phase, error 1.7e-12\n"}
+,{"stream_name":"stdout","time":16.304958443,"data":"quad1pi: canonical image vs clean canonical image (relative difference) — blur on the crop (circular): 1.4e-14 | blur on the full scene, cropped after: 1.34\n"}
+,{"stream_name":"stdout","time":16.305029783,"data":"quad8pi: canonical image vs clean canonical image (relative difference) — blur on the crop (circular): 1.0e-14 | blur on the full scene, cropped after: 1.39\n"}
+,{"stream_name":"stdout","time":16.305034436,"data":"sine1pi: canonical image vs clean canonical image (relative difference) — blur on the crop (circular): 8.8e-15 | blur on the full scene, cropped after: 1.39\n"}
+,{"stream_name":"stdout","time":16.322046675,"data":"rw1pi: canonical image vs clean canonical image (relative difference) — blur on the crop (circular): 8.0e-15 | blur on the full scene, cropped after: 1.40\n"}
+,{"stream_name":"stdout","time":555.145513843,"data":"MSTAR: train 3671, test 3203 chips\n"}
+,{"stream_name":"stdout","time":555.145571862,"data":"chips per class (train / test): {'2S1': (299, 274), 'BMP2': (698, 587), 'BRDM_2': (298, 274), 'BTR70': (233, 196), 'BTR_60': (256, 195), 'D7': (299, 274), 'T62': (299, 273), 'T72': (691, 582), 'ZIL131': (299, 274), 'ZSU_23_4': (299, 274)}\n"}
+,{"stream_name":"stdout","time":555.582146887,"data":"real chips, quad1pi: canonical image vs clean (relative difference) — blur on the crop 2.1e-14 | blur on the full chip 0.10\n"}
+,{"stream_name":"stdout","time":555.582181998,"data":"real chips, quad8pi: canonical image vs clean (relative difference) — blur on the crop 2.5e-14 | blur on the full chip 0.22\n"}
+,{"stream_name":"stdout","time":555.582186967,"data":"real chips, rw1pi: canonical image vs clean (relative difference) — blur on the crop 3.4e-14 | blur on the full chip 0.37\n"}
+,{"stream_name":"stdout","time":586.579010177,"data":"S1SLC: (40647, 2, 2, 100, 100) float16; cities ['Chicago', 'Houston', 'Sao Paulo']\n"}
+,{"stream_name":"stdout","time":586.579043765,"data":"  Chicago    {'AG': 2400, 'FR': 2400, 'HD': 1247, 'HR': 191, 'LD': 2400, 'IR': 2400, 'WR': 9}\n"}
+,{"stream_name":"stdout","time":586.579049522,"data":"  Houston    {'AG': 2400, 'FR': 2400, 'HD': 1781, 'HR': 379, 'LD': 2330, 'IR': 2400, 'WR': 2400}\n"}
+,{"stream_name":"stdout","time":586.579054179,"data":"  Sao Paulo  {'AG': 2400, 'FR': 2400, 'HD': 2400, 'HR': 1110, 'LD': 2400, 'IR': 2400, 'WR': 2400}\n"}
+,{"stream_name":"stdout","time":643.648728889,"data":"decoded covariance: 900 x 1024; pixels with a negative eigenvalue (8-bit quantisation): 0.14 %\n"}
+,{"stream_name":"stdout","time":643.648763322,"data":"\n"}
+,{"stream_name":"stdout","time":643.648769231,"data":"label  pixels  HV/span  cos arg(C_HHVV)   -\u003e name\n"}
+,{"stream_name":"stdout","time":643.648774371,"data":"  1     13701   0.064     +0.07          Bare soil\n"}
+,{"stream_name":"stdout","time":643.648778897,"data":"  2     62731   0.170     +0.67          Mountain\n"}
+,{"stream_name":"stdout","time":643.648783406,"data":"  3    329566   0.029     +0.94          Water\n"}
+,{"stream_name":"stdout","time":643.648789341,"data":"  4    342795   0.167     -0.20          Urban\n"}
+,{"stream_name":"stdout","time":643.648798489,"data":"  5     53509   0.243     +0.23          Vegetation\n"}
+,{"stream_name":"stdout","time":643.648802083,"data":"water: lowest HV and HH-VV in phase (surface); urban: HH-VV phase ~ pi (double bounce); vegetation: high HV (volume)\n"}
+,{"stream_name":"stdout","time":688.116728465,"data":"96 saved MSTAR weights, 0 failed to load []\n"}
+,{"stream_name":"stdout","time":688.116788485,"data":"evaluated here: 72 plain models, 24 PGA / canonicaliser models\n"}
+,{"stream_name":"stdout","time":688.677440543,"data":"262 jobs, 262 to run on 2 worker(s)\n"}
+,{"stream_name":"stderr","time":696.414172863,"data":"/tmp/ipykernel_23/2536220596.py:27: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /root/.cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1505.)\n"}
+,{"stream_name":"stderr","time":696.414207153,"data":"  return (torch.polar(torch.log1p(x.abs()), x.angle()),) + tuple(args[1:]), kwargs\n"}
+,{"stream_name":"stderr","time":696.414214605,"data":"\n"}
+,{"stream_name":"stderr","time":696.41421966,"data":"/tmp/ipykernel_23/2536220596.py:27: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /root/.cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1505.)\n"}
+,{"stream_name":"stderr","time":696.414235963,"data":"  return (torch.polar(torch.log1p(x.abs()), x.angle()),) + tuple(args[1:]), kwargs\n"}
+,{"stream_name":"stdout","time":701.518098925,"data":"    Real-ReIm+defaug f1.0 s0 step 0 loss 2.2951    Real-Amp+defaug f1.0 s0 step 0 loss 2.3024\n"}
+,{"stream_name":"stdout","time":701.519171309,"data":"\n"}
+,{"stream_name":"stdout","time":748.830654939,"data":"  10:00:57  0/262 jobs finished, 0.20 h elapsed\n"}
+,{"stream_name":"stdout","time":808.831650012,"data":"  10:01:57  0/262 jobs finished, 0.22 h elapsed\n"}
+,{"stream_name":"stdout","time":810.256043974,"data":"    Real-Amp+defaug f1.0 s0 step 500 loss 0.6709\n"}
+,{"stream_name":"stdout","time":811.683013604,"data":"    Real-ReIm+defaug f1.0 s0 step 500 loss 0.6638\n"}
+,{"stream_name":"stdout","time":868.827367028,"data":"  10:02:57  0/262 jobs finished, 0.24 h elapsed\n"}
+,{"stream_name":"stdout","time":919.847884821,"data":"    Real-Amp+defaug f1.0 s0 step 1000 loss 0.2307\n"}
+,{"stream_name":"stdout","time":923.572247897,"data":"    Real-ReIm+defaug f1.0 s0 step 1000 loss 0.1480\n"}
+,{"stream_name":"stdout","time":928.802874548,"data":"  10:03:57  0/262 jobs finished, 0.25 h elapsed\n"}
+,{"stream_name":"stdout","time":988.836652315,"data":"  10:04:57  0/262 jobs finished, 0.27 h elapsed\n"}
+,{"stream_name":"stdout","time":1029.319782173,"data":"    Real-Amp+defaug f1.0 s0 step 1500 loss 0.1794\n"}
+,{"stream_name":"stdout","time":1035.249698851,"data":"    Real-ReIm+defaug f1.0 s0 step 1500 loss 0.1290\n"}
+,{"stream_name":"stdout","time":1048.805810053,"data":"  10:05:57  0/262 jobs finished, 0.29 h elapsed\n"}
+,{"stream_name":"stdout","time":1108.838306405,"data":"  10:06:57  0/262 jobs finished, 0.30 h elapsed\n"}
+,{"stream_name":"stdout","time":1138.750534731,"data":"    Real-Amp+defaug f1.0 s0 step 2000 loss 0.0638\n"}
+,{"stream_name":"stdout","time":1147.023980639,"data":"    Real-ReIm+defaug f1.0 s0 step 2000 loss 0.0915\n"}
+,{"stream_name":"stdout","time":1168.808759877,"data":"  10:07:57  0/262 jobs finished, 0.32 h elapsed\n"}
+,{"stream_name":"stdout","time":1228.842719442,"data":"  10:08:57  0/262 jobs finished, 0.34 h elapsed\n"}
+,{"stream_name":"stdout","time":1248.146657765,"data":"    Real-Amp+defaug f1.0 s0 step 2500 loss 0.0415\n"}
+,{"stream_name":"stdout","time":1258.721739526,"data":"    Real-ReIm+defaug f1.0 s0 step 2500 loss 0.0211\n"}
+,{"stream_name":"stdout","time":1288.845361264,"data":"  10:09:57  0/262 jobs finished, 0.35 h elapsed\n"}
+,{"stream_name":"stdout","time":1348.835743917,"data":"  10:10:57  0/262 jobs finished, 0.37 h elapsed\n"}
+,{"stream_name":"stdout","time":1388.265490895,"data":"[w0] done defaug_train:Real-Amp+defaug|1.0|0 in 699 s\n"}
+,{"stream_name":"stdout","time":1388.581826978,"data":"    Real-Amp+defaug f0.2 s0 step 0 loss 2.2974\n"}
+,{"stream_name":"stdout","time":1401.862390854,"data":"[w1] done defaug_train:Real-ReIm+defaug|1.0|0 in 712 s\n"}
+,{"stream_name":"stdout","time":1402.206336142,"data":"    Real-ReIm+defaug f0.2 s0 step 0 loss 2.3033\n"}
+,{"stream_name":"stdout","time":1408.815216081,"data":"  10:11:57  2/262 jobs finished, 0.39 h elapsed\n"}
+,{"stream_name":"stdout","time":1468.847879953,"data":"  10:12:57  2/262 jobs finished, 0.40 h elapsed\n"}
+,{"stream_name":"stdout","time":1498.17090644,"data":"    Real-Amp+defaug f0.2 s0 step 500 loss 0.1813\n"}
+,{"stream_name":"stdout","time":1514.125783274,"data":"    Real-ReIm+defaug f0.2 s0 step 500 loss 0.3141\n"}
+,{"stream_name":"stdout","time":1528.818447197,"data":"  10:13:57  2/262 jobs finished, 0.42 h elapsed\n"}
+,{"stream_name":"stdout","time":1588.854029278,"data":"  10:14:57  2/262 jobs finished, 0.44 h elapsed\n"}
+,{"stream_name":"stdout","time":1607.670466112,"data":"    Real-Amp+defaug f0.2 s0 step 1000 loss 0.1705\n"}
+,{"stream_name":"stdout","time":1625.886975535,"data":"    Real-ReIm+defaug f0.2 s0 step 1000 loss 0.1043\n"}
+,{"stream_name":"stdout","time":1648.821940237,"data":"  10:15:57  2/262 jobs finished, 0.45 h elapsed\n"}
+,{"stream_name":"stdout","time":1708.857824729,"data":"  10:16:57  2/262 jobs finished, 0.47 h elapsed\n"}
+,{"stream_name":"stdout","time":1717.138481237,"data":"    Real-Amp+defaug f0.2 s0 step 1500 loss 0.0912\n"}
+,{"stream_name":"stdout","time":1737.603636628,"data":"    Real-ReIm+defaug f0.2 s0 step 1500 loss 0.0829\n"}
+,{"stream_name":"stdout","time":1768.857585817,"data":"  10:17:57  2/262 jobs finished, 0.49 h elapsed\n"}
+,{"stream_name":"stdout","time":1826.60521531,"data":"    Real-Amp+defaug f0.2 s0 step 2000 loss 0.0147\n"}
+,{"stream_name":"stdout","time":1828.827017564,"data":"  10:18:57  2/262 jobs finished, 0.50 h elapsed\n"}
+,{"stream_name":"stdout","time":1849.356555293,"data":"    Real-ReIm+defaug f0.2 s0 step 2000 loss 0.0825\n"}
+,{"stream_name":"stdout","time":1888.860768369,"data":"  10:19:57  2/262 jobs finished, 0.52 h elapsed\n"}
+,{"stream_name":"stdout","time":1935.992760941,"data":"    Real-Amp+defaug f0.2 s0 step 2500 loss 0.0296\n"}
+,{"stream_name":"stdout","time":1948.830469014,"data":"  10:20:57  2/262 jobs finished, 0.54 h elapsed\n"}
+,{"stream_name":"stdout","time":1961.006538299,"data":"    Real-ReIm+defaug f0.2 s0 step 2500 loss 0.0243\n"}
+,{"stream_name":"stdout","time":2008.852922248,"data":"  10:21:57  2/262 jobs finished, 0.55 h elapsed\n"}
+,{"stream_name":"stdout","time":2068.867640638,"data":"  10:22:57  2/262 jobs finished, 0.57 h elapsed\n"}
+,{"stream_name":"stdout","time":2075.967362698,"data":"[w0] done defaug_train:Real-Amp+defaug|0.2|0 in 688 s\n"}
+,{"stream_name":"stdout","time":2076.308027204,"data":"    Real-Amp+defaug f1.0 s1 step 0 loss 2.3615\n"}
+,{"stream_name":"stdout","time":2104.096861832,"data":"[w1] done defaug_train:Real-ReIm+defaug|0.2|0 in 702 s\n"}
+,{"stream_name":"stdout","time":2104.40656959,"data":"    Real-ReIm+defaug f1.0 s1 step 0 loss 2.2932\n"}
+,{"stream_name":"stdout","time":2128.835293202,"data":"  10:23:57  4/262 jobs finished, 0.59 h elapsed\n"}
+,{"stream_name":"stdout","time":2185.9390654,"data":"    Real-Amp+defaug f1.0 s1 step 500 loss 0.2983\n"}
+,{"stream_name":"stdout","time":2188.837086262,"data":"  10:24:57  4/262 jobs finished, 0.60 h elapsed\n"}
+,{"stream_name":"stdout","time":2216.337481851,"data":"    Real-ReIm+defaug f1.0 s1 step 500 loss 0.2777\n"}
+,{"stream_name":"stdout","time":2248.874030867,"data":"  10:25:57  4/262 jobs finished, 0.62 h elapsed\n"}
+,{"stream_name":"stdout","time":2295.419201731,"data":"    Real-Amp+defaug f1.0 s1 step 1000 loss 0.0966\n"}
+,{"stream_name":"stdout","time":2308.840599626,"data":"  10:26:57  4/262 jobs finished, 0.64 h elapsed\n"}
+,{"stream_name":"stdout","time":2328.023296744,"data":"    Real-ReIm+defaug f1.0 s1 step 1000 loss 0.1592\n"}
+,{"stream_name":"stdout","time":2368.879632627,"data":"  10:27:57  4/262 jobs finished, 0.65 h elapsed\n"}
+,{"stream_name":"stdout","time":2404.878710601,"data":"    Real-Amp+defaug f1.0 s1 step 1500 loss 0.1758\n"}
+,{"stream_name":"stdout","time":2428.844483296,"data":"  10:28:58  4/262 jobs finished, 0.67 h elapsed\n"}
+,{"stream_name":"stdout","time":2439.686996296,"data":"    Real-ReIm+defaug f1.0 s1 step 1500 loss 0.2700\n"}
+,{"stream_name":"stdout","time":2488.881801764,"data":"  10:29:58  4/262 jobs finished, 0.69 h elapsed\n"}
+,{"stream_name":"stdout","time":2514.243400616,"data":"    Real-Amp+defaug f1.0 s1 step 2000 loss 0.0774\n"}
+,{"stream_name":"stdout","time":2548.884358441,"data":"  10:30:58  4/262 jobs finished, 0.70 h elapsed\n"}
+,{"stream_name":"stdout","time":2551.295106871,"data":"    Real-ReIm+defaug f1.0 s1 step 2000 loss 0.0939\n"}
+,{"stream_name":"stdout","time":2608.884589815,"data":"  10:31:58  4/262 jobs finished, 0.72 h elapsed\n"}
+,{"stream_name":"stdout","time":2623.601413681,"data":"    Real-Amp+defaug f1.0 s1 step 2500 loss 0.0492\n"}
+,{"stream_name":"stdout","time":2662.973413074,"data":"    Real-ReIm+defaug f1.0 s1 step 2500 loss 0.0793\n"}
+,{"stream_name":"stdout","time":2668.851630443,"data":"  10:32:58  4/262 jobs finished, 0.74 h elapsed\n"}
+,{"stream_name":"stdout","time":2728.888577897,"data":"  10:33:58  4/262 jobs finished, 0.75 h elapsed\n"}
+,{"stream_name":"stdout","time":2763.516325556,"data":"[w0] done defaug_train:Real-Amp+defaug|1.0|1 in 688 s\n"}
+,{"stream_name":"stdout","time":2763.811544601,"data":"    Real-Amp+defaug f0.2 s1 step 0 loss 2.3613\n"}
+,{"stream_name":"stdout","time":2788.854925394,"data":"  10:34:58  5/262 jobs finished, 0.77 h elapsed\n"}
+,{"stream_name":"stdout","time":2805.903448404,"data":"[w1] done defaug_train:Real-ReIm+defaug|1.0|1 in 702 s\n"}
+,{"stream_name":"stdout","time":2806.227414134,"data":"    Real-ReIm+defaug f0.2 s1 step 0 loss 2.2786\n"}
+,{"stream_name":"stdout","time":2848.891667331,"data":"  10:35:58  6/262 jobs finished, 0.79 h elapsed\n"}
+,{"stream_name":"stdout","time":2873.400816909,"data":"    Real-Amp+defaug f0.2 s1 step 500 loss 0.2209\n"}
+,{"stream_name":"stdout","time":2908.894315372,"data":"  10:36:58  6/262 jobs finished, 0.80 h elapsed\n"}
+,{"stream_name":"stdout","time":2918.131432054,"data":"    Real-ReIm+defaug f0.2 s1 step 500 loss 0.2046\n"}
+,{"stream_name":"stdout","time":2968.891508198,"data":"  10:37:58  6/262 jobs finished, 0.82 h elapsed\n"}
+,{"stream_name":"stdout","time":2982.882436613,"data":"    Real-Amp+defaug f0.2 s1 step 1000 loss 0.1644\n"}
+,{"stream_name":"stdout","time":3028.902504703,"data":"  10:38:58  6/262 jobs finished, 0.84 h elapsed\n"}
+,{"stream_name":"stdout","time":3029.885722615,"data":"    Real-ReIm+defaug f0.2 s1 step 1000 loss 0.1640\n"}
+,{"stream_name":"stdout","time":3088.896221268,"data":"  10:39:58  6/262 jobs finished, 0.85 h elapsed\n"}
+,{"stream_name":"stdout","time":3092.369478044,"data":"    Real-Amp+defaug f0.2 s1 step 1500 loss 0.1056\n"}
+,{"stream_name":"stdout","time":3141.669594242,"data":"    Real-ReIm+defaug f0.2 s1 step 1500 loss 0.1180\n"}
+,{"stream_name":"stdout","time":3148.867181955,"data":"  10:40:58  6/262 jobs finished, 0.87 h elapsed\n"}
+,{"stream_name":"stdout","time":3201.804009425,"data":"    Real-Amp+defaug f0.2 s1 step 2000 loss 0.0066\n"}
+,{"stream_name":"stdout","time":3208.869043327,"data":"  10:41:58  6/262 jobs finished, 0.89 h elapsed\n"}
+,{"stream_name":"stdout","time":3253.369474081,"data":"    Real-ReIm+defaug f0.2 s1 step 2000 loss 0.0067\n"}
+,{"stream_name":"stdout","time":3268.870730182,"data":"  10:42:58  6/262 jobs finished, 0.90 h elapsed\n"}
+,{"stream_name":"stdout","time":3311.200306259,"data":"    Real-Amp+defaug f0.2 s1 step 2500 loss 0.0199\n"}
+,{"stream_name":"stdout","time":3328.872600133,"data":"  10:43:58  6/262 jobs finished, 0.92 h elapsed\n"}
+,{"stream_name":"stdout","time":3365.071051339,"data":"    Real-ReIm+defaug f0.2 s1 step 2500 loss 0.0269\n"}
+,{"stream_name":"stdout","time":3388.87400309,"data":"  10:44:58  6/262 jobs finished, 0.94 h elapsed\n"}
+,{"stream_name":"stdout","time":3448.912952646,"data":"  10:45:58  6/262 jobs finished, 0.95 h elapsed\n"}
+,{"stream_name":"stdout","time":3451.095384458,"data":"[w0] done defaug_train:Real-Amp+defaug|0.2|1 in 688 s\n"}
+,{"stream_name":"stdout","time":3451.437545661,"data":"    Real-Amp+defaug f1.0 s2 step 0 loss 2.2949\n"}
+,{"stream_name":"stdout","time":3508.097971338,"data":"[w1] done defaug_train:Real-ReIm+defaug|0.2|1 in 702 s\n"}
+,{"stream_name":"stdout","time":3508.413797315,"data":"    Real-ReIm+defaug f1.0 s2 step 0 loss 2.2993\n"}
+,{"stream_name":"stdout","time":3508.880132884,"data":"  10:46:58  8/262 jobs finished, 0.97 h elapsed\n"}
+,{"stream_name":"stdout","time":3561.061121618,"data":"    Real-Amp+defaug f1.0 s2 step 500 loss 0.1481\n"}
+,{"stream_name":"stdout","time":3568.882877336,"data":"  10:47:58  8/262 jobs finished, 0.99 h elapsed\n"}
+,{"stream_name":"stdout","time":3620.319228028,"data":"    Real-ReIm+defaug f1.0 s2 step 500 loss 0.2829\n"}
+,{"stream_name":"stdout","time":3628.88411247,"data":"  10:48:58  8/262 jobs finished, 1.00 h elapsed\n"}
+,{"stream_name":"stdout","time":3670.517987693,"data":"    Real-Amp+defaug f1.0 s2 step 1000 loss 0.1162\n"}
+,{"stream_name":"stdout","time":3688.886205534,"data":"  10:49:58  8/262 jobs finished, 1.02 h elapsed\n"}
+,{"stream_name":"stdout","time":3732.072603549,"data":"    Real-ReIm+defaug f1.0 s2 step 1000 loss 0.1334\n"}
+,{"stream_name":"stdout","time":3748.888319917,"data":"  10:50:58  8/262 jobs finished, 1.04 h elapsed\n"}
+,{"stream_name":"stdout","time":3779.980609823,"data":"    Real-Amp+defaug f1.0 s2 step 1500 loss 0.1642\n"}
+,{"stream_name":"stdout","time":3808.890135811,"data":"  10:51:58  8/262 jobs finished, 1.05 h elapsed\n"}
+,{"stream_name":"stdout","time":3843.806850829,"data":"    Real-ReIm+defaug f1.0 s2 step 1500 loss 0.1183\n"}
+,{"stream_name":"stdout","time":3868.892187732,"data":"  10:52:58  8/262 jobs finished, 1.07 h elapsed\n"}
+,{"stream_name":"stdout","time":3889.402978496,"data":"    Real-Amp+defaug f1.0 s2 step 2000 loss 0.0186\n"}
+,{"stream_name":"stdout","time":3928.929566643,"data":"  10:53:58  8/262 jobs finished, 1.09 h elapsed\n"}
+,{"stream_name":"stdout","time":3955.495997959,"data":"    Real-ReIm+defaug f1.0 s2 step 2000 loss 0.0592\n"}
+,{"stream_name":"stdout","time":3988.933549304,"data":"  10:54:58  8/262 jobs finished, 1.10 h elapsed\n"}
+,{"stream_name":"stdout","time":3998.694962371,"data":"    Real-Amp+defaug f1.0 s2 step 2500 loss 0.0070\n"}
+,{"stream_name":"stdout","time":4048.930199536,"data":"  10:55:58  8/262 jobs finished, 1.12 h elapsed\n"}
+,{"stream_name":"stdout","time":4067.20086202,"data":"    Real-ReIm+defaug f1.0 s2 step 2500 loss 0.0171\n"}
+,{"stream_name":"stdout","time":4108.939953614,"data":"  10:56:58  8/262 jobs finished, 1.14 h elapsed\n"}
+,{"stream_name":"stdout","time":4138.601606213,"data":"[w0] done defaug_train:Real-Amp+defaug|1.0|2 in 688 s\n"}
+,{"stream_name":"stdout","time":4138.929267762,"data":"    Real-Amp+defaug f0.2 s2 step 0 loss 2.3203\n"}
+,{"stream_name":"stdout","time":4168.94315328,"data":"  10:57:58  9/262 jobs finished, 1.15 h elapsed\n"}
+,{"stream_name":"stdout","time":4210.269806596,"data":"[w1] done defaug_train:Real-ReIm+defaug|1.0|2 in 702 s\n"}
+,{"stream_name":"stdout","time":4210.568544816,"data":"    Real-ReIm+defaug f0.2 s2 step 0 loss 2.2874\n"}
+,{"stream_name":"stdout","time":4228.905305794,"data":"  10:58:58  10/262 jobs finished, 1.17 h elapsed\n"}
+,{"stream_name":"stdout","time":4248.53418053,"data":"    Real-Amp+defaug f0.2 s2 step 500 loss 0.2708\n"}
+,{"stream_name":"stdout","time":4288.950278175,"data":"  10:59:58  10/262 jobs finished, 1.19 h elapsed\n"}
+,{"stream_name":"stdout","time":4322.536724032,"data":"    Real-ReIm+defaug f0.2 s2 step 500 loss 0.3770\n"}
+,{"stream_name":"stdout","time":4348.909198861,"data":"  11:00:58  10/262 jobs finished, 1.20 h elapsed\n"}
+,{"stream_name":"stdout","time":4358.063168992,"data":"    Real-Amp+defaug f0.2 s2 step 1000 loss 0.2025\n"}
+,{"stream_name":"stdout","time":4408.951143191,"data":"  11:01:58  10/262 jobs finished, 1.22 h elapsed\n"}
+,{"stream_name":"stdout","time":4434.231273399,"data":"    Real-ReIm+defaug f0.2 s2 step 1000 loss 0.2340\n"}
+,{"stream_name":"stdout","time":4467.517119403,"data":"    Real-Amp+defaug f0.2 s2 step 1500 loss 0.0679\n"}
+,{"stream_name":"stdout","time":4468.912745592,"data":"  11:02:58  10/262 jobs finished, 1.24 h elapsed\n"}
+,{"stream_name":"stdout","time":4528.954295479,"data":"  11:03:58  10/262 jobs finished, 1.25 h elapsed\n"}
+,{"stream_name":"stdout","time":4545.960810996,"data":"    Real-ReIm+defaug f0.2 s2 step 1500 loss 0.0572\n"}
+,{"stream_name":"stdout","time":4576.89691272,"data":"    Real-Amp+defaug f0.2 s2 step 2000 loss 0.0043\n"}
+,{"stream_name":"stdout","time":4588.916744517,"data":"  11:04:58  10/262 jobs finished, 1.27 h elapsed\n"}
+,{"stream_name":"stdout","time":4648.959107913,"data":"  11:05:58  10/262 jobs finished, 1.29 h elapsed\n"}
+,{"stream_name":"stdout","time":4657.705722262,"data":"    Real-ReIm+defaug f0.2 s2 step 2000 loss 0.0124\n"}
+,{"stream_name":"stdout","time":4686.273139546,"data":"    Real-Amp+defaug f0.2 s2 step 2500 loss 0.0059\n"}
+,{"stream_name":"stdout","time":4708.920291104,"data":"  11:06:58  10/262 jobs finished, 1.30 h elapsed\n"}
+,{"stream_name":"stdout","time":4768.961347718,"data":"  11:07:58  10/262 jobs finished, 1.32 h elapsed\n"}
+,{"stream_name":"stdout","time":4769.416027911,"data":"    Real-ReIm+defaug f0.2 s2 step 2500 loss 0.0081\n"}
+,{"stream_name":"stdout","time":4826.172712483,"data":"[w0] done defaug_train:Real-Amp+defaug|0.2|2 in 688 s\n"}
+,{"stream_name":"stdout","time":4826.911960932,"data":"     step 0 loss 1.6440\n"}
+,{"stream_name":"stdout","time":4828.923579277,"data":"  11:08:58  11/262 jobs finished, 1.34 h elapsed\n"}
+,{"stream_name":"stdout","time":4887.675192802,"data":"[w0] done polsf:Pow|100|0 in 62 s\n"}
+,{"stream_name":"stdout","time":4888.431799816,"data":"     step 0 loss 1.6004\n"}
+,{"stream_name":"stdout","time":4888.925842699,"data":"  11:09:58  12/262 jobs finished, 1.35 h elapsed\n"}
+,{"stream_name":"stdout","time":4912.540511064,"data":"[w1] done defaug_train:Real-ReIm+defaug|0.2|2 in 702 s\n"}
+,{"stream_name":"stdout","time":4913.486319488,"data":"     step 0 loss 1.6189\n"}
+,{"stream_name":"stdout","time":4948.963846634,"data":"  11:10:58  13/262 jobs finished, 1.37 h elapsed\n"}
+,{"stream_name":"stdout","time":4949.893225503,"data":"[w0] done polsf:Pow+Mag|100|0 in 62 s\n"}
+,{"stream_name":"stdout","time":4950.759849091,"data":"     step 0 loss 1.6076\n"}
+,{"stream_name":"stdout","time":4976.037528508,"data":"[w1] done polsf:Pow+HHVV|100|0 in 63 s\n"}
+,{"stream_name":"stdout","time":4976.76066474,"data":"     step 0 loss 1.6815\n"}
+,{"stream_name":"stdout","time":5008.966557193,"data":"  11:11:58  15/262 jobs finished, 1.39 h elapsed\n"}
+,{"stream_name":"stdout","time":5012.688440539,"data":"[w0] done polsf:Pow+Coh|100|0 in 63 s\n"}
+,{"stream_name":"stdout","time":5013.432247434,"data":"     step 0 loss 1.6590\n"}
+,{"stream_name":"stdout","time":5039.341764237,"data":"[w1] done polsf:Pow|1000|0 in 63 s\n"}
+,{"stream_name":"stdout","time":5040.058157758,"data":"     step 0 loss 1.6177\n"}
+,{"stream_name":"stdout","time":5068.932660851,"data":"  11:12:58  17/262 jobs finished, 1.40 h elapsed\n"}
+,{"stream_name":"stdout","time":5074.881487842,"data":"[w0] done polsf:Pow+Mag|1000|0 in 62 s\n"}
+,{"stream_name":"stdout","time":5075.844211281,"data":"     step 0 loss 1.6313\n"}
+,{"stream_name":"stdout","time":5102.570658057,"data":"[w1] done polsf:Pow+HHVV|1000|0 in 63 s\n"}
+,{"stream_name":"stdout","time":5103.33572007,"data":"     step 0 loss 1.6741\n"}
+,{"stream_name":"stdout","time":5128.97317791,"data":"  11:13:58  19/262 jobs finished, 1.42 h elapsed\n"}
+,{"stream_name":"stdout","time":5138.196345877,"data":"[w0] done polsf:Pow+Coh|1000|0 in 63 s\n"}
+,{"stream_name":"stdout","time":5138.98761485,"data":"     step 0 loss 1.6366\n"}
+,{"stream_name":"stdout","time":5165.694386916,"data":"[w1] done polsf:Pow|100|1 in 63 s\n"}
+,{"stream_name":"stdout","time":5166.551293822,"data":"     step 0 loss 1.6397\n"}
+,{"stream_name":"stdout","time":5188.938181737,"data":"  11:14:58  21/262 jobs finished, 1.44 h elapsed\n"}
+,{"stream_name":"stdout","time":5200.081466465,"data":"[w0] done polsf:Pow+Mag|100|1 in 62 s\n"}
+,{"stream_name":"stdout","time":5200.995673228,"data":"     step 0 loss 1.7505\n"}
+,{"stream_name":"stdout","time":5228.718535114,"data":"[w1] done polsf:Pow+HHVV|100|1 in 63 s\n"}
+,{"stream_name":"stdout","time":5229.435409977,"data":"     step 0 loss 1.6499\n"}
+,{"stream_name":"stdout","time":5248.97438508,"data":"  11:15:58  23/262 jobs finished, 1.45 h elapsed\n"}
+,{"stream_name":"stdout","time":5262.818131845,"data":"[w0] done polsf:Pow+Coh|100|1 in 63 s\n"}
+,{"stream_name":"stdout","time":5263.577230349,"data":"     step 0 loss 1.7027\n"}
+,{"stream_name":"stdout","time":5291.640293558,"data":"[w1] done polsf:Pow|1000|1 in 63 s\n"}
+,{"stream_name":"stdout","time":5292.348370964,"data":"     step 0 loss 1.6159\n"}
+,{"stream_name":"stdout","time":5308.943832382,"data":"  11:16:58  25/262 jobs finished, 1.47 h elapsed\n"}
+,{"stream_name":"stdout","time":5324.45346471,"data":"[w0] done polsf:Pow+Mag|1000|1 in 62 s\n"}
+,{"stream_name":"stdout","time":5325.256729478,"data":"     step 0 loss 1.6838\n"}
+,{"stream_name":"stdout","time":5354.375005047,"data":"[w1] done polsf:Pow+HHVV|1000|1 in 63 s\n"}
+,{"stream_name":"stdout","time":5355.149731726,"data":"     step 0 loss 1.6982\n"}
+,{"stream_name":"stdout","time":5368.946046561,"data":"  11:17:58  27/262 jobs finished, 1.49 h elapsed\n"}
+,{"stream_name":"stdout","time":5386.728028401,"data":"[w0] done polsf:Pow+Coh|1000|1 in 62 s\n"}
+,{"stream_name":"stdout","time":5387.487099731,"data":"     step 0 loss 1.7152\n"}
+,{"stream_name":"stdout","time":5416.495746534,"data":"[w1] done polsf:Pow|100|2 in 62 s\n"}
+,{"stream_name":"stdout","time":5417.298655492,"data":"     step 0 loss 1.5962\n"}
+,{"stream_name":"stdout","time":5428.94909842,"data":"  11:18:58  29/262 jobs finished, 1.50 h elapsed\n"}
+,{"stream_name":"stdout","time":5447.998853507,"data":"[w0] done polsf:Pow+Mag|100|2 in 61 s\n"}
+,{"stream_name":"stdout","time":5448.934424315,"data":"     step 0 loss 1.5879\n"}
+,{"stream_name":"stdout","time":5479.199433121,"data":"[w1] done polsf:Pow+HHVV|100|2 in 63 s\n"}
+,{"stream_name":"stdout","time":5480.026742157,"data":"     step 0 loss 1.7017\n"}
+,{"stream_name":"stdout","time":5488.951743842,"data":"  11:19:58  31/262 jobs finished, 1.52 h elapsed\n"}
+,{"stream_name":"stdout","time":5510.399808165,"data":"[w0] done polsf:Pow+Coh|100|2 in 62 s\n"}
+,{"stream_name":"stdout","time":5511.221260473,"data":"     step 0 loss 1.6608\n"}
+,{"stream_name":"stdout","time":5541.526535795,"data":"[w1] done polsf:Pow|1000|2 in 62 s\n"}
+,{"stream_name":"stdout","time":5542.372448376,"data":"     step 0 loss 1.6396\n"}
+,{"stream_name":"stdout","time":5548.954739932,"data":"  11:20:58  33/262 jobs finished, 1.54 h elapsed\n"}
+,{"stream_name":"stdout","time":5571.799004232,"data":"[w0] done polsf:Pow+Mag|1000|2 in 61 s\n"}
+,{"stream_name":"stdout","time":5572.611402998,"data":"     step 0 loss 1.6711\n"}
+,{"stream_name":"stdout","time":5604.168183661,"data":"[w1] done polsf:Pow+HHVV|1000|2 in 63 s\n"}
+,{"stream_name":"stdout","time":5604.869385561,"data":"     step 0 loss 1.6832\n"}
+,{"stream_name":"stdout","time":5608.958058435,"data":"  11:21:58  35/262 jobs finished, 1.55 h elapsed\n"}
+,{"stream_name":"stdout","time":5633.701054605,"data":"[w0] done polsf:Pow+Coh|1000|2 in 62 s\n"}
+,{"stream_name":"stdout","time":5634.541815108,"data":"     step 0 loss 1.6325\n"}
+,{"stream_name":"stdout","time":5666.657275778,"data":"[w1] done polsf:Pow|100|3 in 62 s\n"}
+,{"stream_name":"stdout","time":5667.398168281,"data":"     step 0 loss 1.7032\n"}
+,{"stream_name":"stdout","time":5668.960857019,"data":"  11:22:58  37/262 jobs finished, 1.57 h elapsed\n"}
+,{"stream_name":"stdout","time":5695.689322234,"data":"[w0] done polsf:Pow+Mag|100|3 in 62 s\n"}
+,{"stream_name":"stdout","time":5696.653706292,"data":"     step 0 loss 1.6272\n"}
+,{"stream_name":"stdout","time":5729.011819731,"data":"  11:23:58  38/262 jobs finished, 1.59 h elapsed\n"}
+,{"stream_name":"stdout","time":5729.764004064,"data":"[w1] done polsf:Pow+HHVV|100|3 in 63 s\n"}
+,{"stream_name":"stdout","time":5730.549452166,"data":"     step 0 loss 1.7098\n"}
+,{"stream_name":"stdout","time":5757.934569103,"data":"[w0] done polsf:Pow+Coh|100|3 in 62 s\n"}
+,{"stream_name":"stdout","time":5758.70121264,"data":"     step 0 loss 1.6123\n"}
+,{"stream_name":"stdout","time":5789.008982724,"data":"  11:24:58  40/262 jobs finished, 1.60 h elapsed\n"}
+,{"stream_name":"stdout","time":5792.261488095,"data":"[w1] done polsf:Pow|1000|3 in 62 s\n"}
+,{"stream_name":"stdout","time":5793.187229072,"data":"     step 0 loss 1.6471\n"}
+,{"stream_name":"stdout","time":5819.666428894,"data":"[w0] done polsf:Pow+Mag|1000|3 in 62 s\n"}
+,{"stream_name":"stdout","time":5820.584597074,"data":"     step 0 loss 1.6742\n"}
+,{"stream_name":"stdout","time":5848.96992171,"data":"  11:25:58  42/262 jobs finished, 1.62 h elapsed\n"}
+,{"stream_name":"stdout","time":5855.106316048,"data":"[w1] done polsf:Pow+HHVV|1000|3 in 63 s\n"}
+,{"stream_name":"stdout","time":5855.900798957,"data":"     step 0 loss 1.6418\n"}
+,{"stream_name":"stdout","time":5882.053175627,"data":"[w0] done polsf:Pow+Coh|1000|3 in 62 s\n"}
+,{"stream_name":"stdout","time":5882.889361727,"data":"     step 0 loss 1.6376\n"}
+,{"stream_name":"stdout","time":5909.023050687,"data":"  11:26:58  44/262 jobs finished, 1.64 h elapsed\n"}
+,{"stream_name":"stdout","time":5919.176836619,"data":"[w1] done polsf:Pow|100|4 in 64 s\n"}
+,{"stream_name":"stdout","time":5919.965561049,"data":"     step 0 loss 1.6325\n"}
+,{"stream_name":"stdout","time":5944.877661544,"data":"[w0] done polsf:Pow+Mag|100|4 in 63 s\n"}
+,{"stream_name":"stdout","time":5945.78712108,"data":"     step 0 loss 1.5856\n"}
+,{"stream_name":"stdout","time":5968.975431868,"data":"  11:27:58  46/262 jobs finished, 1.65 h elapsed\n"}
+,{"stream_name":"stdout","time":5983.501980538,"data":"[w1] done polsf:Pow+HHVV|100|4 in 64 s\n"}
+,{"stream_name":"stdout","time":5984.264601918,"data":"     step 0 loss 1.6495\n"}
+,{"stream_name":"stdout","time":6008.557247652,"data":"[w0] done polsf:Pow+Coh|100|4 in 64 s\n"}
+,{"stream_name":"stdout","time":6009.407091862,"data":"     step 0 loss 1.6250\n"}
+,{"stream_name":"stdout","time":6029.023643208,"data":"  11:28:58  48/262 jobs finished, 1.67 h elapsed\n"}
+,{"stream_name":"stdout","time":6047.412443936,"data":"[w1] done polsf:Pow|1000|4 in 64 s\n"}
+,{"stream_name":"stdout","time":6048.205466335,"data":"     step 0 loss 1.6645\n"}
+,{"stream_name":"stdout","time":6071.446231504,"data":"[w0] done polsf:Pow+Mag|1000|4 in 63 s\n"}
+,{"stream_name":"stdout","time":6072.205354704,"data":"     step 0 loss 1.5941\n"}
+,{"stream_name":"stdout","time":6088.98379858,"data":"  11:29:58  50/262 jobs finished, 1.69 h elapsed\n"}
+,{"stream_name":"stdout","time":6111.235376743,"data":"[w1] done polsf:Pow+HHVV|1000|4 in 64 s\n"}
+,{"stream_name":"stdout","time":6134.557036121,"data":"[w0] done polsf:Pow+Coh|1000|4 in 63 s\n"}
+,{"stream_name":"stdout","time":6149.036299456,"data":"  11:30:58  52/262 jobs finished, 1.70 h elapsed\n"}
+,{"stream_name":"stdout","time":6164.114881104,"data":"[w1] done mstar_eval:Fuse-AmpCoh__f0.2__s0__st3000 in 53 s\n"}
+,{"stream_name":"stdout","time":6186.134452728,"data":"[w0] done mstar_eval:Fuse-AmpCoh__f0.2__s1__st3000 in 52 s\n"}
+,{"stream_name":"stdout","time":6208.99510501,"data":"  11:31:58  54/262 jobs finished, 1.72 h elapsed\n"}
+,{"stream_name":"stdout","time":6217.005992648,"data":"[w1] done mstar_eval:Fuse-AmpCoh__f0.2__s2__st3000 in 53 s\n"}
+,{"stream_name":"stdout","time":6237.527556852,"data":"[w0] done mstar_eval:Fuse-AmpCoh__f1.0__s0__st3000 in 51 s\n"}
+,{"stream_name":"stdout","time":6269.048292153,"data":"  11:32:58  56/262 jobs finished, 1.74 h elapsed\n"}
+,{"stream_name":"stdout","time":6269.76094581,"data":"[w1] done mstar_eval:Fuse-AmpCoh__f1.0__s1__st3000 in 53 s\n"}
+,{"stream_name":"stdout","time":6288.953955884,"data":"[w0] done mstar_eval:Fuse-AmpCoh__f1.0__s2__st3000 in 51 s\n"}
+,{"stream_name":"stdout","time":6322.766935545,"data":"[w1] done mstar_eval:Fuse-AmpCohdcanon__f0.2__s0__st3000 in 53 s\n"}
+,{"stream_name":"stdout","time":6329.001118106,"data":"  11:33:58  59/262 jobs finished, 1.75 h elapsed\n"}
+,{"stream_name":"stdout","time":6340.45943269,"data":"[w0] done mstar_eval:Fuse-AmpCohdcanon__f0.2__s1__st3000 in 52 s\n"}
+,{"stream_name":"stdout","time":6375.848093525,"data":"[w1] done mstar_eval:Fuse-AmpCohdcanon__f0.2__s2__st3000 in 53 s\n"}
+,{"stream_name":"stdout","time":6389.005391275,"data":"  11:34:58  61/262 jobs finished, 1.77 h elapsed\n"}
+,{"stream_name":"stdout","time":6391.969812655,"data":"[w0] done mstar_eval:Fuse-AmpCohdcanon__f1.0__s0__st3000 in 52 s\n"}
+,{"stream_name":"stdout","time":6428.872762869,"data":"[w1] done mstar_eval:Fuse-AmpCohdcanon__f1.0__s1__st3000 in 53 s\n"}
+,{"stream_name":"stdout","time":6443.507784141,"data":"[w0] done mstar_eval:Fuse-AmpCohdcanon__f1.0__s2__st3000 in 52 s\n"}
+,{"stream_name":"stdout","time":6449.008036103,"data":"  11:35:58  64/262 jobs finished, 1.79 h elapsed\n"}
+,{"stream_name":"stdout","time":6478.152068057,"data":"[w1] done mstar_eval:Fuse-AmpHerm__f0.2__s0__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6491.417125966,"data":"[w0] done mstar_eval:Fuse-AmpHerm__f0.2__s1__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6509.06482303,"data":"  11:36:58  66/262 jobs finished, 1.80 h elapsed\n"}
+,{"stream_name":"stdout","time":6527.213645062,"data":"[w1] done mstar_eval:Fuse-AmpHerm__f0.2__s2__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6539.298670605,"data":"[w0] done mstar_eval:Fuse-AmpHerm__f1.0__s0__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6569.014917592,"data":"  11:37:58  68/262 jobs finished, 1.82 h elapsed\n"}
+,{"stream_name":"stdout","time":6576.273094078,"data":"[w1] done mstar_eval:Fuse-AmpHerm__f1.0__s1__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6587.053449442,"data":"[w0] done mstar_eval:Fuse-AmpHerm__f1.0__s2__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6629.101608925,"data":"  11:38:58  70/262 jobs finished, 1.84 h elapsed\n"}
+,{"stream_name":"stdout","time":6639.567649876,"data":"[w1] done mstar_eval:G-Norm_H0__f1.0__s0__st3000 in 63 s\n"}
+,{"stream_name":"stdout","time":6649.905791914,"data":"[w0] done mstar_eval:G-Norm_H0__f1.0__s1__st3000 in 63 s\n"}
+,{"stream_name":"stdout","time":6689.077832724,"data":"  11:39:58  72/262 jobs finished, 1.85 h elapsed\n"}
+,{"stream_name":"stdout","time":6697.579581576,"data":"[w0] done mstar_eval:Inv-Coh__f0.2__s0__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6703.051418112,"data":"[w1] done mstar_eval:G-Norm_H0__f1.0__s2__st3000 in 63 s\n"}
+,{"stream_name":"stdout","time":6745.491538412,"data":"[w0] done mstar_eval:Inv-Coh__f0.2__s1__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6749.026743186,"data":"  11:40:58  75/262 jobs finished, 1.87 h elapsed\n"}
+,{"stream_name":"stdout","time":6752.068202399,"data":"[w1] done mstar_eval:Inv-Coh__f0.2__s2__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6793.225170943,"data":"[w0] done mstar_eval:Inv-Coh__f1.0__s0__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6800.900638651,"data":"[w1] done mstar_eval:Inv-Coh__f1.0__s1__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6809.033074089,"data":"  11:41:58  78/262 jobs finished, 1.89 h elapsed\n"}
+,{"stream_name":"stdout","time":6840.972531073,"data":"[w0] done mstar_eval:Inv-Coh__f1.0__s2__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6850.051350737,"data":"[w1] done mstar_eval:Inv-Cohdcanon__f0.2__s0__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6869.037241556,"data":"  11:42:58  80/262 jobs finished, 1.90 h elapsed\n"}
+,{"stream_name":"stdout","time":6888.948661479,"data":"[w0] done mstar_eval:Inv-Cohdcanon__f0.2__s1__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6899.235917472,"data":"[w1] done mstar_eval:Inv-Cohdcanon__f0.2__s2__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6929.095075492,"data":"  11:43:58  82/262 jobs finished, 1.92 h elapsed\n"}
+,{"stream_name":"stdout","time":6936.827060109,"data":"[w0] done mstar_eval:Inv-Cohdcanon__f1.0__s0__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6948.315252424,"data":"[w1] done mstar_eval:Inv-Cohdcanon__f1.0__s1__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":6984.789051035,"data":"[w0] done mstar_eval:Inv-Cohdcanon__f1.0__s2__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":6989.045540545,"data":"  11:44:58  85/262 jobs finished, 1.94 h elapsed\n"}
+,{"stream_name":"stdout","time":6997.237126026,"data":"[w1] done mstar_eval:Inv-Cohdopaug__f0.2__s0__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":7032.420528401,"data":"[w0] done mstar_eval:Inv-Cohdopaug__f0.2__s1__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":7046.070090648,"data":"[w1] done mstar_eval:Inv-Cohdopaug__f0.2__s2__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":7049.04961646,"data":"  11:45:58  88/262 jobs finished, 1.95 h elapsed\n"}
+,{"stream_name":"stdout","time":7080.057468653,"data":"[w0] done mstar_eval:Inv-Cohdopaug__f1.0__s0__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":7094.883069497,"data":"[w1] done mstar_eval:Inv-Cohdopaug__f1.0__s1__st3000 in 49 s\n"}
+,{"stream_name":"stdout","time":7109.053455705,"data":"  11:46:58  90/262 jobs finished, 1.97 h elapsed\n"}
+,{"stream_name":"stdout","time":7127.729096498,"data":"[w0] done mstar_eval:Inv-Cohdopaug__f1.0__s2__st3000 in 48 s\n"}
+,{"stream_name":"stdout","time":7140.147893828,"data":"[w1] done mstar_eval:Inv-Herm__f0.2__s0__st3000 in 45 s\n"}
+,{"stream_name":"stdout","time":7169.110472857,"data":"  11:47:58  92/262 jobs finished, 1.99 h elapsed\n"}
+,{"stream_name":"stdout","time":7171.725219028,"data":"[w0] done mstar_eval:Inv-Herm__f0.2__s1__st3000 in 44 s\n"}
+,{"stream_name":"stdout","time":7185.381864538,"data":"[w1] done mstar_eval:Inv-Herm__f0.2__s2__st3000 in 45 s\n"}
+,{"stream_name":"stdout","time":7215.777526233,"data":"[w0] done mstar_eval:Inv-Herm__f1.0__s0__st3000 in 44 s\n"}
+,{"stream_name":"stdout","time":7229.062311801,"data":"  11:48:58  95/262 jobs finished, 2.00 h elapsed\n"}
+,{"stream_name":"stdout","time":7230.661987547,"data":"[w1] done mstar_eval:Inv-Herm__f1.0__s1__st3000 in 45 s\n"}
+,{"stream_name":"stdout","time":7259.748863878,"data":"[w0] done mstar_eval:Inv-Herm__f1.0__s2__st3000 in 44 s\n"}
+,{"stream_name":"stdout","time":7289.066518527,"data":"  11:49:58  97/262 jobs finished, 2.02 h elapsed\n"}
+,{"stream_name":"stdout","time":7313.851589393,"data":"[w1] done mstar_eval:P-Norm__f1.0__s0__st3000 in 83 s\n"}
+,{"stream_name":"stdout","time":7342.206531697,"data":"[w0] done mstar_eval:P-Norm__f1.0__s1__st3000 in 82 s\n"}
+,{"stream_name":"stdout","time":7349.126718061,"data":"  11:50:58  99/262 jobs finished, 2.04 h elapsed\n"}
+,{"stream_name":"stdout","time":7373.093490052,"data":"[w0] done mstar_eval:Real-Amp__f0.2__s0__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7397.042826403,"data":"[w1] done mstar_eval:P-Norm__f1.0__s2__st3000 in 83 s\n"}
+,{"stream_name":"stdout","time":7404.005881745,"data":"[w0] done mstar_eval:Real-Amp__f0.2__s1__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7409.075549817,"data":"  11:51:58  102/262 jobs finished, 2.05 h elapsed\n"}
+,{"stream_name":"stdout","time":7428.624076509,"data":"[w1] done mstar_eval:Real-Amp__f0.2__s2__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7434.860262687,"data":"[w0] done mstar_eval:Real-Amp__f1.0__s0__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7460.169305919,"data":"[w1] done mstar_eval:Real-Amp__f1.0__s1__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7465.687953189,"data":"[w0] done mstar_eval:Real-Amp__f1.0__s2__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7469.079513031,"data":"  11:52:58  106/262 jobs finished, 2.07 h elapsed\n"}
+,{"stream_name":"stdout","time":7491.821304288,"data":"[w1] done mstar_eval:Real-ReIm__f0.2__s0__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7496.615655784,"data":"[w0] done mstar_eval:Real-ReIm__f0.2__s1__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7523.466482646,"data":"[w1] done mstar_eval:Real-ReIm__f0.2__s2__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7527.474549552,"data":"[w0] done mstar_eval:Real-ReIm__f1.0__s0__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7529.083777538,"data":"  11:53:58  110/262 jobs finished, 2.09 h elapsed\n"}
+,{"stream_name":"stdout","time":7555.105391836,"data":"[w1] done mstar_eval:Real-ReIm__f1.0__s1__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7558.352523697,"data":"[w0] done mstar_eval:Real-ReIm__f1.0__s2__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7586.816237714,"data":"[w1] done mstar_eval:Real-ReImdopaug__f0.2__s0__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7589.088819302,"data":"  11:54:58  113/262 jobs finished, 2.10 h elapsed\n"}
+,{"stream_name":"stdout","time":7589.206642236,"data":"[w0] done mstar_eval:Real-ReImdopaug__f0.2__s1__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7618.468328955,"data":"[w1] done mstar_eval:Real-ReImdopaug__f0.2__s2__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7620.041832776,"data":"[w0] done mstar_eval:Real-ReImdopaug__f1.0__s0__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7649.151053248,"data":"  11:55:58  116/262 jobs finished, 2.12 h elapsed\n"}
+,{"stream_name":"stdout","time":7650.108744387,"data":"[w1] done mstar_eval:Real-ReImdopaug__f1.0__s1__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7650.93748062,"data":"[w0] done mstar_eval:Real-ReImdopaug__f1.0__s2__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7681.900158997,"data":"[w1] done mstar_eval:Real-ReImphaug__f0.2__s0__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7681.902118395,"data":"[w0] done mstar_eval:Real-ReImphaug__f0.2__s1__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7709.097938686,"data":"  11:56:58  120/262 jobs finished, 2.14 h elapsed\n"}
+,{"stream_name":"stdout","time":7712.952780492,"data":"[w0] done mstar_eval:Real-ReImphaug__f1.0__s0__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7713.496860692,"data":"[w1] done mstar_eval:Real-ReImphaug__f0.2__s2__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7743.931608837,"data":"[w0] done mstar_eval:Real-ReImphaug__f1.0__s1__st3000 in 31 s\n"}
+,{"stream_name":"stdout","time":7745.145405404,"data":"[w1] done mstar_eval:Real-ReImphaug__f1.0__s2__st3000 in 32 s\n"}
+,{"stream_name":"stdout","time":7769.102928577,"data":"  11:57:58  124/262 jobs finished, 2.15 h elapsed\n"}
+,{"stream_name":"stdout","time":7804.490043405,"data":"[w0] done mstar_af:Fuse-AmpCoh__f0.2__s0__st3000 in 61 s\n"}
+,{"stream_name":"stdout","time":7807.247963071,"data":"[w1] done mstar_af:Fuse-AmpCoh__f0.2__s1__st3000 in 62 s\n"}
+,{"stream_name":"stdout","time":7829.107750718,"data":"  11:58:58  126/262 jobs finished, 2.17 h elapsed\n"}
+,{"stream_name":"stdout","time":7864.956980052,"data":"[w0] done mstar_af:Fuse-AmpCoh__f0.2__s2__st3000 in 60 s\n"}
+,{"stream_name":"stdout","time":7869.05457557,"data":"[w1] done mstar_af:Fuse-AmpCoh__f1.0__s0__st3000 in 62 s\n"}
+,{"stream_name":"stdout","time":7889.113036873,"data":"  11:59:58  128/262 jobs finished, 2.19 h elapsed\n"}
+,{"stream_name":"stdout","time":7925.406322433,"data":"[w0] done mstar_af:Fuse-AmpCoh__f1.0__s1__st3000 in 60 s\n"}
+,{"stream_name":"stdout","time":7931.033559895,"data":"[w1] done mstar_af:Fuse-AmpCoh__f1.0__s2__st3000 in 62 s\n"}
+,{"stream_name":"stdout","time":7949.118491183,"data":"  12:00:58  130/262 jobs finished, 2.20 h elapsed\n"}
+,{"stream_name":"stdout","time":7985.919224508,"data":"[w0] done mstar_af:Fuse-AmpCohdcanon__f0.2__s0__st3000 in 61 s\n"}
+,{"stream_name":"stdout","time":7993.29998866,"data":"[w1] done mstar_af:Fuse-AmpCohdcanon__f0.2__s1__st3000 in 62 s\n"}
+,{"stream_name":"stdout","time":8009.1254535,"data":"  12:01:58  132/262 jobs finished, 2.22 h elapsed\n"}
+,{"stream_name":"stdout","time":8046.485038181,"data":"[w0] done mstar_af:Fuse-AmpCohdcanon__f0.2__s2__st3000 in 61 s\n"}
+,{"stream_name":"stdout","time":8055.525422538,"data":"[w1] done mstar_af:Fuse-AmpCohdcanon__f1.0__s0__st3000 in 62 s\n"}
+,{"stream_name":"stdout","time":8069.130577449,"data":"  12:02:58  134/262 jobs finished, 2.24 h elapsed\n"}
+,{"stream_name":"stdout","time":8107.004165533,"data":"[w0] done mstar_af:Fuse-AmpCohdcanon__f1.0__s1__st3000 in 61 s\n"}
+,{"stream_name":"stdout","time":8117.600721584,"data":"[w1] done mstar_af:Fuse-AmpCohdcanon__f1.0__s2__st3000 in 62 s\n"}
+,{"stream_name":"stdout","time":8129.136295155,"data":"  12:03:58  136/262 jobs finished, 2.25 h elapsed\n"}
+,{"stream_name":"stdout","time":8163.641501901,"data":"[w0] done mstar_af:Fuse-AmpHerm__f0.2__s0__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8175.594735293,"data":"[w1] done mstar_af:Fuse-AmpHerm__f0.2__s1__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8189.143460461,"data":"  12:04:58  138/262 jobs finished, 2.27 h elapsed\n"}
+,{"stream_name":"stdout","time":8220.196825681,"data":"[w0] done mstar_af:Fuse-AmpHerm__f0.2__s2__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8233.43952548,"data":"[w1] done mstar_af:Fuse-AmpHerm__f1.0__s0__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8249.149469931,"data":"  12:05:58  140/262 jobs finished, 2.29 h elapsed\n"}
+,{"stream_name":"stdout","time":8276.719391698,"data":"[w0] done mstar_af:Fuse-AmpHerm__f1.0__s1__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8291.369650144,"data":"[w1] done mstar_af:Fuse-AmpHerm__f1.0__s2__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8309.212978431,"data":"  12:06:58  142/262 jobs finished, 2.30 h elapsed\n"}
+,{"stream_name":"stdout","time":8349.320337436,"data":"[w0] done mstar_af:G-Norm_H0__f1.0__s0__st3000 in 73 s\n"}
+,{"stream_name":"stdout","time":8365.074273217,"data":"[w1] done mstar_af:G-Norm_H0__f1.0__s1__st3000 in 74 s\n"}
+,{"stream_name":"stdout","time":8369.162460682,"data":"  12:07:58  144/262 jobs finished, 2.32 h elapsed\n"}
+,{"stream_name":"stdout","time":8421.998634377,"data":"[w0] done mstar_af:G-Norm_H0__f1.0__s2__st3000 in 73 s\n"}
+,{"stream_name":"stdout","time":8422.887005496,"data":"[w1] done mstar_af:Inv-Coh__f0.2__s0__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8429.167893932,"data":"  12:08:58  146/262 jobs finished, 2.34 h elapsed\n"}
+,{"stream_name":"stdout","time":8478.471595606,"data":"[w0] done mstar_af:Inv-Coh__f0.2__s1__st3000 in 56 s\n"}
+,{"stream_name":"stdout","time":8480.701745501,"data":"[w1] done mstar_af:Inv-Coh__f0.2__s2__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8489.173541964,"data":"  12:09:58  148/262 jobs finished, 2.35 h elapsed\n"}
+,{"stream_name":"stdout","time":8534.941429942,"data":"[w0] done mstar_af:Inv-Coh__f1.0__s0__st3000 in 56 s\n"}
+,{"stream_name":"stdout","time":8538.490996007,"data":"[w1] done mstar_af:Inv-Coh__f1.0__s1__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8549.179390635,"data":"  12:10:58  150/262 jobs finished, 2.37 h elapsed\n"}
+,{"stream_name":"stdout","time":8591.469720117,"data":"[w0] done mstar_af:Inv-Coh__f1.0__s2__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8596.695382454,"data":"[w1] done mstar_af:Inv-Cohdcanon__f0.2__s0__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8609.185298387,"data":"  12:11:58  152/262 jobs finished, 2.39 h elapsed\n"}
+,{"stream_name":"stdout","time":8648.19040267,"data":"[w0] done mstar_af:Inv-Cohdcanon__f0.2__s1__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8654.771035068,"data":"[w1] done mstar_af:Inv-Cohdcanon__f0.2__s2__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8669.191407402,"data":"  12:12:58  154/262 jobs finished, 2.40 h elapsed\n"}
+,{"stream_name":"stdout","time":8704.862462999,"data":"[w0] done mstar_af:Inv-Cohdcanon__f1.0__s0__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8712.727318978,"data":"[w1] done mstar_af:Inv-Cohdcanon__f1.0__s1__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8729.197973924,"data":"  12:13:58  156/262 jobs finished, 2.42 h elapsed\n"}
+,{"stream_name":"stdout","time":8761.538619792,"data":"[w0] done mstar_af:Inv-Cohdcanon__f1.0__s2__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8770.548997702,"data":"[w1] done mstar_af:Inv-Cohdopaug__f0.2__s0__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8789.204035088,"data":"  12:14:58  158/262 jobs finished, 2.44 h elapsed\n"}
+,{"stream_name":"stdout","time":8817.9238478,"data":"[w0] done mstar_af:Inv-Cohdopaug__f0.2__s1__st3000 in 56 s\n"}
+,{"stream_name":"stdout","time":8828.368583245,"data":"[w1] done mstar_af:Inv-Cohdopaug__f0.2__s2__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8849.273094237,"data":"  12:15:58  160/262 jobs finished, 2.45 h elapsed\n"}
+,{"stream_name":"stdout","time":8874.399478998,"data":"[w0] done mstar_af:Inv-Cohdopaug__f1.0__s0__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":8886.193803083,"data":"[w1] done mstar_af:Inv-Cohdopaug__f1.0__s1__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":8909.21681547,"data":"  12:16:58  162/262 jobs finished, 2.47 h elapsed\n"}
+,{"stream_name":"stdout","time":8930.895800509,"data":"[w0] done mstar_af:Inv-Cohdopaug__f1.0__s2__st3000 in 56 s\n"}
+,{"stream_name":"stdout","time":8940.070010394,"data":"[w1] done mstar_af:Inv-Herm__f0.2__s0__st3000 in 54 s\n"}
+,{"stream_name":"stdout","time":8969.290979883,"data":"  12:17:58  164/262 jobs finished, 2.49 h elapsed\n"}
+,{"stream_name":"stdout","time":8983.501099081,"data":"[w0] done mstar_af:Inv-Herm__f0.2__s1__st3000 in 53 s\n"}
+,{"stream_name":"stdout","time":8993.97887414,"data":"[w1] done mstar_af:Inv-Herm__f0.2__s2__st3000 in 54 s\n"}
+,{"stream_name":"stdout","time":9029.293446508,"data":"  12:18:58  166/262 jobs finished, 2.50 h elapsed\n"}
+,{"stream_name":"stdout","time":9036.003683073,"data":"[w0] done mstar_af:Inv-Herm__f1.0__s0__st3000 in 52 s\n"}
+,{"stream_name":"stdout","time":9047.916225604,"data":"[w1] done mstar_af:Inv-Herm__f1.0__s1__st3000 in 54 s\n"}
+,{"stream_name":"stdout","time":9088.572971417,"data":"[w0] done mstar_af:Inv-Herm__f1.0__s2__st3000 in 52 s\n"}
+,{"stream_name":"stdout","time":9089.238351341,"data":"  12:19:58  169/262 jobs finished, 2.52 h elapsed\n"}
+,{"stream_name":"stdout","time":9142.885085527,"data":"[w1] done mstar_af:P-Norm__f1.0__s0__st3000 in 95 s\n"}
+,{"stream_name":"stdout","time":9149.244544575,"data":"  12:20:58  170/262 jobs finished, 2.54 h elapsed\n"}
+,{"stream_name":"stdout","time":9182.693833973,"data":"[w0] done mstar_af:P-Norm__f1.0__s1__st3000 in 94 s\n"}
+,{"stream_name":"stdout","time":9209.251631595,"data":"  12:21:58  171/262 jobs finished, 2.55 h elapsed\n"}
+,{"stream_name":"stdout","time":9220.815730959,"data":"[w0] done mstar_af:Real-Amp__f0.2__s0__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9237.72155445,"data":"[w1] done mstar_af:P-Norm__f1.0__s2__st3000 in 95 s\n"}
+,{"stream_name":"stdout","time":9258.968921953,"data":"[w0] done mstar_af:Real-Amp__f0.2__s1__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9269.258732405,"data":"  12:22:58  174/262 jobs finished, 2.57 h elapsed\n"}
+,{"stream_name":"stdout","time":9276.804849918,"data":"[w1] done mstar_af:Real-Amp__f0.2__s2__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9297.160849363,"data":"[w0] done mstar_af:Real-Amp__f1.0__s0__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9315.793008321,"data":"[w1] done mstar_af:Real-Amp__f1.0__s1__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9329.348982052,"data":"  12:23:58  177/262 jobs finished, 2.59 h elapsed\n"}
+,{"stream_name":"stdout","time":9335.221965071,"data":"[w0] done mstar_af:Real-Amp__f1.0__s2__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9354.831907351,"data":"[w1] done mstar_af:Real-ReIm__f0.2__s0__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9373.606369773,"data":"[w0] done mstar_af:Real-ReIm__f0.2__s1__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9389.273667854,"data":"  12:24:58  180/262 jobs finished, 2.60 h elapsed\n"}
+,{"stream_name":"stdout","time":9393.874531788,"data":"[w1] done mstar_af:Real-ReIm__f0.2__s2__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9411.910931776,"data":"[w0] done mstar_af:Real-ReIm__f1.0__s0__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9432.897608214,"data":"[w1] done mstar_af:Real-ReIm__f1.0__s1__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9449.347556449,"data":"  12:25:58  183/262 jobs finished, 2.62 h elapsed\n"}
+,{"stream_name":"stdout","time":9450.162128707,"data":"[w0] done mstar_af:Real-ReIm__f1.0__s2__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9471.908925369,"data":"[w1] done mstar_af:Real-ReImdopaug__f0.2__s0__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9488.470144213,"data":"[w0] done mstar_af:Real-ReImdopaug__f0.2__s1__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9509.289905027,"data":"  12:26:58  186/262 jobs finished, 2.64 h elapsed\n"}
+,{"stream_name":"stdout","time":9510.86804613,"data":"[w1] done mstar_af:Real-ReImdopaug__f0.2__s2__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9526.76966043,"data":"[w0] done mstar_af:Real-ReImdopaug__f1.0__s0__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9549.926574475,"data":"[w1] done mstar_af:Real-ReImdopaug__f1.0__s1__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9565.110507909,"data":"[w0] done mstar_af:Real-ReImdopaug__f1.0__s2__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9569.298235795,"data":"  12:27:58  190/262 jobs finished, 2.65 h elapsed\n"}
+,{"stream_name":"stdout","time":9589.128088957,"data":"[w1] done mstar_af:Real-ReImphaug__f0.2__s0__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9603.410842314,"data":"[w0] done mstar_af:Real-ReImphaug__f0.2__s1__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9628.162032056,"data":"[w1] done mstar_af:Real-ReImphaug__f0.2__s2__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9629.305110688,"data":"  12:28:58  193/262 jobs finished, 2.67 h elapsed\n"}
+,{"stream_name":"stdout","time":9641.791385468,"data":"[w0] done mstar_af:Real-ReImphaug__f1.0__s0__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9667.298870083,"data":"[w1] done mstar_af:Real-ReImphaug__f1.0__s1__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":9680.157889804,"data":"[w0] done mstar_af:Real-ReImphaug__f1.0__s2__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":9689.313560962,"data":"  12:29:58  196/262 jobs finished, 2.69 h elapsed\n"}
+,{"stream_name":"stdout","time":9730.192010946,"data":"[w1] done mstar_af:Fuse-AmpCoh+afcanon__f0.2__s0__st3000 in 63 s\n"}
+,{"stream_name":"stdout","time":9741.13006554,"data":"[w0] done mstar_af:Fuse-AmpCoh+afcanon__f0.2__s1__st3000 in 61 s\n"}
+,{"stream_name":"stdout","time":9749.31995405,"data":"  12:30:58  198/262 jobs finished, 2.70 h elapsed\n"}
+,{"stream_name":"stdout","time":9792.820529556,"data":"[w1] done mstar_af:Fuse-AmpCoh+afcanon__f0.2__s2__st3000 in 63 s\n"}
+,{"stream_name":"stdout","time":9802.192580486,"data":"[w0] done mstar_af:Fuse-AmpCoh+afcanon__f1.0__s0__st3000 in 61 s\n"}
+,{"stream_name":"stdout","time":9809.327033251,"data":"  12:31:58  200/262 jobs finished, 2.72 h elapsed\n"}
+,{"stream_name":"stdout","time":9855.508094451,"data":"[w1] done mstar_af:Fuse-AmpCoh+afcanon__f1.0__s1__st3000 in 63 s\n"}
+,{"stream_name":"stdout","time":9863.356588534,"data":"[w0] done mstar_af:Fuse-AmpCoh+afcanon__f1.0__s2__st3000 in 61 s\n"}
+,{"stream_name":"stdout","time":9869.334403911,"data":"  12:32:58  202/262 jobs finished, 2.74 h elapsed\n"}
+,{"stream_name":"stdout","time":9913.958593771,"data":"[w1] done mstar_af:Inv-Coh+afcanon__f0.2__s0__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":9920.432807918,"data":"[w0] done mstar_af:Inv-Coh+afcanon__f0.2__s1__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":9929.344957249,"data":"  12:33:58  204/262 jobs finished, 2.75 h elapsed\n"}
+,{"stream_name":"stdout","time":9972.3592951,"data":"[w1] done mstar_af:Inv-Coh+afcanon__f0.2__s2__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":9977.56628386,"data":"[w0] done mstar_af:Inv-Coh+afcanon__f1.0__s0__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":9989.351567447,"data":"  12:34:58  206/262 jobs finished, 2.77 h elapsed\n"}
+,{"stream_name":"stdout","time":10030.782324239,"data":"[w1] done mstar_af:Inv-Coh+afcanon__f1.0__s1__st3000 in 58 s\n"}
+,{"stream_name":"stdout","time":10034.624750171,"data":"[w0] done mstar_af:Inv-Coh+afcanon__f1.0__s2__st3000 in 57 s\n"}
+,{"stream_name":"stdout","time":10049.362130109,"data":"  12:35:58  208/262 jobs finished, 2.79 h elapsed\n"}
+,{"stream_name":"stdout","time":10070.580762699,"data":"[w1] done mstar_af:Real-Amp+afcanon__f0.2__s0__st3000 in 40 s\n"}
+,{"stream_name":"stdout","time":10073.563532601,"data":"[w0] done mstar_af:Real-Amp+afcanon__f0.2__s1__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10109.456306322,"data":"  12:36:58  210/262 jobs finished, 2.80 h elapsed\n"}
+,{"stream_name":"stdout","time":10110.188222197,"data":"[w1] done mstar_af:Real-Amp+afcanon__f0.2__s2__st3000 in 40 s\n"}
+,{"stream_name":"stdout","time":10112.34371232,"data":"[w0] done mstar_af:Real-Amp+afcanon__f1.0__s0__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10149.881334986,"data":"[w1] done mstar_af:Real-Amp+afcanon__f1.0__s1__st3000 in 40 s\n"}
+,{"stream_name":"stdout","time":10151.213708591,"data":"[w0] done mstar_af:Real-Amp+afcanon__f1.0__s2__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10169.377006174,"data":"  12:37:58  214/262 jobs finished, 2.82 h elapsed\n"}
+,{"stream_name":"stdout","time":10193.67172682,"data":"[w1] done mstar_af:Real-Amp+pga__f0.2__s0__st3000 in 44 s\n"}
+,{"stream_name":"stdout","time":10193.978773941,"data":"[w0] done mstar_af:Real-Amp+pga__f0.2__s1__st3000 in 43 s\n"}
+,{"stream_name":"stdout","time":10229.456201915,"data":"  12:38:58  216/262 jobs finished, 2.84 h elapsed\n"}
+,{"stream_name":"stdout","time":10236.5880622,"data":"[w0] done mstar_af:Real-Amp+pga__f1.0__s0__st3000 in 43 s\n"}
+,{"stream_name":"stdout","time":10237.274553916,"data":"[w1] done mstar_af:Real-Amp+pga__f0.2__s2__st3000 in 44 s\n"}
+,{"stream_name":"stdout","time":10279.443373396,"data":"[w0] done mstar_af:Real-Amp+pga__f1.0__s1__st3000 in 43 s\n"}
+,{"stream_name":"stdout","time":10280.805775706,"data":"[w1] done mstar_af:Real-Amp+pga__f1.0__s2__st3000 in 44 s\n"}
+,{"stream_name":"stdout","time":10289.392817968,"data":"  12:39:58  220/262 jobs finished, 2.85 h elapsed\n"}
+,{"stream_name":"stdout","time":10317.662854511,"data":"[w0] done mstar_af:Real-Amp+defaug__f1.0__s0__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":10319.828910462,"data":"[w1] done mstar_af:Real-ReIm+defaug__f1.0__s0__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10349.46985718,"data":"  12:40:58  222/262 jobs finished, 2.87 h elapsed\n"}
+,{"stream_name":"stdout","time":10355.799484841,"data":"[w0] done mstar_af:Real-Amp+defaug__f0.2__s0__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":10358.844910858,"data":"[w1] done mstar_af:Real-ReIm+defaug__f0.2__s0__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10394.163178463,"data":"[w0] done mstar_af:Real-Amp+defaug__f1.0__s1__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":10397.914338917,"data":"[w1] done mstar_af:Real-ReIm+defaug__f1.0__s1__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10409.40856561,"data":"  12:41:58  226/262 jobs finished, 2.89 h elapsed\n"}
+,{"stream_name":"stdout","time":10432.390256691,"data":"[w0] done mstar_af:Real-Amp+defaug__f0.2__s1__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":10436.981572626,"data":"[w1] done mstar_af:Real-ReIm+defaug__f0.2__s1__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10469.487303803,"data":"  12:42:58  228/262 jobs finished, 2.90 h elapsed\n"}
+,{"stream_name":"stdout","time":10470.519894165,"data":"[w0] done mstar_af:Real-Amp+defaug__f1.0__s2__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":10476.065402493,"data":"[w1] done mstar_af:Real-ReIm+defaug__f1.0__s2__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10508.86157622,"data":"[w0] done mstar_af:Real-Amp+defaug__f0.2__s2__st3000 in 38 s\n"}
+,{"stream_name":"stdout","time":10510.325164859,"data":"    S1 Real-Amp rand s0 step 0 loss 1.9971\n"}
+,{"stream_name":"stdout","time":10515.12440779,"data":"[w1] done mstar_af:Real-ReIm+defaug__f0.2__s2__st3000 in 39 s\n"}
+,{"stream_name":"stdout","time":10516.113562506,"data":"    S1 Real-ReIm rand s0 step 0 loss 2.0029\n"}
+,{"stream_name":"stdout","time":10529.425518874,"data":"  12:43:58  232/262 jobs finished, 2.92 h elapsed\n"}
+,{"stream_name":"stdout","time":10589.51488415,"data":"  12:44:58  232/262 jobs finished, 2.94 h elapsed\n"}
+,{"stream_name":"stdout","time":10620.855607835,"data":"    S1 Real-Amp rand s0 step 500 loss 0.5349\n"}
+,{"stream_name":"stdout","time":10629.186610018,"data":"    S1 Real-ReIm rand s0 step 500 loss 0.5056\n"}
+,{"stream_name":"stdout","time":10649.442779146,"data":"  12:45:58  232/262 jobs finished, 2.95 h elapsed\n"}
+,{"stream_name":"stdout","time":10709.520565181,"data":"  12:46:58  232/262 jobs finished, 2.97 h elapsed\n"}
+,{"stream_name":"stdout","time":10731.185537079,"data":"    S1 Real-Amp rand s0 step 1000 loss 0.4401\n"}
+,{"stream_name":"stdout","time":10742.123597245,"data":"    S1 Real-ReIm rand s0 step 1000 loss 0.4249\n"}
+,{"stream_name":"stdout","time":10769.459443126,"data":"  12:47:58  232/262 jobs finished, 2.99 h elapsed\n"}
+,{"stream_name":"stdout","time":10829.540894386,"data":"  12:48:58  232/262 jobs finished, 3.00 h elapsed\n"}
+,{"stream_name":"stdout","time":10841.568823166,"data":"    S1 Real-Amp rand s0 step 1500 loss 0.5940\n"}
+,{"stream_name":"stdout","time":10854.956010817,"data":"    S1 Real-ReIm rand s0 step 1500 loss 0.5879\n"}
+,{"stream_name":"stdout","time":10889.549477412,"data":"  12:49:58  232/262 jobs finished, 3.02 h elapsed\n"}
+,{"stream_name":"stdout","time":10949.565653581,"data":"  12:50:58  232/262 jobs finished, 3.04 h elapsed\n"}
+,{"stream_name":"stdout","time":10951.903832737,"data":"    S1 Real-Amp rand s0 step 2000 loss 0.6602\n"}
+,{"stream_name":"stdout","time":10967.715605948,"data":"    S1 Real-ReIm rand s0 step 2000 loss 0.6214\n"}
+,{"stream_name":"stdout","time":11009.55583561,"data":"  12:51:58  232/262 jobs finished, 3.05 h elapsed\n"}
+,{"stream_name":"stdout","time":11062.319295317,"data":"    S1 Real-Amp rand s0 step 2500 loss 0.4258\n"}
+,{"stream_name":"stdout","time":11069.502193577,"data":"  12:52:58  232/262 jobs finished, 3.07 h elapsed\n"}
+,{"stream_name":"stdout","time":11080.485489959,"data":"    S1 Real-ReIm rand s0 step 2500 loss 0.4165\n"}
+,{"stream_name":"stdout","time":11129.580252511,"data":"  12:53:58  232/262 jobs finished, 3.09 h elapsed\n"}
+,{"stream_name":"stdout","time":11172.613935144,"data":"    S1 Real-Amp rand s0 step 3000 loss 0.5697\n"}
+,{"stream_name":"stdout","time":11189.518616883,"data":"  12:54:58  232/262 jobs finished, 3.10 h elapsed\n"}
+,{"stream_name":"stdout","time":11193.116747669,"data":"    S1 Real-ReIm rand s0 step 3000 loss 0.5337\n"}
+,{"stream_name":"stdout","time":11249.595994622,"data":"  12:55:58  232/262 jobs finished, 3.12 h elapsed\n"}
+,{"stream_name":"stdout","time":11282.845279376,"data":"    S1 Real-Amp rand s0 step 3500 loss 0.5165\n"}
+,{"stream_name":"stdout","time":11305.67685366,"data":"    S1 Real-ReIm rand s0 step 3500 loss 0.4850\n"}
+,{"stream_name":"stdout","time":11309.53506737,"data":"  12:56:58  232/262 jobs finished, 3.14 h elapsed\n"}
+,{"stream_name":"stdout","time":11369.616729756,"data":"  12:57:58  232/262 jobs finished, 3.15 h elapsed\n"}
+,{"stream_name":"stdout","time":11393.042651431,"data":"    S1 Real-Amp rand s0 step 4000 loss 0.5122\n"}
+,{"stream_name":"stdout","time":11418.391267299,"data":"    S1 Real-ReIm rand s0 step 4000 loss 0.5287\n"}
+,{"stream_name":"stdout","time":11429.550569144,"data":"  12:58:58  232/262 jobs finished, 3.17 h elapsed\n"}
+,{"stream_name":"stdout","time":11489.622487038,"data":"  12:59:58  232/262 jobs finished, 3.19 h elapsed\n"}
+,{"stream_name":"stdout","time":11503.214647625,"data":"    S1 Real-Amp rand s0 step 4500 loss 0.4953\n"}
+,{"stream_name":"stdout","time":11530.820376641,"data":"    S1 Real-ReIm rand s0 step 4500 loss 0.5017\n"}
+,{"stream_name":"stdout","time":11549.566428619,"data":"  13:00:58  232/262 jobs finished, 3.20 h elapsed\n"}
+,{"stream_name":"stdout","time":11609.649278501,"data":"  13:01:58  232/262 jobs finished, 3.22 h elapsed\n"}
+,{"stream_name":"stdout","time":11613.414895552,"data":"    S1 Real-Amp rand s0 step 5000 loss 0.5919\n"}
+,{"stream_name":"stdout","time":11643.367121653,"data":"    S1 Real-ReIm rand s0 step 5000 loss 0.5790\n"}
+,{"stream_name":"stdout","time":11669.583325754,"data":"  13:02:58  232/262 jobs finished, 3.24 h elapsed\n"}
+,{"stream_name":"stdout","time":11723.686258468,"data":"    S1 Real-Amp rand s0 step 5500 loss 0.6024\n"}
+,{"stream_name":"stdout","time":11729.591332145,"data":"  13:03:58  232/262 jobs finished, 3.25 h elapsed\n"}
+,{"stream_name":"stdout","time":11755.861129168,"data":"    S1 Real-ReIm rand s0 step 5500 loss 0.5914\n"}
+,{"stream_name":"stdout","time":11789.669875146,"data":"  13:04:58  232/262 jobs finished, 3.27 h elapsed\n"}
+,{"stream_name":"stdout","time":11849.689880194,"data":"  13:05:58  232/262 jobs finished, 3.29 h elapsed\n"}
+,{"stream_name":"stdout","time":11875.464010086,"data":"[w0] done s1:Real-Amp|rand|0 in 1367 s\n"}
+,{"stream_name":"stdout","time":11876.484502337,"data":"    S1 Inv-Herm rand s0 step 0 loss 1.9736\n"}
+,{"stream_name":"stdout","time":11909.68789787,"data":"  13:06:58  233/262 jobs finished, 3.30 h elapsed\n"}
+,{"stream_name":"stdout","time":11910.475266354,"data":"[w1] done s1:Real-ReIm|rand|0 in 1395 s\n"}
+,{"stream_name":"stdout","time":11911.538388591,"data":"    S1 Fuse-AmpHerm rand s0 step 0 loss 2.0064\n"}
+,{"stream_name":"stdout","time":11969.696257842,"data":"  13:07:58  234/262 jobs finished, 3.32 h elapsed\n"}
+,{"stream_name":"stdout","time":12023.000571046,"data":"    S1 Inv-Herm rand s0 step 500 loss 0.4947\n"}
+,{"stream_name":"stdout","time":12029.633154572,"data":"  13:08:58  234/262 jobs finished, 3.34 h elapsed\n"}
+,{"stream_name":"stdout","time":12065.912206989,"data":"    S1 Fuse-AmpHerm rand s0 step 500 loss 0.5567\n"}
+,{"stream_name":"stdout","time":12089.641340181,"data":"  13:09:58  234/262 jobs finished, 3.35 h elapsed\n"}
+,{"stream_name":"stdout","time":12149.715642006,"data":"  13:10:58  234/262 jobs finished, 3.37 h elapsed\n"}
+,{"stream_name":"stdout","time":12169.300485838,"data":"    S1 Inv-Herm rand s0 step 1000 loss 0.4033\n"}
+,{"stream_name":"stdout","time":12209.728886994,"data":"  13:11:58  234/262 jobs finished, 3.39 h elapsed\n"}
+,{"stream_name":"stdout","time":12219.858907875,"data":"    S1 Fuse-AmpHerm rand s0 step 1000 loss 0.4142\n"}
+,{"stream_name":"stdout","time":12269.738420575,"data":"  13:12:58  234/262 jobs finished, 3.40 h elapsed\n"}
+,{"stream_name":"stdout","time":12315.75057858,"data":"    S1 Inv-Herm rand s0 step 1500 loss 0.5511\n"}
+,{"stream_name":"stdout","time":12329.675591772,"data":"  13:13:58  234/262 jobs finished, 3.42 h elapsed\n"}
+,{"stream_name":"stdout","time":12373.969341983,"data":"    S1 Fuse-AmpHerm rand s0 step 1500 loss 0.5567\n"}
+,{"stream_name":"stdout","time":12389.683989554,"data":"  13:14:58  234/262 jobs finished, 3.44 h elapsed\n"}
+,{"stream_name":"stdout","time":12449.769814981,"data":"  13:15:58  234/262 jobs finished, 3.45 h elapsed\n"}
+,{"stream_name":"stdout","time":12462.012631483,"data":"    S1 Inv-Herm rand s0 step 2000 loss 0.6315\n"}
+,{"stream_name":"stdout","time":12509.783754367,"data":"  13:16:58  234/262 jobs finished, 3.47 h elapsed\n"}
+,{"stream_name":"stdout","time":12527.77106981,"data":"    S1 Fuse-AmpHerm rand s0 step 2000 loss 0.6208\n"}
+,{"stream_name":"stdout","time":12569.786507138,"data":"  13:17:58  234/262 jobs finished, 3.49 h elapsed\n"}
+,{"stream_name":"stdout","time":12608.360554864,"data":"    S1 Inv-Herm rand s0 step 2500 loss 0.3760\n"}
+,{"stream_name":"stdout","time":12629.71924973,"data":"  13:18:58  234/262 jobs finished, 3.50 h elapsed\n"}
+,{"stream_name":"stdout","time":12681.818771676,"data":"    S1 Fuse-AmpHerm rand s0 step 2500 loss 0.3684\n"}
+,{"stream_name":"stdout","time":12689.727057172,"data":"  13:19:58  234/262 jobs finished, 3.52 h elapsed\n"}
+,{"stream_name":"stdout","time":12749.810975491,"data":"  13:20:58  234/262 jobs finished, 3.54 h elapsed\n"}
+,{"stream_name":"stdout","time":12754.589265509,"data":"    S1 Inv-Herm rand s0 step 3000 loss 0.5333\n"}
+,{"stream_name":"stdout","time":12809.821061557,"data":"  13:21:58  234/262 jobs finished, 3.55 h elapsed\n"}
+,{"stream_name":"stdout","time":12835.712730342,"data":"    S1 Fuse-AmpHerm rand s0 step 3000 loss 0.5856\n"}
+,{"stream_name":"stdout","time":12869.829627475,"data":"  13:22:58  234/262 jobs finished, 3.57 h elapsed\n"}
+,{"stream_name":"stdout","time":12900.877586435,"data":"    S1 Inv-Herm rand s0 step 3500 loss 0.5165\n"}
+,{"stream_name":"stdout","time":12929.761670743,"data":"  13:23:58  234/262 jobs finished, 3.59 h elapsed\n"}
+,{"stream_name":"stdout","time":12989.649388368,"data":"    S1 Fuse-AmpHerm rand s0 step 3500 loss 0.5146\n"}
+,{"stream_name":"stdout","time":12989.76981757,"data":"  13:24:58  234/262 jobs finished, 3.60 h elapsed\n"}
+,{"stream_name":"stdout","time":13047.073758038,"data":"    S1 Inv-Herm rand s0 step 4000 loss 0.5556\n"}
+,{"stream_name":"stdout","time":13049.777796428,"data":"  13:25:58  234/262 jobs finished, 3.62 h elapsed\n"}
+,{"stream_name":"stdout","time":13109.859356934,"data":"  13:26:58  234/262 jobs finished, 3.64 h elapsed\n"}
+,{"stream_name":"stdout","time":13143.425608232,"data":"    S1 Fuse-AmpHerm rand s0 step 4000 loss 0.5277\n"}
+,{"stream_name":"stdout","time":13169.794568402,"data":"  13:27:58  234/262 jobs finished, 3.65 h elapsed\n"}
+,{"stream_name":"stdout","time":13193.188374186,"data":"    S1 Inv-Herm rand s0 step 4500 loss 0.4805\n"}
+,{"stream_name":"stdout","time":13229.885124366,"data":"  13:28:58  234/262 jobs finished, 3.67 h elapsed\n"}
+,{"stream_name":"stdout","time":13289.893353799,"data":"  13:29:58  234/262 jobs finished, 3.69 h elapsed\n"}
+,{"stream_name":"stdout","time":13297.219649036,"data":"    S1 Fuse-AmpHerm rand s0 step 4500 loss 0.4742\n"}
+,{"stream_name":"stdout","time":13339.308766336,"data":"    S1 Inv-Herm rand s0 step 5000 loss 0.6290\n"}
+,{"stream_name":"stdout","time":13349.822501231,"data":"  13:30:58  234/262 jobs finished, 3.70 h elapsed\n"}
+,{"stream_name":"stdout","time":13409.90864776,"data":"  13:31:58  234/262 jobs finished, 3.72 h elapsed\n"}
+,{"stream_name":"stdout","time":13450.975863589,"data":"    S1 Fuse-AmpHerm rand s0 step 5000 loss 0.5678\n"}
+,{"stream_name":"stdout","time":13469.839015729,"data":"  13:32:58  234/262 jobs finished, 3.74 h elapsed\n"}
+,{"stream_name":"stdout","time":13485.397767749,"data":"    S1 Inv-Herm rand s0 step 5500 loss 0.4906\n"}
+,{"stream_name":"stdout","time":13529.926603246,"data":"  13:33:59  234/262 jobs finished, 3.75 h elapsed\n"}
+,{"stream_name":"stdout","time":13589.933836432,"data":"  13:34:59  234/262 jobs finished, 3.77 h elapsed\n"}
+,{"stream_name":"stdout","time":13604.584647747,"data":"    S1 Fuse-AmpHerm rand s0 step 5500 loss 0.5243\n"}
+,{"stream_name":"stdout","time":13649.946390683,"data":"  13:35:59  234/262 jobs finished, 3.79 h elapsed\n"}
+,{"stream_name":"stdout","time":13685.784962725,"data":"[w0] done s1:Inv-Herm|rand|0 in 1810 s\n"}
+,{"stream_name":"stdout","time":13686.771031474,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 0 loss 2.0057\n"}
+,{"stream_name":"stdout","time":13709.873875871,"data":"  13:36:59  235/262 jobs finished, 3.80 h elapsed\n"}
+,{"stream_name":"stdout","time":13769.957862919,"data":"  13:37:59  235/262 jobs finished, 3.82 h elapsed\n"}
+,{"stream_name":"stdout","time":13817.103429084,"data":"[w1] done s1:Fuse-AmpHerm|rand|0 in 1907 s\n"}
+,{"stream_name":"stdout","time":13817.968162998,"data":"    S1 Real-Amp rand s1 step 0 loss 1.9090\n"}
+,{"stream_name":"stdout","time":13829.891736459,"data":"  13:38:59  236/262 jobs finished, 3.84 h elapsed\n"}
+,{"stream_name":"stdout","time":13838.421846562,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 500 loss 0.5377\n"}
+,{"stream_name":"stdout","time":13889.97576769,"data":"  13:39:59  236/262 jobs finished, 3.85 h elapsed\n"}
+,{"stream_name":"stdout","time":13930.304480524,"data":"    S1 Real-Amp rand s1 step 500 loss 0.6174\n"}
+,{"stream_name":"stdout","time":13949.908411445,"data":"  13:40:59  236/262 jobs finished, 3.87 h elapsed\n"}
+,{"stream_name":"stdout","time":13990.189082543,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 1000 loss 0.4215\n"}
+,{"stream_name":"stdout","time":14009.916401555,"data":"  13:41:59  236/262 jobs finished, 3.89 h elapsed\n"}
+,{"stream_name":"stdout","time":14042.235361183,"data":"    S1 Real-Amp rand s1 step 1000 loss 0.9401\n"}
+,{"stream_name":"stdout","time":14069.925493117,"data":"  13:42:59  236/262 jobs finished, 3.90 h elapsed\n"}
+,{"stream_name":"stdout","time":14130.014868682,"data":"  13:43:59  236/262 jobs finished, 3.92 h elapsed\n"}
+,{"stream_name":"stdout","time":14141.627427288,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 1500 loss 0.5851\n"}
+,{"stream_name":"stdout","time":14153.99509407,"data":"    S1 Real-Amp rand s1 step 1500 loss 0.5566\n"}
+,{"stream_name":"stdout","time":14190.02142226,"data":"  13:44:59  236/262 jobs finished, 3.94 h elapsed\n"}
+,{"stream_name":"stdout","time":14250.028133718,"data":"  13:45:59  236/262 jobs finished, 3.95 h elapsed\n"}
+,{"stream_name":"stdout","time":14265.804152642,"data":"    S1 Real-Amp rand s1 step 2000 loss 0.5111\n"}
+,{"stream_name":"stdout","time":14293.177430032,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 2000 loss 0.6254\n"}
+,{"stream_name":"stdout","time":14309.958962274,"data":"  13:46:59  236/262 jobs finished, 3.97 h elapsed\n"}
+,{"stream_name":"stdout","time":14370.04871127,"data":"  13:47:59  236/262 jobs finished, 3.99 h elapsed\n"}
+,{"stream_name":"stdout","time":14377.553274491,"data":"    S1 Real-Amp rand s1 step 2500 loss 0.4335\n"}
+,{"stream_name":"stdout","time":14430.055658651,"data":"  13:48:59  236/262 jobs finished, 4.00 h elapsed\n"}
+,{"stream_name":"stdout","time":14444.608341723,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 2500 loss 0.3701\n"}
+,{"stream_name":"stdout","time":14489.37052491,"data":"    S1 Real-Amp rand s1 step 3000 loss 0.7219\n"}
+,{"stream_name":"stdout","time":14489.984777742,"data":"  13:49:59  236/262 jobs finished, 4.02 h elapsed\n"}
+,{"stream_name":"stdout","time":14550.07217231,"data":"  13:50:59  236/262 jobs finished, 4.04 h elapsed\n"}
+,{"stream_name":"stdout","time":14596.178764506,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 3000 loss 0.5975\n"}
+,{"stream_name":"stdout","time":14600.996036557,"data":"    S1 Real-Amp rand s1 step 3500 loss 0.6014\n"}
+,{"stream_name":"stdout","time":14610.001982204,"data":"  13:51:59  236/262 jobs finished, 4.05 h elapsed\n"}
+,{"stream_name":"stdout","time":14670.093024779,"data":"  13:52:59  236/262 jobs finished, 4.07 h elapsed\n"}
+,{"stream_name":"stdout","time":14712.781582709,"data":"    S1 Real-Amp rand s1 step 4000 loss 0.5128\n"}
+,{"stream_name":"stdout","time":14730.019720478,"data":"  13:53:59  236/262 jobs finished, 4.09 h elapsed\n"}
+,{"stream_name":"stdout","time":14747.655303323,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 3500 loss 0.5256\n"}
+,{"stream_name":"stdout","time":14790.116072719,"data":"  13:54:59  236/262 jobs finished, 4.10 h elapsed\n"}
+,{"stream_name":"stdout","time":14824.483499194,"data":"    S1 Real-Amp rand s1 step 4500 loss 0.3802\n"}
+,{"stream_name":"stdout","time":14850.036950462,"data":"  13:55:59  236/262 jobs finished, 4.12 h elapsed\n"}
+,{"stream_name":"stdout","time":14899.096497158,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 4000 loss 0.5487\n"}
+,{"stream_name":"stdout","time":14910.046461545,"data":"  13:56:59  236/262 jobs finished, 4.14 h elapsed\n"}
+,{"stream_name":"stdout","time":14936.176032807,"data":"    S1 Real-Amp rand s1 step 5000 loss 0.3207\n"}
+,{"stream_name":"stdout","time":14970.136223209,"data":"  13:57:59  236/262 jobs finished, 4.15 h elapsed\n"}
+,{"stream_name":"stdout","time":15030.147819396,"data":"  13:58:59  236/262 jobs finished, 4.17 h elapsed\n"}
+,{"stream_name":"stdout","time":15047.79674892,"data":"    S1 Real-Amp rand s1 step 5500 loss 0.5004\n"}
+,{"stream_name":"stdout","time":15050.447954897,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 4500 loss 0.4404\n"}
+,{"stream_name":"stdout","time":15090.151478886,"data":"  13:59:59  236/262 jobs finished, 4.19 h elapsed\n"}
+,{"stream_name":"stdout","time":15150.165526471,"data":"  14:00:59  236/262 jobs finished, 4.20 h elapsed\n"}
+,{"stream_name":"stdout","time":15201.749128962,"data":"[w1] done s1:Real-Amp|rand|1 in 1385 s\n"}
+,{"stream_name":"stdout","time":15202.00070909,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 5000 loss 0.6159\n"}
+,{"stream_name":"stdout","time":15202.655468765,"data":"    S1 Real-ReIm rand s1 step 0 loss 1.8991\n"}
+,{"stream_name":"stdout","time":15210.08921952,"data":"  14:01:59  237/262 jobs finished, 4.22 h elapsed\n"}
+,{"stream_name":"stdout","time":15270.188804079,"data":"  14:02:59  237/262 jobs finished, 4.24 h elapsed\n"}
+,{"stream_name":"stdout","time":15315.849633863,"data":"    S1 Real-ReIm rand s1 step 500 loss 0.6106\n"}
+,{"stream_name":"stdout","time":15330.105942217,"data":"  14:03:59  237/262 jobs finished, 4.25 h elapsed\n"}
+,{"stream_name":"stdout","time":15353.692530608,"data":"    S1 Fuse-AmpHerm+dcanon rand s0 step 5500 loss 0.5897\n"}
+,{"stream_name":"stdout","time":15390.195718818,"data":"  14:04:59  237/262 jobs finished, 4.27 h elapsed\n"}
+,{"stream_name":"stdout","time":15428.709141799,"data":"    S1 Real-ReIm rand s1 step 1000 loss 1.0000\n"}
+,{"stream_name":"stdout","time":15450.12317135,"data":"  14:05:59  237/262 jobs finished, 4.29 h elapsed\n"}
+,{"stream_name":"stdout","time":15510.212310705,"data":"  14:06:59  237/262 jobs finished, 4.30 h elapsed\n"}
+,{"stream_name":"stdout","time":15541.533228191,"data":"    S1 Real-ReIm rand s1 step 1500 loss 0.5923\n"}
+,{"stream_name":"stdout","time":15563.473765739,"data":"[w0] done s1:Fuse-AmpHerm+dcanon|rand|0 in 1878 s\n"}
+,{"stream_name":"stdout","time":15564.497272859,"data":"    S1 Inv-Herm rand s1 step 0 loss 2.0366\n"}
+,{"stream_name":"stdout","time":15570.140967951,"data":"  14:07:59  238/262 jobs finished, 4.32 h elapsed\n"}
+,{"stream_name":"stdout","time":15630.235087982,"data":"  14:08:59  238/262 jobs finished, 4.34 h elapsed\n"}
+,{"stream_name":"stdout","time":15654.289434353,"data":"    S1 Real-ReIm rand s1 step 2000 loss 0.5322\n"}
+,{"stream_name":"stdout","time":15690.242489981,"data":"  14:09:59  238/262 jobs finished, 4.35 h elapsed\n"}
+,{"stream_name":"stdout","time":15710.783342184,"data":"    S1 Inv-Herm rand s1 step 500 loss 0.6187\n"}
+,{"stream_name":"stdout","time":15750.250877921,"data":"  14:10:59  238/262 jobs finished, 4.37 h elapsed\n"}
+,{"stream_name":"stdout","time":15767.088958595,"data":"    S1 Real-ReIm rand s1 step 2500 loss 0.3935\n"}
+,{"stream_name":"stdout","time":15810.262217707,"data":"  14:11:59  238/262 jobs finished, 4.39 h elapsed\n"}
+,{"stream_name":"stdout","time":15857.153378483,"data":"    S1 Inv-Herm rand s1 step 1000 loss 0.9757\n"}
+,{"stream_name":"stdout","time":15870.184486073,"data":"  14:12:59  238/262 jobs finished, 4.40 h elapsed\n"}
+,{"stream_name":"stdout","time":15879.751756776,"data":"    S1 Real-ReIm rand s1 step 3000 loss 0.7096\n"}
+,{"stream_name":"stdout","time":15930.273931323,"data":"  14:13:59  238/262 jobs finished, 4.42 h elapsed\n"}
+,{"stream_name":"stdout","time":15990.283459643,"data":"  14:14:59  238/262 jobs finished, 4.44 h elapsed\n"}
+,{"stream_name":"stdout","time":15992.417547657,"data":"    S1 Real-ReIm rand s1 step 3500 loss 0.6331\n"}
+,{"stream_name":"stdout","time":16003.437004918,"data":"    S1 Inv-Herm rand s1 step 1500 loss 0.5738\n"}
+,{"stream_name":"stdout","time":16050.294160235,"data":"  14:15:59  238/262 jobs finished, 4.45 h elapsed\n"}
+,{"stream_name":"stdout","time":16105.002365917,"data":"    S1 Real-ReIm rand s1 step 4000 loss 0.5663\n"}
+,{"stream_name":"stdout","time":16110.220285426,"data":"  14:16:59  238/262 jobs finished, 4.47 h elapsed\n"}
+,{"stream_name":"stdout","time":16149.788611132,"data":"    S1 Inv-Herm rand s1 step 2000 loss 0.5714\n"}
+,{"stream_name":"stdout","time":16170.22649576,"data":"  14:17:59  238/262 jobs finished, 4.49 h elapsed\n"}
+,{"stream_name":"stdout","time":16217.579503477,"data":"    S1 Real-ReIm rand s1 step 4500 loss 0.4026\n"}
+,{"stream_name":"stdout","time":16230.235274735,"data":"  14:18:59  238/262 jobs finished, 4.50 h elapsed\n"}
+,{"stream_name":"stdout","time":16290.336271566,"data":"  14:19:59  238/262 jobs finished, 4.52 h elapsed\n"}
+,{"stream_name":"stdout","time":16295.974902447,"data":"    S1 Inv-Herm rand s1 step 2500 loss 0.4576\n"}
+,{"stream_name":"stdout","time":16330.009778658,"data":"    S1 Real-ReIm rand s1 step 5000 loss 0.3429\n"}
+,{"stream_name":"stdout","time":16350.251999297,"data":"  14:20:59  238/262 jobs finished, 4.54 h elapsed\n"}
+,{"stream_name":"stdout","time":16410.356033987,"data":"  14:21:59  238/262 jobs finished, 4.55 h elapsed\n"}
+,{"stream_name":"stdout","time":16442.243352223,"data":"    S1 Inv-Herm rand s1 step 3000 loss 0.7791\n"}
+,{"stream_name":"stdout","time":16442.364079725,"data":"    S1 Real-ReIm rand s1 step 5500 loss 0.4922\n"}
+,{"stream_name":"stdout","time":16470.271252126,"data":"  14:22:59  238/262 jobs finished, 4.57 h elapsed\n"}
+,{"stream_name":"stdout","time":16530.367621925,"data":"  14:23:59  238/262 jobs finished, 4.59 h elapsed\n"}
+,{"stream_name":"stdout","time":16588.420257912,"data":"    S1 Inv-Herm rand s1 step 3500 loss 0.5307\n"}
+,{"stream_name":"stdout","time":16590.289384933,"data":"  14:24:59  238/262 jobs finished, 4.60 h elapsed\n"}
+,{"stream_name":"stdout","time":16596.913801543,"data":"[w1] done s1:Real-ReIm|rand|1 in 1395 s\n"}
+,{"stream_name":"stdout","time":16597.958124978,"data":"    S1 Fuse-AmpHerm rand s1 step 0 loss 1.9632\n"}
+,{"stream_name":"stdout","time":16650.384847515,"data":"  14:25:59  239/262 jobs finished, 4.62 h elapsed\n"}
+,{"stream_name":"stdout","time":16710.407393905,"data":"  14:26:59  239/262 jobs finished, 4.64 h elapsed\n"}
+,{"stream_name":"stdout","time":16734.711172343,"data":"    S1 Inv-Herm rand s1 step 4000 loss 0.5268\n"}
+,{"stream_name":"stdout","time":16752.295714907,"data":"    S1 Fuse-AmpHerm rand s1 step 500 loss 0.5759\n"}
+,{"stream_name":"stdout","time":16770.318314969,"data":"  14:27:59  239/262 jobs finished, 4.65 h elapsed\n"}
+,{"stream_name":"stdout","time":16830.413117264,"data":"  14:28:59  239/262 jobs finished, 4.67 h elapsed\n"}
+,{"stream_name":"stdout","time":16880.976912677,"data":"    S1 Inv-Herm rand s1 step 4500 loss 0.4211\n"}
+,{"stream_name":"stdout","time":16890.336354551,"data":"  14:29:59  239/262 jobs finished, 4.69 h elapsed\n"}
+,{"stream_name":"stdout","time":16906.31919339,"data":"    S1 Fuse-AmpHerm rand s1 step 1000 loss 1.0990\n"}
+,{"stream_name":"stdout","time":16950.430819069,"data":"  14:30:59  239/262 jobs finished, 4.70 h elapsed\n"}
+,{"stream_name":"stdout","time":17010.431889904,"data":"  14:31:59  239/262 jobs finished, 4.72 h elapsed\n"}
+,{"stream_name":"stdout","time":17027.035260169,"data":"    S1 Inv-Herm rand s1 step 5000 loss 0.3300\n"}
+,{"stream_name":"stdout","time":17060.551004548,"data":"    S1 Fuse-AmpHerm rand s1 step 1500 loss 0.5401\n"}
+,{"stream_name":"stdout","time":17070.361791273,"data":"  14:32:59  239/262 jobs finished, 4.74 h elapsed\n"}
+,{"stream_name":"stdout","time":17130.460855078,"data":"  14:33:59  239/262 jobs finished, 4.75 h elapsed\n"}
+,{"stream_name":"stdout","time":17173.21736896,"data":"    S1 Inv-Herm rand s1 step 5500 loss 0.4460\n"}
+,{"stream_name":"stdout","time":17190.380115071,"data":"  14:34:59  239/262 jobs finished, 4.77 h elapsed\n"}
+,{"stream_name":"stdout","time":17214.68486378,"data":"    S1 Fuse-AmpHerm rand s1 step 2000 loss 0.5436\n"}
+,{"stream_name":"stdout","time":17250.474891101,"data":"  14:35:59  239/262 jobs finished, 4.79 h elapsed\n"}
+,{"stream_name":"stdout","time":17310.486460904,"data":"  14:36:59  239/262 jobs finished, 4.80 h elapsed\n"}
+,{"stream_name":"stdout","time":17368.558200364,"data":"    S1 Fuse-AmpHerm rand s1 step 2500 loss 0.4020\n"}
+,{"stream_name":"stdout","time":17370.40377134,"data":"  14:37:59  239/262 jobs finished, 4.82 h elapsed\n"}
+,{"stream_name":"stdout","time":17373.096416362,"data":"[w0] done s1:Inv-Herm|rand|1 in 1810 s\n"}
+,{"stream_name":"stdout","time":17374.121781975,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 0 loss 1.9612\n"}
+,{"stream_name":"stdout","time":17430.518642847,"data":"  14:38:59  240/262 jobs finished, 4.84 h elapsed\n"}
+,{"stream_name":"stdout","time":17490.501003224,"data":"  14:39:59  240/262 jobs finished, 4.85 h elapsed\n"}
+,{"stream_name":"stdout","time":17522.564084451,"data":"    S1 Fuse-AmpHerm rand s1 step 3000 loss 0.6984\n"}
+,{"stream_name":"stdout","time":17525.613993182,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 500 loss 0.5776\n"}
+,{"stream_name":"stdout","time":17550.429724631,"data":"  14:40:59  240/262 jobs finished, 4.87 h elapsed\n"}
+,{"stream_name":"stdout","time":17610.52383096,"data":"  14:41:59  240/262 jobs finished, 4.89 h elapsed\n"}
+,{"stream_name":"stdout","time":17670.53315338,"data":"  14:42:59  240/262 jobs finished, 4.90 h elapsed\n"}
+,{"stream_name":"stdout","time":17676.4758716,"data":"    S1 Fuse-AmpHerm rand s1 step 3500 loss 0.5426\n"}
+,{"stream_name":"stdout","time":17677.217496616,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 1000 loss 0.9532\n"}
+,{"stream_name":"stdout","time":17730.54478425,"data":"  14:43:59  240/262 jobs finished, 4.92 h elapsed\n"}
+,{"stream_name":"stdout","time":17790.556460262,"data":"  14:44:59  240/262 jobs finished, 4.94 h elapsed\n"}
+,{"stream_name":"stdout","time":17828.87750141,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 1500 loss 0.5023\n"}
+,{"stream_name":"stdout","time":17830.352411682,"data":"    S1 Fuse-AmpHerm rand s1 step 4000 loss 0.5462\n"}
+,{"stream_name":"stdout","time":17850.472967234,"data":"  14:45:59  240/262 jobs finished, 4.95 h elapsed\n"}
+,{"stream_name":"stdout","time":17910.569286572,"data":"  14:46:59  240/262 jobs finished, 4.97 h elapsed\n"}
+,{"stream_name":"stdout","time":17970.580785605,"data":"  14:47:59  240/262 jobs finished, 4.99 h elapsed\n"}
+,{"stream_name":"stdout","time":17980.337216802,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 2000 loss 0.6080\n"}
+,{"stream_name":"stdout","time":17984.151389634,"data":"    S1 Fuse-AmpHerm rand s1 step 4500 loss 0.3945\n"}
+,{"stream_name":"stdout","time":18030.589804419,"data":"  14:48:59  240/262 jobs finished, 5.00 h elapsed\n"}
+,{"stream_name":"stdout","time":18090.600595184,"data":"  14:49:59  240/262 jobs finished, 5.02 h elapsed\n"}
+,{"stream_name":"stdout","time":18131.959429595,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 2500 loss 0.4237\n"}
+,{"stream_name":"stdout","time":18137.961443154,"data":"    S1 Fuse-AmpHerm rand s1 step 5000 loss 0.3873\n"}
+,{"stream_name":"stdout","time":18150.517514028,"data":"  14:50:59  240/262 jobs finished, 5.04 h elapsed\n"}
+,{"stream_name":"stdout","time":18210.613085231,"data":"  14:51:59  240/262 jobs finished, 5.05 h elapsed\n"}
+,{"stream_name":"stdout","time":18270.623518661,"data":"  14:52:59  240/262 jobs finished, 5.07 h elapsed\n"}
+,{"stream_name":"stdout","time":18283.358258444,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 3000 loss 0.6384\n"}
+,{"stream_name":"stdout","time":18291.703102565,"data":"    S1 Fuse-AmpHerm rand s1 step 5500 loss 0.4621\n"}
+,{"stream_name":"stdout","time":18330.646708151,"data":"  14:53:59  240/262 jobs finished, 5.09 h elapsed\n"}
+,{"stream_name":"stdout","time":18390.647817452,"data":"  14:54:59  240/262 jobs finished, 5.10 h elapsed\n"}
+,{"stream_name":"stdout","time":18434.944487861,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 3500 loss 0.5403\n"}
+,{"stream_name":"stdout","time":18450.562059094,"data":"  14:55:59  240/262 jobs finished, 5.12 h elapsed\n"}
+,{"stream_name":"stdout","time":18504.652439428,"data":"[w1] done s1:Fuse-AmpHerm|rand|1 in 1908 s\n"}
+,{"stream_name":"stdout","time":18505.546049856,"data":"    S1 Real-Amp rand s2 step 0 loss 2.0570\n"}
+,{"stream_name":"stdout","time":18510.570672522,"data":"  14:56:59  241/262 jobs finished, 5.14 h elapsed\n"}
+,{"stream_name":"stdout","time":18570.667086307,"data":"  14:57:59  241/262 jobs finished, 5.15 h elapsed\n"}
+,{"stream_name":"stdout","time":18586.500703041,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 4000 loss 0.5576\n"}
+,{"stream_name":"stdout","time":18617.894087276,"data":"    S1 Real-Amp rand s2 step 500 loss 0.6886\n"}
+,{"stream_name":"stdout","time":18630.587891181,"data":"  14:58:59  241/262 jobs finished, 5.17 h elapsed\n"}
+,{"stream_name":"stdout","time":18690.695727526,"data":"  14:59:59  241/262 jobs finished, 5.19 h elapsed\n"}
+,{"stream_name":"stdout","time":18729.817798738,"data":"    S1 Real-Amp rand s2 step 1000 loss 0.4075\n"}
+,{"stream_name":"stdout","time":18737.942959308,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 4500 loss 0.3896\n"}
+,{"stream_name":"stdout","time":18750.6061094,"data":"  15:00:59  241/262 jobs finished, 5.20 h elapsed\n"}
+,{"stream_name":"stdout","time":18810.704524123,"data":"  15:01:59  241/262 jobs finished, 5.22 h elapsed\n"}
+,{"stream_name":"stdout","time":18841.74571577,"data":"    S1 Real-Amp rand s2 step 1500 loss 0.5883\n"}
+,{"stream_name":"stdout","time":18870.62600328,"data":"  15:02:59  241/262 jobs finished, 5.24 h elapsed\n"}
+,{"stream_name":"stdout","time":18889.39634366,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 5000 loss 0.3524\n"}
+,{"stream_name":"stdout","time":18930.720839086,"data":"  15:03:59  241/262 jobs finished, 5.25 h elapsed\n"}
+,{"stream_name":"stdout","time":18953.488851713,"data":"    S1 Real-Amp rand s2 step 2000 loss 0.5495\n"}
+,{"stream_name":"stdout","time":18990.745604277,"data":"  15:04:59  241/262 jobs finished, 5.27 h elapsed\n"}
+,{"stream_name":"stdout","time":19040.720883593,"data":"    S1 Fuse-AmpHerm+dcanon rand s1 step 5500 loss 0.4849\n"}
+,{"stream_name":"stdout","time":19050.653265707,"data":"  15:05:59  241/262 jobs finished, 5.29 h elapsed\n"}
+,{"stream_name":"stdout","time":19065.305780683,"data":"    S1 Real-Amp rand s2 step 2500 loss 0.3549\n"}
+,{"stream_name":"stdout","time":19110.753633474,"data":"  15:06:59  241/262 jobs finished, 5.30 h elapsed\n"}
+,{"stream_name":"stdout","time":19170.767504029,"data":"  15:07:59  241/262 jobs finished, 5.32 h elapsed\n"}
+,{"stream_name":"stdout","time":19177.078242078,"data":"    S1 Real-Amp rand s2 step 3000 loss 0.4365\n"}
+,{"stream_name":"stdout","time":19230.77203791,"data":"  15:08:59  241/262 jobs finished, 5.34 h elapsed\n"}
+,{"stream_name":"stdout","time":19250.200384944,"data":"[w0] done s1:Fuse-AmpHerm+dcanon|rand|1 in 1877 s\n"}
+,{"stream_name":"stdout","time":19251.163895793,"data":"    S1 Real-ReIm rand s2 step 0 loss 1.9710\n"}
+,{"stream_name":"stdout","time":19288.948050787,"data":"    S1 Real-Amp rand s2 step 3500 loss 0.5928\n"}
+,{"stream_name":"stdout","time":19290.694881898,"data":"  15:09:59  242/262 jobs finished, 5.35 h elapsed\n"}
+,{"stream_name":"stdout","time":19350.793030314,"data":"  15:10:59  242/262 jobs finished, 5.37 h elapsed\n"}
+,{"stream_name":"stdout","time":19362.317100197,"data":"    S1 Real-ReIm rand s2 step 500 loss 0.6739\n"}
+,{"stream_name":"stdout","time":19400.768789666,"data":"    S1 Real-Amp rand s2 step 4000 loss 0.5601\n"}
+,{"stream_name":"stdout","time":19410.712831399,"data":"  15:11:59  242/262 jobs finished, 5.39 h elapsed\n"}
+,{"stream_name":"stdout","time":19470.803938958,"data":"  15:12:59  242/262 jobs finished, 5.40 h elapsed\n"}
+,{"stream_name":"stdout","time":19473.435322819,"data":"    S1 Real-ReIm rand s2 step 1000 loss 0.4293\n"}
+,{"stream_name":"stdout","time":19512.530461993,"data":"    S1 Real-Amp rand s2 step 4500 loss 0.3980\n"}
+,{"stream_name":"stdout","time":19530.730271737,"data":"  15:13:59  242/262 jobs finished, 5.42 h elapsed\n"}
+,{"stream_name":"stdout","time":19584.696437827,"data":"    S1 Real-ReIm rand s2 step 1500 loss 0.5550\n"}
+,{"stream_name":"stdout","time":19590.738394502,"data":"  15:14:59  242/262 jobs finished, 5.44 h elapsed\n"}
+,{"stream_name":"stdout","time":19624.275638789,"data":"    S1 Real-Amp rand s2 step 5000 loss 0.4246\n"}
+,{"stream_name":"stdout","time":19650.746577767,"data":"  15:15:59  242/262 jobs finished, 5.45 h elapsed\n"}
+,{"stream_name":"stdout","time":19695.791613482,"data":"    S1 Real-ReIm rand s2 step 2000 loss 0.5694\n"}
+,{"stream_name":"stdout","time":19710.755255079,"data":"  15:16:59  242/262 jobs finished, 5.47 h elapsed\n"}
+,{"stream_name":"stdout","time":19736.038783157,"data":"    S1 Real-Amp rand s2 step 5500 loss 0.4159\n"}
+,{"stream_name":"stdout","time":19770.847974364,"data":"  15:17:59  242/262 jobs finished, 5.49 h elapsed\n"}
+,{"stream_name":"stdout","time":19806.798568754,"data":"    S1 Real-ReIm rand s2 step 2500 loss 0.3868\n"}
+,{"stream_name":"stdout","time":19830.77163372,"data":"  15:18:59  242/262 jobs finished, 5.50 h elapsed\n"}
+,{"stream_name":"stdout","time":19890.009167596,"data":"[w1] done s1:Real-Amp|rand|2 in 1385 s\n"}
+,{"stream_name":"stdout","time":19890.782209943,"data":"  15:19:59  243/262 jobs finished, 5.52 h elapsed\n"}
+,{"stream_name":"stdout","time":19890.943833937,"data":"    S1 Inv-Herm rand s2 step 0 loss 1.9434\n"}
+,{"stream_name":"stdout","time":19917.989502129,"data":"    S1 Real-ReIm rand s2 step 3000 loss 0.4219\n"}
+,{"stream_name":"stdout","time":19950.892179515,"data":"  15:20:59  243/262 jobs finished, 5.54 h elapsed\n"}
+,{"stream_name":"stdout","time":20010.896871939,"data":"  15:21:59  243/262 jobs finished, 5.55 h elapsed\n"}
+,{"stream_name":"stdout","time":20029.145007505,"data":"    S1 Real-ReIm rand s2 step 3500 loss 0.6396\n"}
+,{"stream_name":"stdout","time":20040.18744267,"data":"    S1 Inv-Herm rand s2 step 500 loss 0.7080\n"}
+,{"stream_name":"stdout","time":20070.907239572,"data":"  15:22:59  243/262 jobs finished, 5.57 h elapsed\n"}
+,{"stream_name":"stdout","time":20130.897119704,"data":"  15:23:59  243/262 jobs finished, 5.59 h elapsed\n"}
+,{"stream_name":"stdout","time":20140.195588747,"data":"    S1 Real-ReIm rand s2 step 4000 loss 0.5367\n"}
+,{"stream_name":"stdout","time":20189.309772374,"data":"    S1 Inv-Herm rand s2 step 1000 loss 0.4245\n"}
+,{"stream_name":"stdout","time":20190.828980912,"data":"  15:24:59  243/262 jobs finished, 5.60 h elapsed\n"}
+,{"stream_name":"stdout","time":20250.933732312,"data":"  15:25:59  243/262 jobs finished, 5.62 h elapsed\n"}
+,{"stream_name":"stdout","time":20251.214986378,"data":"    S1 Real-ReIm rand s2 step 4500 loss 0.3798\n"}
+,{"stream_name":"stdout","time":20310.922396895,"data":"  15:27:00  243/262 jobs finished, 5.64 h elapsed\n"}
+,{"stream_name":"stdout","time":20338.255968552,"data":"    S1 Inv-Herm rand s2 step 1500 loss 0.5484\n"}
+,{"stream_name":"stdout","time":20362.300656726,"data":"    S1 Real-ReIm rand s2 step 5000 loss 0.4107\n"}
+,{"stream_name":"stdout","time":20370.855030372,"data":"  15:28:00  243/262 jobs finished, 5.65 h elapsed\n"}
+,{"stream_name":"stdout","time":20430.951289015,"data":"  15:29:00  243/262 jobs finished, 5.67 h elapsed\n"}
+,{"stream_name":"stdout","time":20473.301812441,"data":"    S1 Real-ReIm rand s2 step 5500 loss 0.4736\n"}
+,{"stream_name":"stdout","time":20487.222015391,"data":"    S1 Inv-Herm rand s2 step 2000 loss 0.5331\n"}
+,{"stream_name":"stdout","time":20490.872950556,"data":"  15:30:00  243/262 jobs finished, 5.69 h elapsed\n"}
+,{"stream_name":"stdout","time":20550.975423692,"data":"  15:31:00  243/262 jobs finished, 5.70 h elapsed\n"}
+,{"stream_name":"stdout","time":20610.990440212,"data":"  15:32:00  243/262 jobs finished, 5.72 h elapsed\n"}
+,{"stream_name":"stdout","time":20625.8683561,"data":"[w0] done s1:Real-ReIm|rand|2 in 1376 s\n"}
+,{"stream_name":"stdout","time":20626.932427153,"data":"    S1 Fuse-AmpHerm rand s2 step 0 loss 1.9576\n"}
+,{"stream_name":"stdout","time":20636.160411009,"data":"    S1 Inv-Herm rand s2 step 2500 loss 0.3879\n"}
+,{"stream_name":"stdout","time":20670.997135661,"data":"  15:33:00  244/262 jobs finished, 5.74 h elapsed\n"}
+,{"stream_name":"stdout","time":20731.011918691,"data":"  15:34:00  244/262 jobs finished, 5.75 h elapsed\n"}
+,{"stream_name":"stdout","time":20778.096245698,"data":"    S1 Fuse-AmpHerm rand s2 step 500 loss 0.6955\n"}
+,{"stream_name":"stdout","time":20785.090926767,"data":"    S1 Inv-Herm rand s2 step 3000 loss 0.4087\n"}
+,{"stream_name":"stdout","time":20790.918055956,"data":"  15:35:00  244/262 jobs finished, 5.77 h elapsed\n"}
+,{"stream_name":"stdout","time":20851.000149113,"data":"  15:36:00  244/262 jobs finished, 5.79 h elapsed\n"}
+,{"stream_name":"stdout","time":20911.043569023,"data":"  15:37:00  244/262 jobs finished, 5.80 h elapsed\n"}
+,{"stream_name":"stdout","time":20929.206062716,"data":"    S1 Fuse-AmpHerm rand s2 step 1000 loss 0.4387\n"}
+,{"stream_name":"stdout","time":20933.965030579,"data":"    S1 Inv-Herm rand s2 step 3500 loss 0.5822\n"}
+,{"stream_name":"stdout","time":20971.065012215,"data":"  15:38:00  244/262 jobs finished, 5.82 h elapsed\n"}
+,{"stream_name":"stdout","time":21031.080523359,"data":"  15:39:00  244/262 jobs finished, 5.84 h elapsed\n"}
+,{"stream_name":"stdout","time":21080.500200375,"data":"    S1 Fuse-AmpHerm rand s2 step 1500 loss 0.5571\n"}
+,{"stream_name":"stdout","time":21082.805186217,"data":"    S1 Inv-Herm rand s2 step 4000 loss 0.4593\n"}
+,{"stream_name":"stdout","time":21090.968746843,"data":"  15:40:00  244/262 jobs finished, 5.85 h elapsed\n"}
+,{"stream_name":"stdout","time":21151.084639301,"data":"  15:41:00  244/262 jobs finished, 5.87 h elapsed\n"}
+,{"stream_name":"stdout","time":21211.121594603,"data":"  15:42:00  244/262 jobs finished, 5.89 h elapsed\n"}
+,{"stream_name":"stdout","time":21231.571040708,"data":"    S1 Fuse-AmpHerm rand s2 step 2000 loss 0.5761\n"}
+,{"stream_name":"stdout","time":21231.590777953,"data":"    S1 Inv-Herm rand s2 step 4500 loss 0.3473\n"}
+,{"stream_name":"stdout","time":21271.111386588,"data":"  15:43:00  244/262 jobs finished, 5.90 h elapsed\n"}
+,{"stream_name":"stdout","time":21331.146668738,"data":"  15:44:00  244/262 jobs finished, 5.92 h elapsed\n"}
+,{"stream_name":"stdout","time":21380.462673332,"data":"    S1 Inv-Herm rand s2 step 5000 loss 0.4972\n"}
+,{"stream_name":"stdout","time":21382.762406458,"data":"    S1 Fuse-AmpHerm rand s2 step 2500 loss 0.3685\n"}
+,{"stream_name":"stdout","time":21391.028527775,"data":"  15:45:00  244/262 jobs finished, 5.94 h elapsed\n"}
+,{"stream_name":"stdout","time":21451.137071471,"data":"  15:46:00  244/262 jobs finished, 5.95 h elapsed\n"}
+,{"stream_name":"stdout","time":21511.169028487,"data":"  15:47:00  244/262 jobs finished, 5.97 h elapsed\n"}
+,{"stream_name":"stdout","time":21529.179894226,"data":"    S1 Inv-Herm rand s2 step 5500 loss 0.3650\n"}
+,{"stream_name":"stdout","time":21533.975777481,"data":"    S1 Fuse-AmpHerm rand s2 step 3000 loss 0.4202\n"}
+,{"stream_name":"stdout","time":21571.158361451,"data":"  15:48:00  244/262 jobs finished, 5.99 h elapsed\n"}
+,{"stream_name":"stdout","time":21631.192520177,"data":"  15:49:00  244/262 jobs finished, 6.00 h elapsed\n"}
+,{"stream_name":"stdout","time":21685.19456812,"data":"    S1 Fuse-AmpHerm rand s2 step 3500 loss 0.6304\n"}
+,{"stream_name":"stdout","time":21691.091871245,"data":"  15:50:00  244/262 jobs finished, 6.02 h elapsed\n"}
+,{"stream_name":"stdout","time":21733.407002064,"data":"[w1] done s1:Inv-Herm|rand|2 in 1843 s\n"}
+,{"stream_name":"stdout","time":21734.34808162,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 0 loss 1.9588\n"}
+,{"stream_name":"stdout","time":21751.101158965,"data":"  15:51:00  245/262 jobs finished, 6.04 h elapsed\n"}
+,{"stream_name":"stdout","time":21811.212613912,"data":"  15:52:00  245/262 jobs finished, 6.05 h elapsed\n"}
+,{"stream_name":"stdout","time":21836.450767071,"data":"    S1 Fuse-AmpHerm rand s2 step 4000 loss 0.5181\n"}
+,{"stream_name":"stdout","time":21871.218245112,"data":"  15:53:00  245/262 jobs finished, 6.07 h elapsed\n"}
+,{"stream_name":"stdout","time":21888.953706428,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 500 loss 0.6723\n"}
+,{"stream_name":"stdout","time":21931.224241083,"data":"  15:54:00  245/262 jobs finished, 6.09 h elapsed\n"}
+,{"stream_name":"stdout","time":21987.664178417,"data":"    S1 Fuse-AmpHerm rand s2 step 4500 loss 0.4083\n"}
+,{"stream_name":"stdout","time":21991.136086405,"data":"  15:55:00  245/262 jobs finished, 6.10 h elapsed\n"}
+,{"stream_name":"stdout","time":22043.573409122,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 1000 loss 0.4040\n"}
+,{"stream_name":"stdout","time":22051.145489627,"data":"  15:56:00  245/262 jobs finished, 6.12 h elapsed\n"}
+,{"stream_name":"stdout","time":22111.26389472,"data":"  15:57:00  245/262 jobs finished, 6.14 h elapsed\n"}
+,{"stream_name":"stdout","time":22138.593130887,"data":"    S1 Fuse-AmpHerm rand s2 step 5000 loss 0.4794\n"}
+,{"stream_name":"stdout","time":22171.263057015,"data":"  15:58:00  245/262 jobs finished, 6.15 h elapsed\n"}
+,{"stream_name":"stdout","time":22197.830657355,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 1500 loss 0.5546\n"}
+,{"stream_name":"stdout","time":22231.267968517,"data":"  15:59:00  245/262 jobs finished, 6.17 h elapsed\n"}
+,{"stream_name":"stdout","time":22289.648716374,"data":"    S1 Fuse-AmpHerm rand s2 step 5500 loss 0.4078\n"}
+,{"stream_name":"stdout","time":22291.182640286,"data":"  16:00:00  245/262 jobs finished, 6.19 h elapsed\n"}
+,{"stream_name":"stdout","time":22351.295304793,"data":"  16:01:00  245/262 jobs finished, 6.20 h elapsed\n"}
+,{"stream_name":"stdout","time":22352.233478138,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 2000 loss 0.5389\n"}
+,{"stream_name":"stdout","time":22411.291767089,"data":"  16:02:00  245/262 jobs finished, 6.22 h elapsed\n"}
+,{"stream_name":"stdout","time":22471.348737679,"data":"  16:03:00  245/262 jobs finished, 6.24 h elapsed\n"}
+,{"stream_name":"stdout","time":22498.483496668,"data":"[w0] done s1:Fuse-AmpHerm|rand|2 in 1873 s\n"}
+,{"stream_name":"stdout","time":22499.460468521,"data":"    S1 Real-Amp loco-0 s0 step 0 loss 1.9881\n"}
+,{"stream_name":"stdout","time":22506.661836811,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 2500 loss 0.4188\n"}
+,{"stream_name":"stdout","time":22531.21922736,"data":"  16:04:00  246/262 jobs finished, 6.25 h elapsed\n"}
+,{"stream_name":"stdout","time":22591.327219151,"data":"  16:05:00  246/262 jobs finished, 6.27 h elapsed\n"}
+,{"stream_name":"stdout","time":22609.835139869,"data":"    S1 Real-Amp loco-0 s0 step 500 loss 0.8510\n"}
+,{"stream_name":"stdout","time":22651.334375058,"data":"  16:06:00  246/262 jobs finished, 6.29 h elapsed\n"}
+,{"stream_name":"stdout","time":22660.804160822,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 3000 loss 0.4278\n"}
+,{"stream_name":"stdout","time":22711.346917114,"data":"  16:07:00  246/262 jobs finished, 6.30 h elapsed\n"}
+,{"stream_name":"stdout","time":22720.235812384,"data":"    S1 Real-Amp loco-0 s0 step 1000 loss 0.7894\n"}
+,{"stream_name":"stdout","time":22771.338201977,"data":"  16:08:00  246/262 jobs finished, 6.32 h elapsed\n"}
+,{"stream_name":"stdout","time":22815.218868024,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 3500 loss 0.5790\n"}
+,{"stream_name":"stdout","time":22830.65453633,"data":"    S1 Real-Amp loco-0 s0 step 1500 loss 0.3752\n"}
+,{"stream_name":"stdout","time":22831.262768397,"data":"  16:09:00  246/262 jobs finished, 6.34 h elapsed\n"}
+,{"stream_name":"stdout","time":22891.386384506,"data":"  16:10:00  246/262 jobs finished, 6.35 h elapsed\n"}
+,{"stream_name":"stdout","time":22941.115066748,"data":"    S1 Real-Amp loco-0 s0 step 2000 loss 0.4544\n"}
+,{"stream_name":"stdout","time":22951.281833088,"data":"  16:11:00  246/262 jobs finished, 6.37 h elapsed\n"}
+,{"stream_name":"stdout","time":22969.269457588,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 4000 loss 0.4928\n"}
+,{"stream_name":"stdout","time":23011.351649746,"data":"  16:12:00  246/262 jobs finished, 6.39 h elapsed\n"}
+,{"stream_name":"stdout","time":23051.466152946,"data":"    S1 Real-Amp loco-0 s0 step 2500 loss 0.4091\n"}
+,{"stream_name":"stdout","time":23071.297179718,"data":"  16:13:00  246/262 jobs finished, 6.40 h elapsed\n"}
+,{"stream_name":"stdout","time":23123.548221923,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 4500 loss 0.3730\n"}
+,{"stream_name":"stdout","time":23131.305735268,"data":"  16:14:00  246/262 jobs finished, 6.42 h elapsed\n"}
+,{"stream_name":"stdout","time":23161.776583669,"data":"    S1 Real-Amp loco-0 s0 step 3000 loss 0.7126\n"}
+,{"stream_name":"stdout","time":23191.314269608,"data":"  16:15:00  246/262 jobs finished, 6.44 h elapsed\n"}
+,{"stream_name":"stdout","time":23251.422381155,"data":"  16:16:00  246/262 jobs finished, 6.45 h elapsed\n"}
+,{"stream_name":"stdout","time":23272.000549995,"data":"    S1 Real-Amp loco-0 s0 step 3500 loss 0.4077\n"}
+,{"stream_name":"stdout","time":23277.661976963,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 5000 loss 0.4725\n"}
+,{"stream_name":"stdout","time":23311.442600758,"data":"  16:17:00  246/262 jobs finished, 6.47 h elapsed\n"}
+,{"stream_name":"stdout","time":23371.45592309,"data":"  16:18:00  246/262 jobs finished, 6.49 h elapsed\n"}
+,{"stream_name":"stdout","time":23382.253899323,"data":"    S1 Real-Amp loco-0 s0 step 4000 loss 0.4578\n"}
+,{"stream_name":"stdout","time":23431.443807514,"data":"  16:19:00  246/262 jobs finished, 6.50 h elapsed\n"}
+,{"stream_name":"stdout","time":23431.673873356,"data":"    S1 Fuse-AmpHerm+dcanon rand s2 step 5500 loss 0.4523\n"}
+,{"stream_name":"stdout","time":23491.458612001,"data":"  16:20:00  246/262 jobs finished, 6.52 h elapsed\n"}
+,{"stream_name":"stdout","time":23492.496780091,"data":"    S1 Real-Amp loco-0 s0 step 4500 loss 0.4380\n"}
+,{"stream_name":"stdout","time":23551.46643596,"data":"  16:21:00  246/262 jobs finished, 6.54 h elapsed\n"}
+,{"stream_name":"stdout","time":23602.81238936,"data":"    S1 Real-Amp loco-0 s0 step 5000 loss 0.3804\n"}
+,{"stream_name":"stdout","time":23611.377084427,"data":"  16:22:00  246/262 jobs finished, 6.55 h elapsed\n"}
+,{"stream_name":"stdout","time":23645.192894125,"data":"[w1] done s1:Fuse-AmpHerm+dcanon|rand|2 in 1912 s\n"}
+,{"stream_name":"stdout","time":23646.022898721,"data":"    S1 Real-ReIm loco-0 s0 step 0 loss 1.9857\n"}
+,{"stream_name":"stdout","time":23671.385756623,"data":"  16:23:00  247/262 jobs finished, 6.57 h elapsed\n"}
+,{"stream_name":"stdout","time":23713.228547809,"data":"    S1 Real-Amp loco-0 s0 step 5500 loss 0.3889\n"}
+,{"stream_name":"stdout","time":23731.394493204,"data":"  16:24:00  247/262 jobs finished, 6.59 h elapsed\n"}
+,{"stream_name":"stdout","time":23759.219308334,"data":"    S1 Real-ReIm loco-0 s0 step 500 loss 0.9018\n"}
+,{"stream_name":"stdout","time":23791.519363525,"data":"  16:25:00  247/262 jobs finished, 6.60 h elapsed\n"}
+,{"stream_name":"stdout","time":23851.522639428,"data":"  16:26:00  247/262 jobs finished, 6.62 h elapsed\n"}
+,{"stream_name":"stdout","time":23871.925323653,"data":"    S1 Real-ReIm loco-0 s0 step 1000 loss 0.8053\n"}
+,{"stream_name":"stdout","time":23898.492407658,"data":"[w0] done s1:Real-Amp|loco-0|0 in 1400 s\n"}
+,{"stream_name":"stdout","time":23899.419984913,"data":"    S1 Inv-Herm loco-0 s0 step 0 loss 1.9415\n"}
+,{"stream_name":"stdout","time":23911.423476879,"data":"  16:27:00  248/262 jobs finished, 6.64 h elapsed\n"}
+,{"stream_name":"stdout","time":23971.532479811,"data":"  16:28:00  248/262 jobs finished, 6.65 h elapsed\n"}
+,{"stream_name":"stdout","time":23984.693507805,"data":"    S1 Real-ReIm loco-0 s0 step 1500 loss 0.3720\n"}
+,{"stream_name":"stdout","time":24031.541156174,"data":"  16:29:00  248/262 jobs finished, 6.67 h elapsed\n"}
+,{"stream_name":"stdout","time":24045.555266912,"data":"    S1 Inv-Herm loco-0 s0 step 500 loss 0.8559\n"}
+,{"stream_name":"stdout","time":24091.519529205,"data":"  16:30:00  248/262 jobs finished, 6.69 h elapsed\n"}
+,{"stream_name":"stdout","time":24097.250790413,"data":"    S1 Real-ReIm loco-0 s0 step 2000 loss 0.4535\n"}
+,{"stream_name":"stdout","time":24151.566364453,"data":"  16:31:00  248/262 jobs finished, 6.70 h elapsed\n"}
+,{"stream_name":"stdout","time":24191.886455482,"data":"    S1 Inv-Herm loco-0 s0 step 1000 loss 0.8646\n"}
+,{"stream_name":"stdout","time":24209.789147977,"data":"    S1 Real-ReIm loco-0 s0 step 2500 loss 0.4098\n"}
+,{"stream_name":"stdout","time":24211.466554932,"data":"  16:32:00  248/262 jobs finished, 6.72 h elapsed\n"}
+,{"stream_name":"stdout","time":24271.562864677,"data":"  16:33:00  248/262 jobs finished, 6.74 h elapsed\n"}
+,{"stream_name":"stdout","time":24322.512170652,"data":"    S1 Real-ReIm loco-0 s0 step 3000 loss 0.7321\n"}
+,{"stream_name":"stdout","time":24331.48500701,"data":"  16:34:00  248/262 jobs finished, 6.75 h elapsed\n"}
+,{"stream_name":"stdout","time":24338.119007255,"data":"    S1 Inv-Herm loco-0 s0 step 1500 loss 0.3685\n"}
+,{"stream_name":"stdout","time":24391.59325376,"data":"  16:35:00  248/262 jobs finished, 6.77 h elapsed\n"}
+,{"stream_name":"stdout","time":24435.055783777,"data":"    S1 Real-ReIm loco-0 s0 step 3500 loss 0.4067\n"}
+,{"stream_name":"stdout","time":24451.502257392,"data":"  16:36:00  248/262 jobs finished, 6.79 h elapsed\n"}
+,{"stream_name":"stdout","time":24484.56655693,"data":"    S1 Inv-Herm loco-0 s0 step 2000 loss 0.4396\n"}
+,{"stream_name":"stdout","time":24511.511839328,"data":"  16:37:00  248/262 jobs finished, 6.80 h elapsed\n"}
+,{"stream_name":"stdout","time":24547.571549977,"data":"    S1 Real-ReIm loco-0 s0 step 4000 loss 0.4708\n"}
+,{"stream_name":"stdout","time":24571.52015089,"data":"  16:38:00  248/262 jobs finished, 6.82 h elapsed\n"}
+,{"stream_name":"stdout","time":24630.850364665,"data":"    S1 Inv-Herm loco-0 s0 step 2500 loss 0.3957\n"}
+,{"stream_name":"stdout","time":24631.529385057,"data":"  16:39:00  248/262 jobs finished, 6.84 h elapsed\n"}
+,{"stream_name":"stdout","time":24659.907907822,"data":"    S1 Real-ReIm loco-0 s0 step 4500 loss 0.4196\n"}
+,{"stream_name":"stdout","time":24691.639574521,"data":"  16:40:00  248/262 jobs finished, 6.85 h elapsed\n"}
+,{"stream_name":"stdout","time":24751.645649271,"data":"  16:41:00  248/262 jobs finished, 6.87 h elapsed\n"}
+,{"stream_name":"stdout","time":24772.331090053,"data":"    S1 Real-ReIm loco-0 s0 step 5000 loss 0.4011\n"}
+,{"stream_name":"stdout","time":24777.065060628,"data":"    S1 Inv-Herm loco-0 s0 step 3000 loss 0.6988\n"}
+,{"stream_name":"stdout","time":24811.660232055,"data":"  16:42:00  248/262 jobs finished, 6.89 h elapsed\n"}
+,{"stream_name":"stdout","time":24871.642650327,"data":"  16:43:00  248/262 jobs finished, 6.90 h elapsed\n"}
+,{"stream_name":"stdout","time":24884.672330411,"data":"    S1 Real-ReIm loco-0 s0 step 5500 loss 0.3586\n"}
+,{"stream_name":"stdout","time":24923.453821267,"data":"    S1 Inv-Herm loco-0 s0 step 3500 loss 0.4090\n"}
+,{"stream_name":"stdout","time":24931.572708339,"data":"  16:44:00  248/262 jobs finished, 6.92 h elapsed\n"}
+,{"stream_name":"stdout","time":24991.707454623,"data":"  16:45:00  248/262 jobs finished, 6.94 h elapsed\n"}
+,{"stream_name":"stdout","time":25051.696302076,"data":"  16:46:00  248/262 jobs finished, 6.95 h elapsed\n"}
+,{"stream_name":"stdout","time":25069.857721703,"data":"    S1 Inv-Herm loco-0 s0 step 4000 loss 0.4724\n"}
+,{"stream_name":"stdout","time":25075.137395913,"data":"[w1] done s1:Real-ReIm|loco-0|0 in 1430 s\n"}
+,{"stream_name":"stdout","time":25076.228229136,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 0 loss 2.0150\n"}
+,{"stream_name":"stdout","time":25111.703187145,"data":"  16:47:00  249/262 jobs finished, 6.97 h elapsed\n"}
+,{"stream_name":"stdout","time":25171.704544254,"data":"  16:48:00  249/262 jobs finished, 6.99 h elapsed\n"}
+,{"stream_name":"stdout","time":25216.589843699,"data":"    S1 Inv-Herm loco-0 s0 step 4500 loss 0.4079\n"}
+,{"stream_name":"stdout","time":25230.509155485,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 500 loss 0.8903\n"}
+,{"stream_name":"stdout","time":25231.620366362,"data":"  16:49:00  249/262 jobs finished, 7.00 h elapsed\n"}
+,{"stream_name":"stdout","time":25291.732726074,"data":"  16:50:00  249/262 jobs finished, 7.02 h elapsed\n"}
+,{"stream_name":"stdout","time":25351.743743057,"data":"  16:51:00  249/262 jobs finished, 7.04 h elapsed\n"}
+,{"stream_name":"stdout","time":25362.823617851,"data":"    S1 Inv-Herm loco-0 s0 step 5000 loss 0.3508\n"}
+,{"stream_name":"stdout","time":25384.643825795,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 1000 loss 0.8350\n"}
+,{"stream_name":"stdout","time":25411.646887801,"data":"  16:52:00  249/262 jobs finished, 7.05 h elapsed\n"}
+,{"stream_name":"stdout","time":25471.753265924,"data":"  16:53:00  249/262 jobs finished, 7.07 h elapsed\n"}
+,{"stream_name":"stdout","time":25509.254507032,"data":"    S1 Inv-Herm loco-0 s0 step 5500 loss 0.3226\n"}
+,{"stream_name":"stdout","time":25531.665324324,"data":"  16:54:00  249/262 jobs finished, 7.09 h elapsed\n"}
+,{"stream_name":"stdout","time":25538.585473074,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 1500 loss 0.3874\n"}
+,{"stream_name":"stdout","time":25591.793747288,"data":"  16:55:00  249/262 jobs finished, 7.10 h elapsed\n"}
+,{"stream_name":"stdout","time":25651.794586744,"data":"  16:56:00  249/262 jobs finished, 7.12 h elapsed\n"}
+,{"stream_name":"stdout","time":25692.570387242,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 2000 loss 0.4272\n"}
+,{"stream_name":"stdout","time":25711.693591713,"data":"  16:57:00  249/262 jobs finished, 7.14 h elapsed\n"}
+,{"stream_name":"stdout","time":25754.06974017,"data":"[w0] done s1:Inv-Herm|loco-0|0 in 1856 s\n"}
+,{"stream_name":"stdout","time":25755.007813523,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 0 loss 2.0168\n"}
+,{"stream_name":"stdout","time":25771.704788336,"data":"  16:58:00  250/262 jobs finished, 7.15 h elapsed\n"}
+,{"stream_name":"stdout","time":25831.817438882,"data":"  16:59:00  250/262 jobs finished, 7.17 h elapsed\n"}
+,{"stream_name":"stdout","time":25846.473152448,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 2500 loss 0.3883\n"}
+,{"stream_name":"stdout","time":25891.831550985,"data":"  17:00:00  250/262 jobs finished, 7.19 h elapsed\n"}
+,{"stream_name":"stdout","time":25906.412810925,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 500 loss 0.8762\n"}
+,{"stream_name":"stdout","time":25951.842481751,"data":"  17:01:00  250/262 jobs finished, 7.20 h elapsed\n"}
+,{"stream_name":"stdout","time":26000.459944807,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 3000 loss 0.6866\n"}
+,{"stream_name":"stdout","time":26011.74074828,"data":"  17:02:00  250/262 jobs finished, 7.22 h elapsed\n"}
+,{"stream_name":"stdout","time":26058.01702641,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 1000 loss 0.8555\n"}
+,{"stream_name":"stdout","time":26071.749493878,"data":"  17:03:00  250/262 jobs finished, 7.24 h elapsed\n"}
+,{"stream_name":"stdout","time":26131.862123139,"data":"  17:04:00  250/262 jobs finished, 7.25 h elapsed\n"}
+,{"stream_name":"stdout","time":26154.276511342,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 3500 loss 0.4294\n"}
+,{"stream_name":"stdout","time":26191.876160839,"data":"  17:05:00  250/262 jobs finished, 7.27 h elapsed\n"}
+,{"stream_name":"stdout","time":26209.397135874,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 1500 loss 0.3542\n"}
+,{"stream_name":"stdout","time":26251.882021348,"data":"  17:06:00  250/262 jobs finished, 7.29 h elapsed\n"}
+,{"stream_name":"stdout","time":26308.326429087,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 4000 loss 0.5116\n"}
+,{"stream_name":"stdout","time":26311.785886081,"data":"  17:07:00  250/262 jobs finished, 7.30 h elapsed\n"}
+,{"stream_name":"stdout","time":26361.009647401,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 2000 loss 0.4438\n"}
+,{"stream_name":"stdout","time":26371.794104997,"data":"  17:08:00  250/262 jobs finished, 7.32 h elapsed\n"}
+,{"stream_name":"stdout","time":26431.908803844,"data":"  17:09:00  250/262 jobs finished, 7.34 h elapsed\n"}
+,{"stream_name":"stdout","time":26462.272513291,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 4500 loss 0.4485\n"}
+,{"stream_name":"stdout","time":26491.811700111,"data":"  17:10:00  250/262 jobs finished, 7.35 h elapsed\n"}
+,{"stream_name":"stdout","time":26512.559723316,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 2500 loss 0.4325\n"}
+,{"stream_name":"stdout","time":26551.937307599,"data":"  17:11:00  250/262 jobs finished, 7.37 h elapsed\n"}
+,{"stream_name":"stdout","time":26611.952765032,"data":"  17:12:00  250/262 jobs finished, 7.39 h elapsed\n"}
+,{"stream_name":"stdout","time":26616.049122684,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 5000 loss 0.3848\n"}
+,{"stream_name":"stdout","time":26664.044859826,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 3000 loss 0.7476\n"}
+,{"stream_name":"stdout","time":26671.84057141,"data":"  17:13:00  250/262 jobs finished, 7.40 h elapsed\n"}
+,{"stream_name":"stdout","time":26731.956156679,"data":"  17:14:01  250/262 jobs finished, 7.42 h elapsed\n"}
+,{"stream_name":"stdout","time":26770.106150289,"data":"    S1 Fuse-AmpHerm loco-0 s0 step 5500 loss 0.3617\n"}
+,{"stream_name":"stdout","time":26791.858321572,"data":"  17:15:01  250/262 jobs finished, 7.44 h elapsed\n"}
+,{"stream_name":"stdout","time":26815.579589592,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 3500 loss 0.4092\n"}
+,{"stream_name":"stdout","time":26851.962269167,"data":"  17:16:01  250/262 jobs finished, 7.45 h elapsed\n"}
+,{"stream_name":"stdout","time":26911.951274572,"data":"  17:17:01  250/262 jobs finished, 7.47 h elapsed\n"}
+,{"stream_name":"stdout","time":26967.080107989,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 4000 loss 0.4840\n"}
+,{"stream_name":"stdout","time":26971.88446891,"data":"  17:18:01  250/262 jobs finished, 7.49 h elapsed\n"}
+,{"stream_name":"stdout","time":27030.762098532,"data":"[w1] done s1:Fuse-AmpHerm|loco-0|0 in 1956 s\n"}
+,{"stream_name":"stdout","time":27031.70177182,"data":"    S1 Real-Amp loco-1 s0 step 0 loss 1.9483\n"}
+,{"stream_name":"stdout","time":27031.893228795,"data":"  17:19:01  251/262 jobs finished, 7.50 h elapsed\n"}
+,{"stream_name":"stdout","time":27092.024698792,"data":"  17:20:01  251/262 jobs finished, 7.52 h elapsed\n"}
+,{"stream_name":"stdout","time":27118.7570823,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 4500 loss 0.4155\n"}
+,{"stream_name":"stdout","time":27144.068283205,"data":"    S1 Real-Amp loco-1 s0 step 500 loss 0.4832\n"}
+,{"stream_name":"stdout","time":27151.912329272,"data":"  17:21:01  251/262 jobs finished, 7.54 h elapsed\n"}
+,{"stream_name":"stdout","time":27212.026438958,"data":"  17:22:01  251/262 jobs finished, 7.55 h elapsed\n"}
+,{"stream_name":"stdout","time":27256.149642778,"data":"    S1 Real-Amp loco-1 s0 step 1000 loss 0.6426\n"}
+,{"stream_name":"stdout","time":27270.223218283,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 5000 loss 0.3942\n"}
+,{"stream_name":"stdout","time":27271.930922721,"data":"  17:23:01  251/262 jobs finished, 7.57 h elapsed\n"}
+,{"stream_name":"stdout","time":27332.061789097,"data":"  17:24:01  251/262 jobs finished, 7.59 h elapsed\n"}
+,{"stream_name":"stdout","time":27368.266717651,"data":"    S1 Real-Amp loco-1 s0 step 1500 loss 0.5499\n"}
+,{"stream_name":"stdout","time":27391.952740086,"data":"  17:25:01  251/262 jobs finished, 7.60 h elapsed\n"}
+,{"stream_name":"stdout","time":27421.788229667,"data":"    S1 Fuse-AmpHerm+dcanon loco-0 s0 step 5500 loss 0.3774\n"}
+,{"stream_name":"stdout","time":27452.100266779,"data":"  17:26:01  251/262 jobs finished, 7.62 h elapsed\n"}
+,{"stream_name":"stdout","time":27479.965315736,"data":"    S1 Real-Amp loco-1 s0 step 2000 loss 0.6269\n"}
+,{"stream_name":"stdout","time":27512.111095033,"data":"  17:27:01  251/262 jobs finished, 7.64 h elapsed\n"}
+,{"stream_name":"stdout","time":27572.115366075,"data":"  17:28:01  251/262 jobs finished, 7.65 h elapsed\n"}
+,{"stream_name":"stdout","time":27591.74953661,"data":"    S1 Real-Amp loco-1 s0 step 2500 loss 0.7470\n"}
+,{"stream_name":"stdout","time":27632.096658596,"data":"  17:29:01  251/262 jobs finished, 7.67 h elapsed\n"}
+,{"stream_name":"stdout","time":27680.750276363,"data":"[w0] done s1:Fuse-AmpHerm+dcanon|loco-0|0 in 1927 s\n"}
+,{"stream_name":"stdout","time":27681.648766915,"data":"    S1 Real-ReIm loco-1 s0 step 0 loss 2.0006\n"}
+,{"stream_name":"stdout","time":27692.005326854,"data":"  17:30:01  252/262 jobs finished, 7.69 h elapsed\n"}
+,{"stream_name":"stdout","time":27703.517456332,"data":"    S1 Real-Amp loco-1 s0 step 3000 loss 0.4780\n"}
+,{"stream_name":"stdout","time":27752.104982497,"data":"  17:31:01  252/262 jobs finished, 7.70 h elapsed\n"}
+,{"stream_name":"stdout","time":27792.816800128,"data":"    S1 Real-ReIm loco-1 s0 step 500 loss 0.5010\n"}
+,{"stream_name":"stdout","time":27812.023951056,"data":"  17:32:01  252/262 jobs finished, 7.72 h elapsed\n"}
+,{"stream_name":"stdout","time":27815.271649268,"data":"    S1 Real-Amp loco-1 s0 step 3500 loss 0.6546\n"}
+,{"stream_name":"stdout","time":27872.130850172,"data":"  17:33:01  252/262 jobs finished, 7.74 h elapsed\n"}
+,{"stream_name":"stdout","time":27903.95922387,"data":"    S1 Real-ReIm loco-1 s0 step 1000 loss 0.7227\n"}
+,{"stream_name":"stdout","time":27927.049533031,"data":"    S1 Real-Amp loco-1 s0 step 4000 loss 0.5900\n"}
+,{"stream_name":"stdout","time":27932.04456801,"data":"  17:34:01  252/262 jobs finished, 7.75 h elapsed\n"}
+,{"stream_name":"stdout","time":27992.171352452,"data":"  17:35:01  252/262 jobs finished, 7.77 h elapsed\n"}
+,{"stream_name":"stdout","time":28015.016058497,"data":"    S1 Real-ReIm loco-1 s0 step 1500 loss 0.5401\n"}
+,{"stream_name":"stdout","time":28038.893412367,"data":"    S1 Real-Amp loco-1 s0 step 4500 loss 0.4070\n"}
+,{"stream_name":"stdout","time":28052.065240501,"data":"  17:36:01  252/262 jobs finished, 7.79 h elapsed\n"}
+,{"stream_name":"stdout","time":28112.206801991,"data":"  17:37:01  252/262 jobs finished, 7.80 h elapsed\n"}
+,{"stream_name":"stdout","time":28126.113587592,"data":"    S1 Real-ReIm loco-1 s0 step 2000 loss 0.6258\n"}
+,{"stream_name":"stdout","time":28150.664040103,"data":"    S1 Real-Amp loco-1 s0 step 5000 loss 0.5662\n"}
+,{"stream_name":"stdout","time":28172.084220985,"data":"  17:38:01  252/262 jobs finished, 7.82 h elapsed\n"}
+,{"stream_name":"stdout","time":28232.206554592,"data":"  17:39:01  252/262 jobs finished, 7.84 h elapsed\n"}
+,{"stream_name":"stdout","time":28237.190575616,"data":"    S1 Real-ReIm loco-1 s0 step 2500 loss 0.7805\n"}
+,{"stream_name":"stdout","time":28262.411241857,"data":"    S1 Real-Amp loco-1 s0 step 5500 loss 0.6034\n"}
+,{"stream_name":"stdout","time":28292.104288033,"data":"  17:40:01  252/262 jobs finished, 7.85 h elapsed\n"}
+,{"stream_name":"stdout","time":28348.342629987,"data":"    S1 Real-ReIm loco-1 s0 step 3000 loss 0.4398\n"}
+,{"stream_name":"stdout","time":28352.113371971,"data":"  17:41:01  252/262 jobs finished, 7.87 h elapsed\n"}
+,{"stream_name":"stdout","time":28412.258102707,"data":"  17:42:01  252/262 jobs finished, 7.89 h elapsed\n"}
+,{"stream_name":"stdout","time":28459.706819951,"data":"    S1 Real-ReIm loco-1 s0 step 3500 loss 0.5803\n"}
+,{"stream_name":"stdout","time":28472.132974645,"data":"  17:43:01  252/262 jobs finished, 7.90 h elapsed\n"}
+,{"stream_name":"stdout","time":28474.816651195,"data":"[w1] done s1:Real-Amp|loco-1|0 in 1444 s\n"}
+,{"stream_name":"stdout","time":28475.86836539,"data":"    S1 Inv-Herm loco-1 s0 step 0 loss 1.9897\n"}
+,{"stream_name":"stdout","time":28532.257428688,"data":"  17:44:01  253/262 jobs finished, 7.92 h elapsed\n"}
+,{"stream_name":"stdout","time":28571.273044569,"data":"    S1 Real-ReIm loco-1 s0 step 4000 loss 0.6093\n"}
+,{"stream_name":"stdout","time":28592.152329562,"data":"  17:45:01  253/262 jobs finished, 7.94 h elapsed\n"}
+,{"stream_name":"stdout","time":28625.210516747,"data":"    S1 Inv-Herm loco-1 s0 step 500 loss 0.5247\n"}
+,{"stream_name":"stdout","time":28652.160566167,"data":"  17:46:01  253/262 jobs finished, 7.95 h elapsed\n"}
+,{"stream_name":"stdout","time":28682.381108723,"data":"    S1 Real-ReIm loco-1 s0 step 4500 loss 0.4041\n"}
+,{"stream_name":"stdout","time":28712.170936298,"data":"  17:47:01  253/262 jobs finished, 7.97 h elapsed\n"}
+,{"stream_name":"stdout","time":28772.293061689,"data":"  17:48:01  253/262 jobs finished, 7.99 h elapsed\n"}
+,{"stream_name":"stdout","time":28774.160275362,"data":"    S1 Inv-Herm loco-1 s0 step 1000 loss 0.6668\n"}
+,{"stream_name":"stdout","time":28793.272433922,"data":"    S1 Real-ReIm loco-1 s0 step 5000 loss 0.6075\n"}
+,{"stream_name":"stdout","time":28832.302902879,"data":"  17:49:01  253/262 jobs finished, 8.00 h elapsed\n"}
+,{"stream_name":"stdout","time":28892.289699639,"data":"  17:50:01  253/262 jobs finished, 8.02 h elapsed\n"}
+,{"stream_name":"stdout","time":28904.192342576,"data":"    S1 Real-ReIm loco-1 s0 step 5500 loss 0.6325\n"}
+,{"stream_name":"stdout","time":28923.270579698,"data":"    S1 Inv-Herm loco-1 s0 step 1500 loss 0.5513\n"}
+,{"stream_name":"stdout","time":28952.207985092,"data":"  17:51:01  253/262 jobs finished, 8.04 h elapsed\n"}
+,{"stream_name":"stdout","time":29012.32810065,"data":"  17:52:01  253/262 jobs finished, 8.05 h elapsed\n"}
+,{"stream_name":"stdout","time":29072.222816251,"data":"    S1 Inv-Herm loco-1 s0 step 2000 loss 0.6634\n"}
+,{"stream_name":"stdout","time":29072.226740047,"data":"  17:53:01  253/262 jobs finished, 8.07 h elapsed\n"}
+,{"stream_name":"stdout","time":29112.483209106,"data":"[w0] done s1:Real-ReIm|loco-1|0 in 1432 s\n"}
+,{"stream_name":"stdout","time":29113.400188552,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 0 loss 1.9767\n"}
+,{"stream_name":"stdout","time":29132.236921823,"data":"  17:54:01  254/262 jobs finished, 8.09 h elapsed\n"}
+,{"stream_name":"stdout","time":29192.375561999,"data":"  17:55:01  254/262 jobs finished, 8.10 h elapsed\n"}
+,{"stream_name":"stdout","time":29221.208824776,"data":"    S1 Inv-Herm loco-1 s0 step 2500 loss 0.7094\n"}
+,{"stream_name":"stdout","time":29252.356647985,"data":"  17:56:01  254/262 jobs finished, 8.12 h elapsed\n"}
+,{"stream_name":"stdout","time":29264.39658804,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 500 loss 0.5477\n"}
+,{"stream_name":"stdout","time":29312.375126688,"data":"  17:57:01  254/262 jobs finished, 8.14 h elapsed\n"}
+,{"stream_name":"stdout","time":29370.367211434,"data":"    S1 Inv-Herm loco-1 s0 step 3000 loss 0.4623\n"}
+,{"stream_name":"stdout","time":29372.272857388,"data":"  17:58:01  254/262 jobs finished, 8.15 h elapsed\n"}
+,{"stream_name":"stdout","time":29415.67350544,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 1000 loss 0.6409\n"}
+,{"stream_name":"stdout","time":29432.28124533,"data":"  17:59:01  254/262 jobs finished, 8.17 h elapsed\n"}
+,{"stream_name":"stdout","time":29492.392419417,"data":"  18:00:01  254/262 jobs finished, 8.19 h elapsed\n"}
+,{"stream_name":"stdout","time":29519.234511654,"data":"    S1 Inv-Herm loco-1 s0 step 3500 loss 0.5790\n"}
+,{"stream_name":"stdout","time":29552.396184076,"data":"  18:01:01  254/262 jobs finished, 8.20 h elapsed\n"}
+,{"stream_name":"stdout","time":29566.697469541,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 1500 loss 0.5288\n"}
+,{"stream_name":"stdout","time":29612.420616938,"data":"  18:02:01  254/262 jobs finished, 8.22 h elapsed\n"}
+,{"stream_name":"stdout","time":29668.313889712,"data":"    S1 Inv-Herm loco-1 s0 step 4000 loss 0.5359\n"}
+,{"stream_name":"stdout","time":29672.316399717,"data":"  18:03:01  254/262 jobs finished, 8.24 h elapsed\n"}
+,{"stream_name":"stdout","time":29717.978819147,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 2000 loss 0.6614\n"}
+,{"stream_name":"stdout","time":29732.32679448,"data":"  18:04:01  254/262 jobs finished, 8.25 h elapsed\n"}
+,{"stream_name":"stdout","time":29792.461169131,"data":"  18:05:01  254/262 jobs finished, 8.27 h elapsed\n"}
+,{"stream_name":"stdout","time":29817.258554851,"data":"    S1 Inv-Herm loco-1 s0 step 4500 loss 0.4032\n"}
+,{"stream_name":"stdout","time":29852.476264739,"data":"  18:06:01  254/262 jobs finished, 8.29 h elapsed\n"}
+,{"stream_name":"stdout","time":29869.103814834,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 2500 loss 0.7330\n"}
+,{"stream_name":"stdout","time":29912.480472065,"data":"  18:07:01  254/262 jobs finished, 8.30 h elapsed\n"}
+,{"stream_name":"stdout","time":29966.342367004,"data":"    S1 Inv-Herm loco-1 s0 step 5000 loss 0.5437\n"}
+,{"stream_name":"stdout","time":29972.365827534,"data":"  18:08:01  254/262 jobs finished, 8.32 h elapsed\n"}
+,{"stream_name":"stdout","time":30020.402581405,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 3000 loss 0.4780\n"}
+,{"stream_name":"stdout","time":30032.376824792,"data":"  18:09:01  254/262 jobs finished, 8.34 h elapsed\n"}
+,{"stream_name":"stdout","time":30092.505895284,"data":"  18:10:01  254/262 jobs finished, 8.35 h elapsed\n"}
+,{"stream_name":"stdout","time":30115.191597658,"data":"    S1 Inv-Herm loco-1 s0 step 5500 loss 0.5964\n"}
+,{"stream_name":"stdout","time":30152.498265567,"data":"  18:11:01  254/262 jobs finished, 8.37 h elapsed\n"}
+,{"stream_name":"stdout","time":30171.420923806,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 3500 loss 0.6229\n"}
+,{"stream_name":"stdout","time":30212.521506478,"data":"  18:12:01  254/262 jobs finished, 8.39 h elapsed\n"}
+,{"stream_name":"stdout","time":30272.56235272,"data":"  18:13:01  254/262 jobs finished, 8.40 h elapsed\n"}
+,{"stream_name":"stdout","time":30322.705611328,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 4000 loss 0.5911\n"}
+,{"stream_name":"stdout","time":30332.421571449,"data":"  18:14:01  254/262 jobs finished, 8.42 h elapsed\n"}
+,{"stream_name":"stdout","time":30392.545790676,"data":"  18:15:01  254/262 jobs finished, 8.44 h elapsed\n"}
+,{"stream_name":"stdout","time":30393.284359927,"data":"[w1] done s1:Inv-Herm|loco-1|0 in 1918 s\n"}
+,{"stream_name":"stdout","time":30394.316598787,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 0 loss 1.9746\n"}
+,{"stream_name":"stdout","time":30452.558762793,"data":"  18:16:01  255/262 jobs finished, 8.45 h elapsed\n"}
+,{"stream_name":"stdout","time":30474.070092754,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 4500 loss 0.4273\n"}
+,{"stream_name":"stdout","time":30512.559715527,"data":"  18:17:01  255/262 jobs finished, 8.47 h elapsed\n"}
+,{"stream_name":"stdout","time":30549.036471203,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 500 loss 0.5523\n"}
+,{"stream_name":"stdout","time":30572.457429883,"data":"  18:18:01  255/262 jobs finished, 8.49 h elapsed\n"}
+,{"stream_name":"stdout","time":30625.363929261,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 5000 loss 0.5198\n"}
+,{"stream_name":"stdout","time":30632.466669631,"data":"  18:19:01  255/262 jobs finished, 8.50 h elapsed\n"}
+,{"stream_name":"stdout","time":30692.594173052,"data":"  18:20:01  255/262 jobs finished, 8.52 h elapsed\n"}
+,{"stream_name":"stdout","time":30703.366096235,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 1000 loss 0.6601\n"}
+,{"stream_name":"stdout","time":30752.560892384,"data":"  18:21:01  255/262 jobs finished, 8.54 h elapsed\n"}
+,{"stream_name":"stdout","time":30776.258671654,"data":"    S1 Fuse-AmpHerm loco-1 s0 step 5500 loss 0.6080\n"}
+,{"stream_name":"stdout","time":30812.611808707,"data":"  18:22:01  255/262 jobs finished, 8.55 h elapsed\n"}
+,{"stream_name":"stdout","time":30857.781819832,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 1500 loss 0.5526\n"}
+,{"stream_name":"stdout","time":30872.503362403,"data":"  18:23:01  255/262 jobs finished, 8.57 h elapsed\n"}
+,{"stream_name":"stdout","time":30932.636317425,"data":"  18:24:01  255/262 jobs finished, 8.59 h elapsed\n"}
+,{"stream_name":"stdout","time":30992.648917165,"data":"  18:25:01  255/262 jobs finished, 8.60 h elapsed\n"}
+,{"stream_name":"stdout","time":31011.895284295,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 2000 loss 0.6499\n"}
+,{"stream_name":"stdout","time":31052.671705511,"data":"  18:26:01  255/262 jobs finished, 8.62 h elapsed\n"}
+,{"stream_name":"stdout","time":31062.387799609,"data":"[w0] done s1:Fuse-AmpHerm|loco-1|0 in 1950 s\n"}
+,{"stream_name":"stdout","time":31063.351134364,"data":"    S1 Real-Amp loco-2 s0 step 0 loss 1.9240\n"}
+,{"stream_name":"stdout","time":31112.663240588,"data":"  18:27:01  256/262 jobs finished, 8.64 h elapsed\n"}
+,{"stream_name":"stdout","time":31166.183898441,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 2500 loss 0.7607\n"}
+,{"stream_name":"stdout","time":31172.552386013,"data":"  18:28:01  256/262 jobs finished, 8.65 h elapsed\n"}
+,{"stream_name":"stdout","time":31173.681181886,"data":"    S1 Real-Amp loco-2 s0 step 500 loss 0.7505\n"}
+,{"stream_name":"stdout","time":31232.673818099,"data":"  18:29:01  256/262 jobs finished, 8.67 h elapsed\n"}
+,{"stream_name":"stdout","time":31284.133045446,"data":"    S1 Real-Amp loco-2 s0 step 1000 loss 0.4331\n"}
+,{"stream_name":"stdout","time":31292.570058958,"data":"  18:30:01  256/262 jobs finished, 8.69 h elapsed\n"}
+,{"stream_name":"stdout","time":31320.373915385,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 3000 loss 0.5108\n"}
+,{"stream_name":"stdout","time":31352.706475111,"data":"  18:31:01  256/262 jobs finished, 8.70 h elapsed\n"}
+,{"stream_name":"stdout","time":31394.526223057,"data":"    S1 Real-Amp loco-2 s0 step 1500 loss 0.4851\n"}
+,{"stream_name":"stdout","time":31412.588703845,"data":"  18:32:01  256/262 jobs finished, 8.72 h elapsed\n"}
+,{"stream_name":"stdout","time":31472.72765249,"data":"  18:33:01  256/262 jobs finished, 8.74 h elapsed\n"}
+,{"stream_name":"stdout","time":31474.432526168,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 3500 loss 0.5955\n"}
+,{"stream_name":"stdout","time":31504.850137699,"data":"    S1 Real-Amp loco-2 s0 step 2000 loss 0.5686\n"}
+,{"stream_name":"stdout","time":31532.606988673,"data":"  18:34:01  256/262 jobs finished, 8.75 h elapsed\n"}
+,{"stream_name":"stdout","time":31592.731423628,"data":"  18:35:01  256/262 jobs finished, 8.77 h elapsed\n"}
+,{"stream_name":"stdout","time":31615.022488104,"data":"    S1 Real-Amp loco-2 s0 step 2500 loss 0.4283\n"}
+,{"stream_name":"stdout","time":31628.568193486,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 4000 loss 0.5637\n"}
+,{"stream_name":"stdout","time":31652.625738078,"data":"  18:36:01  256/262 jobs finished, 8.79 h elapsed\n"}
+,{"stream_name":"stdout","time":31712.754922469,"data":"  18:37:01  256/262 jobs finished, 8.80 h elapsed\n"}
+,{"stream_name":"stdout","time":31725.355250209,"data":"    S1 Real-Amp loco-2 s0 step 3000 loss 0.5242\n"}
+,{"stream_name":"stdout","time":31772.768459106,"data":"  18:38:01  256/262 jobs finished, 8.82 h elapsed\n"}
+,{"stream_name":"stdout","time":31782.506055587,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 4500 loss 0.4054\n"}
+,{"stream_name":"stdout","time":31832.757379852,"data":"  18:39:01  256/262 jobs finished, 8.84 h elapsed\n"}
+,{"stream_name":"stdout","time":31835.611824349,"data":"    S1 Real-Amp loco-2 s0 step 3500 loss 0.4119\n"}
+,{"stream_name":"stdout","time":31892.78679559,"data":"  18:40:01  256/262 jobs finished, 8.85 h elapsed\n"}
+,{"stream_name":"stdout","time":31936.602045788,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 5000 loss 0.5294\n"}
+,{"stream_name":"stdout","time":31945.894381724,"data":"    S1 Real-Amp loco-2 s0 step 4000 loss 0.4309\n"}
+,{"stream_name":"stdout","time":31952.672310716,"data":"  18:41:01  256/262 jobs finished, 8.87 h elapsed\n"}
+,{"stream_name":"stdout","time":32012.797056342,"data":"  18:42:01  256/262 jobs finished, 8.89 h elapsed\n"}
+,{"stream_name":"stdout","time":32056.272606111,"data":"    S1 Real-Amp loco-2 s0 step 4500 loss 0.5126\n"}
+,{"stream_name":"stdout","time":32072.690274245,"data":"  18:43:01  256/262 jobs finished, 8.90 h elapsed\n"}
+,{"stream_name":"stdout","time":32090.576665053,"data":"    S1 Fuse-AmpHerm+dcanon loco-1 s0 step 5500 loss 0.6123\n"}
+,{"stream_name":"stdout","time":32132.824660316,"data":"  18:44:01  256/262 jobs finished, 8.92 h elapsed\n"}
+,{"stream_name":"stdout","time":32166.469790621,"data":"    S1 Real-Amp loco-2 s0 step 5000 loss 0.5411\n"}
+,{"stream_name":"stdout","time":32192.709438671,"data":"  18:45:01  256/262 jobs finished, 8.94 h elapsed\n"}
+,{"stream_name":"stdout","time":32252.84022484,"data":"  18:46:01  256/262 jobs finished, 8.95 h elapsed\n"}
+,{"stream_name":"stdout","time":32276.564893488,"data":"    S1 Real-Amp loco-2 s0 step 5500 loss 0.3851\n"}
+,{"stream_name":"stdout","time":32312.843081585,"data":"  18:47:01  256/262 jobs finished, 8.97 h elapsed\n"}
+,{"stream_name":"stdout","time":32372.865150215,"data":"  18:48:01  256/262 jobs finished, 8.99 h elapsed\n"}
+,{"stream_name":"stdout","time":32382.528999399,"data":"[w1] done s1:Fuse-AmpHerm+dcanon|loco-1|0 in 1989 s\n"}
+,{"stream_name":"stdout","time":32383.491981734,"data":"    S1 Real-ReIm loco-2 s0 step 0 loss 2.0012\n"}
+,{"stream_name":"stdout","time":32432.867407956,"data":"  18:49:01  257/262 jobs finished, 9.00 h elapsed\n"}
+,{"stream_name":"stdout","time":32485.826765718,"data":"[w0] done s1:Real-Amp|loco-2|0 in 1423 s\n"}
+,{"stream_name":"stdout","time":32486.717875864,"data":"    S1 Inv-Herm loco-2 s0 step 0 loss 1.9874\n"}
+,{"stream_name":"stdout","time":32492.757788304,"data":"  18:50:01  258/262 jobs finished, 9.02 h elapsed\n"}
+,{"stream_name":"stdout","time":32496.65641505,"data":"    S1 Real-ReIm loco-2 s0 step 500 loss 0.7442\n"}
+,{"stream_name":"stdout","time":32552.881056259,"data":"  18:51:01  258/262 jobs finished, 9.04 h elapsed\n"}
+,{"stream_name":"stdout","time":32609.718015806,"data":"    S1 Real-ReIm loco-2 s0 step 1000 loss 0.4405\n"}
+,{"stream_name":"stdout","time":32612.77691501,"data":"  18:52:01  258/262 jobs finished, 9.05 h elapsed\n"}
+,{"stream_name":"stdout","time":32633.015375054,"data":"    S1 Inv-Herm loco-2 s0 step 500 loss 0.7290\n"}
+,{"stream_name":"stdout","time":32672.899948098,"data":"  18:53:01  258/262 jobs finished, 9.07 h elapsed\n"}
+,{"stream_name":"stdout","time":32722.679889333,"data":"    S1 Real-ReIm loco-2 s0 step 1500 loss 0.4521\n"}
+,{"stream_name":"stdout","time":32732.795220059,"data":"  18:54:01  258/262 jobs finished, 9.09 h elapsed\n"}
+,{"stream_name":"stdout","time":32779.435966447,"data":"    S1 Inv-Herm loco-2 s0 step 1000 loss 0.4534\n"}
+,{"stream_name":"stdout","time":32792.803225274,"data":"  18:55:01  258/262 jobs finished, 9.10 h elapsed\n"}
+,{"stream_name":"stdout","time":32835.652543913,"data":"    S1 Real-ReIm loco-2 s0 step 2000 loss 0.5478\n"}
+,{"stream_name":"stdout","time":32852.812988428,"data":"  18:56:01  258/262 jobs finished, 9.12 h elapsed\n"}
+,{"stream_name":"stdout","time":32912.943767321,"data":"  18:57:01  258/262 jobs finished, 9.14 h elapsed\n"}
+,{"stream_name":"stdout","time":32925.618799662,"data":"    S1 Inv-Herm loco-2 s0 step 1500 loss 0.5031\n"}
+,{"stream_name":"stdout","time":32948.339517135,"data":"    S1 Real-ReIm loco-2 s0 step 2500 loss 0.3949\n"}
+,{"stream_name":"stdout","time":32972.831260796,"data":"  18:58:01  258/262 jobs finished, 9.15 h elapsed\n"}
+,{"stream_name":"stdout","time":33032.961260853,"data":"  18:59:01  258/262 jobs finished, 9.17 h elapsed\n"}
+,{"stream_name":"stdout","time":33060.974867528,"data":"    S1 Real-ReIm loco-2 s0 step 3000 loss 0.4905\n"}
+,{"stream_name":"stdout","time":33072.037850086,"data":"    S1 Inv-Herm loco-2 s0 step 2000 loss 0.5084\n"}
+,{"stream_name":"stdout","time":33092.849740652,"data":"  19:00:02  258/262 jobs finished, 9.19 h elapsed\n"}
+,{"stream_name":"stdout","time":33152.977127632,"data":"  19:01:02  258/262 jobs finished, 9.20 h elapsed\n"}
+,{"stream_name":"stdout","time":33173.657473143,"data":"    S1 Real-ReIm loco-2 s0 step 3500 loss 0.3935\n"}
+,{"stream_name":"stdout","time":33212.986157663,"data":"  19:02:02  258/262 jobs finished, 9.22 h elapsed\n"}
+,{"stream_name":"stdout","time":33218.162080562,"data":"    S1 Inv-Herm loco-2 s0 step 2500 loss 0.4342\n"}
+,{"stream_name":"stdout","time":33272.999334019,"data":"  19:03:02  258/262 jobs finished, 9.24 h elapsed\n"}
+,{"stream_name":"stdout","time":33286.30306834,"data":"    S1 Real-ReIm loco-2 s0 step 4000 loss 0.4095\n"}
+,{"stream_name":"stdout","time":33333.008871447,"data":"  19:04:02  258/262 jobs finished, 9.25 h elapsed\n"}
+,{"stream_name":"stdout","time":33364.505236787,"data":"    S1 Inv-Herm loco-2 s0 step 3000 loss 0.4766\n"}
+,{"stream_name":"stdout","time":33392.897943973,"data":"  19:05:02  258/262 jobs finished, 9.27 h elapsed\n"}
+,{"stream_name":"stdout","time":33399.113580666,"data":"    S1 Real-ReIm loco-2 s0 step 4500 loss 0.4883\n"}
+,{"stream_name":"stdout","time":33453.029116584,"data":"  19:06:02  258/262 jobs finished, 9.29 h elapsed\n"}
+,{"stream_name":"stdout","time":33510.759649321,"data":"    S1 Inv-Herm loco-2 s0 step 3500 loss 0.4081\n"}
+,{"stream_name":"stdout","time":33511.650767841,"data":"    S1 Real-ReIm loco-2 s0 step 5000 loss 0.5386\n"}
+,{"stream_name":"stdout","time":33512.915449107,"data":"  19:07:02  258/262 jobs finished, 9.30 h elapsed\n"}
+,{"stream_name":"stdout","time":33573.046764624,"data":"  19:08:02  258/262 jobs finished, 9.32 h elapsed\n"}
+,{"stream_name":"stdout","time":33624.345363893,"data":"    S1 Real-ReIm loco-2 s0 step 5500 loss 0.3766\n"}
+,{"stream_name":"stdout","time":33632.933577393,"data":"  19:09:02  258/262 jobs finished, 9.34 h elapsed\n"}
+,{"stream_name":"stdout","time":33656.93263948,"data":"    S1 Inv-Herm loco-2 s0 step 4000 loss 0.3892\n"}
+,{"stream_name":"stdout","time":33693.067926441,"data":"  19:10:02  258/262 jobs finished, 9.35 h elapsed\n"}
+,{"stream_name":"stdout","time":33753.045859009,"data":"  19:11:02  258/262 jobs finished, 9.37 h elapsed\n"}
+,{"stream_name":"stdout","time":33803.175174465,"data":"    S1 Inv-Herm loco-2 s0 step 4500 loss 0.5054\n"}
+,{"stream_name":"stdout","time":33812.96083988,"data":"  19:12:02  258/262 jobs finished, 9.39 h elapsed\n"}
+,{"stream_name":"stdout","time":33837.218109634,"data":"[w1] done s1:Real-ReIm|loco-2|0 in 1455 s\n"}
+,{"stream_name":"stdout","time":33838.137761039,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 0 loss 2.0112\n"}
+,{"stream_name":"stdout","time":33873.081354201,"data":"  19:13:02  259/262 jobs finished, 9.40 h elapsed\n"}
+,{"stream_name":"stdout","time":33933.094652089,"data":"  19:14:02  259/262 jobs finished, 9.42 h elapsed\n"}
+,{"stream_name":"stdout","time":33949.436410208,"data":"    S1 Inv-Herm loco-2 s0 step 5000 loss 0.5963\n"}
+,{"stream_name":"stdout","time":33992.489347036,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 500 loss 0.7030\n"}
+,{"stream_name":"stdout","time":33992.988862013,"data":"  19:15:02  259/262 jobs finished, 9.44 h elapsed\n"}
+,{"stream_name":"stdout","time":34053.124958086,"data":"  19:16:02  259/262 jobs finished, 9.45 h elapsed\n"}
+,{"stream_name":"stdout","time":34095.824847613,"data":"    S1 Inv-Herm loco-2 s0 step 5500 loss 0.4064\n"}
+,{"stream_name":"stdout","time":34113.010182443,"data":"  19:17:02  259/262 jobs finished, 9.47 h elapsed\n"}
+,{"stream_name":"stdout","time":34146.682196028,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 1000 loss 0.4297\n"}
+,{"stream_name":"stdout","time":34173.018372475,"data":"  19:18:02  259/262 jobs finished, 9.49 h elapsed\n"}
+,{"stream_name":"stdout","time":34233.156457253,"data":"  19:19:02  259/262 jobs finished, 9.50 h elapsed\n"}
+,{"stream_name":"stdout","time":34293.178505667,"data":"  19:20:02  259/262 jobs finished, 9.52 h elapsed\n"}
+,{"stream_name":"stdout","time":34300.691598883,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 1500 loss 0.4795\n"}
+,{"stream_name":"stdout","time":34353.156586697,"data":"  19:21:02  259/262 jobs finished, 9.54 h elapsed\n"}
+,{"stream_name":"stdout","time":34370.726863437,"data":"[w0] done s1:Inv-Herm|loco-2|0 in 1885 s\n"}
+,{"stream_name":"stdout","time":34371.791577318,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 0 loss 2.0122\n"}
+,{"stream_name":"stdout","time":34413.191964601,"data":"  19:22:02  260/262 jobs finished, 9.56 h elapsed\n"}
+,{"stream_name":"stdout","time":34454.871525134,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 2000 loss 0.5790\n"}
+,{"stream_name":"stdout","time":34473.068665465,"data":"  19:23:02  260/262 jobs finished, 9.57 h elapsed\n"}
+,{"stream_name":"stdout","time":34523.442016917,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 500 loss 0.7215\n"}
+,{"stream_name":"stdout","time":34533.077408154,"data":"  19:24:02  260/262 jobs finished, 9.59 h elapsed\n"}
+,{"stream_name":"stdout","time":34593.232036164,"data":"  19:25:02  260/262 jobs finished, 9.61 h elapsed\n"}
+,{"stream_name":"stdout","time":34608.748926948,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 2500 loss 0.4088\n"}
+,{"stream_name":"stdout","time":34653.21877917,"data":"  19:26:02  260/262 jobs finished, 9.62 h elapsed\n"}
+,{"stream_name":"stdout","time":34674.921162893,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 1000 loss 0.4325\n"}
+,{"stream_name":"stdout","time":34713.228005004,"data":"  19:27:02  260/262 jobs finished, 9.64 h elapsed\n"}
+,{"stream_name":"stdout","time":34762.705734112,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 3000 loss 0.5094\n"}
+,{"stream_name":"stdout","time":34773.112175996,"data":"  19:28:02  260/262 jobs finished, 9.66 h elapsed\n"}
+,{"stream_name":"stdout","time":34826.670910844,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 1500 loss 0.4772\n"}
+,{"stream_name":"stdout","time":34833.121215966,"data":"  19:29:02  260/262 jobs finished, 9.67 h elapsed\n"}
+,{"stream_name":"stdout","time":34893.259288072,"data":"  19:30:02  260/262 jobs finished, 9.69 h elapsed\n"}
+,{"stream_name":"stdout","time":34916.390990206,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 3500 loss 0.4503\n"}
+,{"stream_name":"stdout","time":34953.265023344,"data":"  19:31:02  260/262 jobs finished, 9.71 h elapsed\n"}
+,{"stream_name":"stdout","time":34978.186868539,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 2000 loss 0.4926\n"}
+,{"stream_name":"stdout","time":35013.276182995,"data":"  19:32:02  260/262 jobs finished, 9.72 h elapsed\n"}
+,{"stream_name":"stdout","time":35070.166181195,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 4000 loss 0.4302\n"}
+,{"stream_name":"stdout","time":35073.157055983,"data":"  19:33:02  260/262 jobs finished, 9.74 h elapsed\n"}
+,{"stream_name":"stdout","time":35129.88557666,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 2500 loss 0.3691\n"}
+,{"stream_name":"stdout","time":35133.16601726,"data":"  19:34:02  260/262 jobs finished, 9.76 h elapsed\n"}
+,{"stream_name":"stdout","time":35193.30169639,"data":"  19:35:02  260/262 jobs finished, 9.77 h elapsed\n"}
+,{"stream_name":"stdout","time":35223.852464603,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 4500 loss 0.5248\n"}
+,{"stream_name":"stdout","time":35253.184079349,"data":"  19:36:02  260/262 jobs finished, 9.79 h elapsed\n"}
+,{"stream_name":"stdout","time":35281.521214104,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 3000 loss 0.5370\n"}
+,{"stream_name":"stdout","time":35313.314713443,"data":"  19:37:02  260/262 jobs finished, 9.81 h elapsed\n"}
+,{"stream_name":"stdout","time":35373.339143559,"data":"  19:38:02  260/262 jobs finished, 9.82 h elapsed\n"}
+,{"stream_name":"stdout","time":35377.303078422,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 5000 loss 0.5826\n"}
+,{"stream_name":"stdout","time":35433.016304689,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 3500 loss 0.3820\n"}
+,{"stream_name":"stdout","time":35433.212106905,"data":"  19:39:02  260/262 jobs finished, 9.84 h elapsed\n"}
+,{"stream_name":"stdout","time":35493.356895262,"data":"  19:40:02  260/262 jobs finished, 9.86 h elapsed\n"}
+,{"stream_name":"stdout","time":35530.948077712,"data":"    S1 Fuse-AmpHerm loco-2 s0 step 5500 loss 0.4001\n"}
+,{"stream_name":"stdout","time":35553.229531347,"data":"  19:41:02  260/262 jobs finished, 9.87 h elapsed\n"}
+,{"stream_name":"stdout","time":35584.563469249,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 4000 loss 0.4184\n"}
+,{"stream_name":"stdout","time":35613.238578232,"data":"  19:42:02  260/262 jobs finished, 9.89 h elapsed\n"}
+,{"stream_name":"stdout","time":35673.352657191,"data":"  19:43:02  260/262 jobs finished, 9.91 h elapsed\n"}
+,{"stream_name":"stdout","time":35733.347044562,"data":"  19:44:02  260/262 jobs finished, 9.92 h elapsed\n"}
+,{"stream_name":"stdout","time":35735.978387564,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 4500 loss 0.5121\n"}
+,{"stream_name":"stdout","time":35793.388796979,"data":"  19:45:02  260/262 jobs finished, 9.94 h elapsed\n"}
+,{"stream_name":"stdout","time":35825.28594708,"data":"[w1] done s1:Fuse-AmpHerm|loco-2|0 in 1988 s\n"}
+,{"stream_name":"stdout","time":35853.27238369,"data":"  19:46:02  261/262 jobs finished, 9.96 h elapsed\n"}
+,{"stream_name":"stdout","time":35887.929088953,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 5000 loss 0.5532\n"}
+,{"stream_name":"stdout","time":35913.27839992,"data":"  19:47:02  261/262 jobs finished, 9.97 h elapsed\n"}
+,{"stream_name":"stdout","time":35973.372700595,"data":"  19:48:02  261/262 jobs finished, 9.99 h elapsed\n"}
+,{"stream_name":"stdout","time":36033.372373662,"data":"  19:49:02  261/262 jobs finished, 10.01 h elapsed\n"}
+,{"stream_name":"stdout","time":36039.759492488,"data":"    S1 Fuse-AmpHerm+dcanon loco-2 s0 step 5500 loss 0.4098\n"}
+,{"stream_name":"stdout","time":36093.379210123,"data":"  19:50:02  261/262 jobs finished, 10.02 h elapsed\n"}
+,{"stream_name":"stdout","time":36153.389461291,"data":"  19:51:02  261/262 jobs finished, 10.04 h elapsed\n"}
+,{"stream_name":"stdout","time":36213.393320361,"data":"  19:52:02  261/262 jobs finished, 10.06 h elapsed\n"}
+,{"stream_name":"stdout","time":36273.399886279,"data":"  19:53:02  261/262 jobs finished, 10.07 h elapsed\n"}
+,{"stream_name":"stdout","time":36330.776273695,"data":"[w0] done s1:Fuse-AmpHerm+dcanon|loco-2|0 in 1960 s\n"}
+,{"stream_name":"stdout","time":36333.326388236,"data":"  19:54:02  262/262 jobs finished, 10.09 h elapsed\n"}
+,{"stream_name":"stdout","time":36333.327729834,"data":"all workers finished\n"}
+,{"stream_name":"stdout","time":36333.961842827,"data":"100 % of the training chips\n"}
+,{"stream_name":"stdout","time":36333.968006006,"data":"20 % of the training chips\n"}
+,{"stream_name":"stdout","time":36334.439597888,"data":"100 % training data, error along axis 0\n"}
+,{"stream_name":"stdout","time":36334.448400102,"data":"100 % training data, error along axis 1\n"}
+,{"stream_name":"stdout","time":36334.455523676,"data":"20 % training data, error along axis 0\n"}
+,{"stream_name":"stdout","time":36334.463324779,"data":"20 % training data, error along axis 1\n"}
+,{"stream_name":"stdout","time":36335.120000483,"data":"--- 100 % training data\n"}
+,{"stream_name":"stdout","time":36335.120032629,"data":"quad8pi_ax0  Real-Amp  46.1 | PGA  88.2 | canonicaliser  85.6 (clean  84.4) | blur-trained  79.7 | Inv-Coh  50.0 | Inv-Coh+dopaug  51.7\n"}
+,{"stream_name":"stdout","time":36335.120038314,"data":"rw1pi_ax0    Real-Amp  41.5 | PGA  86.2 | canonicaliser  86.1 (clean  84.4) | blur-trained  73.3 | Inv-Coh  47.0 | Inv-Coh+dopaug  47.8\n"}
+,{"stream_name":"stdout","time":36335.12004216,"data":"quad8pi_ax1  Real-Amp  64.0 | PGA  87.7 | canonicaliser  85.1 (clean  84.4) | blur-trained  77.9 | Inv-Coh  58.3 | Inv-Coh+dopaug  62.9\n"}
+,{"stream_name":"stdout","time":36335.12005057,"data":"--- 20 % training data\n"}
+,{"stream_name":"stdout","time":36335.120054767,"data":"quad8pi_ax0  Real-Amp  40.0 | PGA  76.0 | canonicaliser  69.0 (clean  68.4) | blur-trained  69.3 | Inv-Coh  50.2 | Inv-Coh+dopaug  48.5\n"}
+,{"stream_name":"stdout","time":36335.120058549,"data":"rw1pi_ax0    Real-Amp  38.7 | PGA  74.5 | canonicaliser  69.8 (clean  68.4) | blur-trained  65.4 | Inv-Coh  46.7 | Inv-Coh+dopaug  46.2\n"}
+,{"stream_name":"stdout","time":36335.120062307,"data":"quad8pi_ax1  Real-Amp  58.4 | PGA  74.8 | canonicaliser  69.1 (clean  68.4) | blur-trained  68.8 | Inv-Coh  60.4 | Inv-Coh+dopaug  57.5\n"}
+,{"stream_name":"stdout","time":36335.904590084,"data":"100 training patches per class\n"}
+,{"stream_name":"stdout","time":36335.909422652,"data":"1000 training patches per class\n"}
+,{"stream_name":"stdout","time":36336.043303834,"data":"note: npc=1000, seed 2: 4534 training patches (Bare soil 534)\n"}
+,{"stream_name":"stdout","time":36336.043340275,"data":"note: npc=1000, seed 4: 4652 training patches (Bare soil 652)\n"}
+,{"stream_name":"stdout","time":36336.043346556,"data":"\n"}
+,{"stream_name":"stdout","time":36336.043350766,"data":"paired gains of Pow+Coh (same split and seed), points:\n"}
+,{"stream_name":"stdout","time":36336.043354474,"data":"  n= 100 OA vs Pow     : +2.3 +4.0 +2.7 +1.7 +2.8   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.043358786,"data":"  n= 100 AA vs Pow     : +4.3 +3.3 +5.9 +3.8 +4.0   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.043362637,"data":"  n= 100 OA vs Pow+Mag : +2.9 +3.2 +1.9 +1.2 +2.2   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.043366253,"data":"  n= 100 AA vs Pow+Mag : +3.8 +4.1 +5.6 +3.8 +4.1   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.043370671,"data":"  n=1000 OA vs Pow     : +1.8 +1.4 +2.2 +1.0 +1.9   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.043374725,"data":"  n=1000 AA vs Pow     : +3.6 +0.3 +3.9 +3.1 +5.2   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.043378343,"data":"  n=1000 OA vs Pow+Mag : +0.9 +1.8 +1.7 +2.1 +1.4   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.043381842,"data":"  n=1000 AA vs Pow+Mag : +2.1 +0.6 +2.1 +2.8 +2.7   (positive in 5/5)\n"}
+,{"stream_name":"stdout","time":36336.522304141,"data":"finished in 10.09 h; result files:\n"}
+,{"stream_name":"stdout","time":36336.522345666,"data":"  defaug_train__w0.jsonl 6 rows\n"}
+,{"stream_name":"stdout","time":36336.522351408,"data":"  defaug_train__w1.jsonl 6 rows\n"}
+,{"stream_name":"stdout","time":36336.52235749,"data":"  mstar_af__w0.jsonl 55 rows\n"}
+,{"stream_name":"stdout","time":36336.522361145,"data":"  mstar_af__w1.jsonl 53 rows\n"}
+,{"stream_name":"stdout","time":36336.522365764,"data":"  mstar_eval__w0.jsonl 37 rows\n"}
+,{"stream_name":"stdout","time":36336.522370105,"data":"  mstar_eval__w1.jsonl 35 rows\n"}
+,{"stream_name":"stdout","time":36336.522374529,"data":"  polsf__w0.jsonl 21 rows\n"}
+,{"stream_name":"stdout","time":36336.522391467,"data":"  polsf__w1.jsonl 19 rows\n"}
+,{"stream_name":"stdout","time":36336.522395433,"data":"  s1__w0.jsonl 15 rows\n"}
+,{"stream_name":"stdout","time":36336.522399004,"data":"  s1__w1.jsonl 15 rows\n"}
+,{"stream_name":"stderr","time":36342.646832282,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":36342.646878623,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":36342.81405668,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":36342.814083046,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":36343.637339685,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":36343.999549643,"data":"[NbConvertApp] Writing 1958423 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":36346.679918852,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":36347.719727653,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":36347.719784832,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36347.720317825,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36347.720791811,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36347.72101538,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36347.721237628,"data":"[NbConvertApp] Writing 838861 bytes to __results__.html\n"}
+]

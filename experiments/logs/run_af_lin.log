@@ -579,3 +579,59 @@ Accuracy (%) on the 15° test set, mean ± std over seeds, when every test chip 
 | Fuse-AmpCoh+afcanon | 3 | 66.7 ± 2.7 | 66.7 ± 2.7 | 66.7 ± 2.7 | 66.7 ± 2.7 | 66.7 ± 2.7 | 66.7 ± 2.7 | 66.7 ± 2.7 |
 
 Tables: experiments/mstar/results/AF_RESULTS_lin.md
+
+=== check_11: linear-domain pipeline (2026-12-01 02:57:10) ===
+test chips: 3203; data: max |compress(linear) - log| = 7.15e-07
+
+=== check_11: linear-domain pipeline (2026-12-01 03:11:09) ===
+test chips: 3203; data: max |compress(linear) - log| = 7.15e-07
+L1 Fuse-AmpCoh+dcanon__f1.0__s0__st3000     rel. max |dlogit| 4.0e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpCoh+dcanon__f1.0__s1__st3000     rel. max |dlogit| 1.5e-02 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpCoh+dcanon__f1.0__s2__st3000     rel. max |dlogit| 3.4e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpCoh__f1.0__s0__st3000            rel. max |dlogit| 3.4e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpCoh__f1.0__s1__st3000            rel. max |dlogit| 3.7e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpCoh__f1.0__s2__st3000            rel. max |dlogit| 3.6e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpHerm__f1.0__s0__st3000           rel. max |dlogit| 3.2e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpHerm__f1.0__s1__st3000           rel. max |dlogit| 3.6e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Fuse-AmpHerm__f1.0__s2__st3000           rel. max |dlogit| 3.5e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 G-Norm_H0__f1.0__s0__st3000              rel. max |dlogit| 7.2e-02 | argmax agreement clean 94.38 % phase 93.66 % dopp2_ax0 93.60 % dopp2_ax1 94.07 %
+L1 G-Norm_H0__f1.0__s1__st3000              rel. max |dlogit| 4.1e-03 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 G-Norm_H0__f1.0__s2__st3000              rel. max |dlogit| 1.3e-01 | argmax agreement clean 99.53 % phase 99.34 % dopp2_ax0 99.06 % dopp2_ax1 99.47 %
+L1 Inv-Coh+dcanon__f1.0__s0__st3000         rel. max |dlogit| 6.0e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh+dcanon__f1.0__s1__st3000         rel. max |dlogit| 3.6e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh+dcanon__f1.0__s2__st3000         rel. max |dlogit| 4.7e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh+dopaug__f1.0__s0__st3000         rel. max |dlogit| 2.3e-02 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh+dopaug__f1.0__s1__st3000         rel. max |dlogit| 6.2e-03 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh+dopaug__f1.0__s2__st3000         rel. max |dlogit| 4.1e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh__f1.0__s0__st3000                rel. max |dlogit| 4.3e-03 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh__f1.0__s1__st3000                rel. max |dlogit| 4.6e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Coh__f1.0__s2__st3000                rel. max |dlogit| 3.5e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Herm__f1.0__s0__st3000               rel. max |dlogit| 4.6e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Herm__f1.0__s1__st3000               rel. max |dlogit| 4.5e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Inv-Herm__f1.0__s2__st3000               rel. max |dlogit| 4.0e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 P-Norm__f1.0__s0__st3000                 rel. max |dlogit| 4.0e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 P-Norm__f1.0__s1__st3000                 rel. max |dlogit| 4.1e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 P-Norm__f1.0__s2__st3000                 rel. max |dlogit| 8.6e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-Amp__f1.0__s0__st3000               rel. max |dlogit| 4.8e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-Amp__f1.0__s1__st3000               rel. max |dlogit| 3.5e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-Amp__f1.0__s2__st3000               rel. max |dlogit| 2.8e-02 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm+dopaug__f1.0__s0__st3000       rel. max |dlogit| 4.9e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm+dopaug__f1.0__s1__st3000       rel. max |dlogit| 4.5e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm+dopaug__f1.0__s2__st3000       rel. max |dlogit| 4.1e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm+phaug__f1.0__s0__st3000        rel. max |dlogit| 4.8e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm+phaug__f1.0__s1__st3000        rel. max |dlogit| 3.4e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm+phaug__f1.0__s2__st3000        rel. max |dlogit| 5.8e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm__f1.0__s0__st3000              rel. max |dlogit| 3.8e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm__f1.0__s1__st3000              rel. max |dlogit| 5.6e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 Real-ReIm__f1.0__s2__st3000              rel. max |dlogit| 4.3e-07 | argmax agreement clean 100.00 % phase 100.00 % dopp2_ax0 100.00 % dopp2_ax1 100.00 %
+L1 summary over 39 weights: worst relative logit difference 1.3e-01, lowest argmax agreement 93.60 % (differences = float32 rounding; ill-conditioned models such as G-Norm/H0 and Inv-Herm are the most sensitive)
+L2 quad1pi: ||phys - orig|| / ||phys|| = 0.144; entropy |z|^2 clean 6.410, blurred 6.471; compressed clean 8.224, phys 8.231, orig 8.180
+L2 quad8pi: ||phys - orig|| / ||phys|| = 0.293; entropy |z|^2 clean 6.410, blurred 7.098; compressed clean 8.224, phys 8.296, orig 8.287
+L2 rw1pi: ||phys - orig|| / ||phys|| = 0.286; entropy |z|^2 clean 6.410, blurred 7.033; compressed clean 8.224, phys 8.312, orig 8.288
+L3 blur on the crop (circular)  : Inv-Coh+afcanon (random init, float64) quad8pi both axes + global phase: max |dlogit| = 1.4e-17 (logit scale 7.6e-02)
+L4 blur on the full chip, crop after: Inv-Coh+afcanon (random init, float64) quad8pi both axes + global phase: max |dlogit| = 1.0e-05 (logit scale 7.6e-02)
+L3 blur on the crop (circular)  : Inv-Coh+afcanon (random init, float64) sine1pi both axes + global phase: max |dlogit| = 1.4e-17 (logit scale 7.6e-02)
+L4 blur on the full chip, crop after: Inv-Coh+afcanon (random init, float64) sine1pi both axes + global phase: max |dlogit| = 9.9e-06 (logit scale 7.6e-02)
+L3 blur on the crop (circular)  : Inv-Coh+afcanon (random init, float64) rw1pi both axes + global phase: max |dlogit| = 1.4e-17 (logit scale 7.6e-02)
+L4 blur on the full chip, crop after: Inv-Coh+afcanon (random init, float64) rw1pi both axes + global phase: max |dlogit| = 9.6e-06 (logit scale 7.6e-02)
+L5 Real-Amp+afcanon (trained, seed 0), quad 8pi axis 0: predictions unchanged by the blur 100.00 % (blur on the crop) vs 95.97 % (blur on the full chip); accuracy clean 85.45 %, crop-blur 85.45 %, full-chip blur 86.92 %

@@ -14,11 +14,11 @@ We prove, and verify to machine precision:
 1. A shift- and phase-invariant polyphase selector extends complex LPS to exact $G = \mathbb{Z}^2 \times U(1)$ equivariance. We also identify every architectural component of standard CVNNs that breaks $U(1)$.
 2. Hermitian Gram products $z_i\overline{z_j}$ generate all polynomial $U(1)$-invariants, and the polarization identity links them to magnitude projections.
 3. No non-trivial linear spatial layer commutes with both shifts and modulations (a Heisenberg no-go theorem). A lag-1 autocorrelation canonicalizer nevertheless achieves exact modulation invariance.
-4. An azimuth phase-gradient canonicalizer removes arbitrary 1D frequency-domain phase errors up to a global phase.
+4. An azimuth phase-gradient canonicalizer removes arbitrary 1D frequency-domain phase errors up to a global phase, *provided the error acts circularly on exactly the window it sees*.
 
-We ran 214 training runs on real SAR data in four settings, reporting both where exact invariance helps and where it does not:
-- single-channel target recognition (MSTAR);
-- MSTAR under platform-motion phase errors (MSTAR-AF), with physically ordered defocus;
+The current results rest on 178 training runs on real SAR data: 72 for MSTAR, 36 for MSTAR autofocus, 30 for S1SLC\_CVDL and 40 for PolSF. The S1SLC and PolSF runs were repeated independently in a single Kaggle notebook (70 more runs), which reproduces them. Another 48 autofocus runs were superseded by the corrections in Section 6.4. The four settings, reporting both where exact invariance helps and where it does not:
+- single-channel target recognition (MSTAR, 17°/15°, all serial numbers);
+- MSTAR under platform-motion phase errors (MSTAR-AF), with defocus applied to the linear signal of the whole chip;
 - dual-polarization land cover in three cities (S1SLC\_CVDL);
 - quad-polarization land cover (PolSF, AIRSAR San Francisco).
 
@@ -29,13 +29,16 @@ The main findings:
   - It roughly matches the common `[Re, Im]` input: within about 1 point with 100 % of MSTAR, but not with 20 % (Inv-Herm 69.7 vs Re/Im 72.1).
   - It needs Doppler augmentation or canonicalization to clearly beat it (87.9 vs 84.5 % on MSTAR).
 - **Amplitude alone is best on clean single-channel (MSTAR) and co-/cross-pol (S1SLC\_CVDL, HH+HV) data.** For HH+HV, this follows from reflection symmetry: $\langle S_{HH}\overline{S_{HV}} \rangle \approx 0$.
-- **The full polarimetric phase helps on quad-pol data.** On AIRSAR San Francisco, adding the phase-invariant Hermitian (covariance) features to the channel powers raises overall accuracy from 91.1 to 94.0 % with 100 training patches per class, and from 94.2 to 96.3 % with 1,000. The improvement holds in every one of 20 paired comparisons.
-  - Coherence *magnitudes* alone add almost nothing, so the gain comes from the phase.
-- **Under physically ordered motion defocus, classical autofocus wins.**
-  - A phase-gradient-autofocus (PGA) front-end keeps an amplitude network within about 1 point of its clean accuracy (about 88 %) under every tested error.
-  - The exact autofocus canonicalizer is perfectly flat, but sits 3.5 points lower (84.4 %), because it also removes class information carried by the azimuth spectral phase.
-  - Phase-aware networks without autofocus are only modestly more robust than amplitude networks: `Inv-Coh` and `Inv-Coh+dopaug` are −5.6 to +7.2 points from `Real-Amp`, depending on the error and the axis.
-  - An earlier pipeline that applied the defocus after the amplitude compression gave much larger phase-model advantages (+22 to +33 points). That result was an artifact of the wrong order, and we report the correction.
+- **The full polarimetric phase helps on quad-pol data.** On AIRSAR San Francisco, adding the phase-invariant Hermitian (covariance) features to the channel powers raises overall accuracy from 91.1 to 94.0 % with 100 training patches per class, and from 94.2 to 96.3 % with 1,000.
+  - The gain is positive on every one of the 5 split/initialization seeds, for both label budgets, in both runs (repository and Kaggle reproduction).
+  - Coherence *magnitudes* alone add little, so the gain comes from the phase.
+  - This is one scene, so it is evidence consistent with polarimetric theory rather than a general result.
+- **Under realistic motion defocus, classical autofocus is the practical answer.** The defocus is applied to the linear signal of the whole chip before the network's window is cut out.
+  - A phase-gradient-autofocus (PGA) front-end keeps an amplitude network within 2 points of its clean accuracy (86.2–88.5 % vs 88.0 %) under every tested error.
+  - The autofocus canonicalizer is no longer mathematically exact in this setting, but its accuracy stays flat (84.4–86.1 %). It is 0.1–3.5 points below PGA with all the training data, and 4.7–7.3 points below with 20 %.
+  - Without autofocus, phase-aware networks are only modestly more robust than amplitude networks: `Inv-Coh` is −5.7 to +5.6 points from `Real-Amp` with all the data, and −4.0 to +11.6 with 20 %.
+  - The canonicalizer has a cost elsewhere: with a phase-using classifier behind it, a 4-bin Doppler ramp along axis 0 drops accuracy to 35–46 %.
+- **Two earlier versions of the defocus test were flawed, and we report both corrections (Section 6.4).** The first applied the blur after the amplitude compression, which produced spurious +22 to +33-point advantages for phase models. The second applied it circularly on the network's own window, which made the canonicalizer flat by construction.
 
 ---
 
@@ -137,6 +140,8 @@ Multiplying $Z'(k) = Z(k)e^{-j\hat{\phi}(k)}$ gives the **autofocus canonicalize
 - **Exactness.** $P_\phi$ multiplies $r(k)$ by $e^{j(\phi(k+1)-\phi(k))}$, so $\mathrm{canon}(P_\phi z) = e^{j\phi(0)}\mathrm{canon}(z)$ for *arbitrary* $\phi(k)$: linear, quadratic, sinusoidal or random-walk. Any phase-invariant stem then removes the remaining global phase $e^{j\phi(0)}$.
 - **Over-quotienting.** `AutofocusCanon` maps every defocused version of a scene to a single canonical phase state that is **not** necessarily the focused image. It also discards azimuth position and any class-discriminative azimuth spectral phase.
 - **Order of operations.** The phase error, and therefore its canonicalization, acts on the *linear* complex signal. Amplitude compression such as $\log(1+|z|/s)$ does not commute with the azimuth FFT, so the canonicalizer, and any autofocus, must run before the compression (Section 6.1).
+- **Exactness needs a circular error on the observed window.** The argument assumes that the phase error multiplies the DFT of exactly the window the network sees. A real defocus acts on the whole scene, and the chip is cut out afterwards: energy leaks into and out of the window, and the cancellation is no longer exact. On real MSTAR chips, the canonical image of a chip blurred over the full 128 × 128 area and then cropped differs from the clean canonical image by 11 % (quadratic π) to 77 % (random walk π) of its norm, whereas a circular blur on the crop gives $\sim 10^{-14}$ (project notebook, Section 5.1).
+- **Doppler.** A linear phase ramp shifts the azimuth spectrum rather than changing its phase, so the canonicalizer does not remove it (Section 6.3).
 
 ---
 
@@ -154,7 +159,7 @@ All theoretical claims were verified numerically in `checks/check_01` through `c
 | `check_07–08` | Heisenberg no-go and two-axis Doppler canonicalization | Dimension of the commuting linear space: 1 ($C=1$) and 4 ($C=2$). Canonicalized toy LPS: modulation error $1.1\times 10^{-15}$ with 0/20 flips (vs error 0.69 and 14/20 flips without). Coherence gate invariant to $4.4\times 10^{-16}$. A quadratic chirp drift (2 bins) still changes the output by 8 % |
 | `check_09` | Soft (weighted) Doppler frame | Exact modulation invariance ($1.3\times 10^{-15}$) and shift equivariance ($1.6\times 10^{-15}$). The output jump at a tie crossing drops from **0.143** (hard) to **0.0013** (soft), at 2–5 forward passes; no improvement under additive noise |
 | `check_10` | `AutofocusCanon` exactness; entropy vs PGA | Arbitrary per-frequency phase error plus global phase: canonicalized-image error $6.9\times 10^{-15}$ to $1.3\times 10^{-14}$; full-model logit change $\le 1.6\times 10^{-16}$. Entropy of $|z|^2$ under synthetic $8\pi$ defocus: clean **3.185**, defocused **6.340**, PGA **4.224**, canonicalized **4.779**. A single range line keeps only the azimuth power spectrum (relative difference $1.9\times 10^{-15}$) |
-| `check_11` | Linear-domain MSTAR pipeline (real chips) | Compressing inside the network instead of in the data gives **100 %** identical predictions for all 13 non-autofocus models on clean, phase-rotated and Doppler-shifted chips (relative logit change $\le 2.2\times 10^{-4}$; $8\times 10^{-2}$ for the ill-conditioned `Inv-Herm`). Blurring before vs after compression differs by **14 %** (`quad1pi`) to **28 %** (`quad8pi`) of the signal norm. `Inv-Coh+afcanon` in float64, error on both axes plus a global phase: logit change $\le 1.4\times 10^{-17}$ |
+| `check_11` | Linear-domain MSTAR pipeline (full 15° test set, all 39 saved full-data weights; log in `experiments/logs/check_11.log`) | Compressing inside the network instead of in the data gives **100 %** identical predictions on clean, phase-rotated and Doppler-shifted (both axes) chips for 37 of 39 weights; the two exceptions are `G-Norm/H0` seeds (93.6–99.5 %), whose float32 ill-conditioning is documented in Section 5.3. Blurring before vs after compression differs by **14 %** (`quad1pi`) to **29 %** (`quad8pi`) of the signal norm. `Inv-Coh+afcanon` in float64: logit change $\le 1.4\times 10^{-17}$ for a circular error on its window, but $\sim 10^{-5}$ (logit scale $8\times 10^{-2}$) when the error is applied to the full chip and cropped after. Trained `Real-Amp+afcanon`, `quad8pi`: predictions unchanged for **100 %** of chips with the blur on the crop, **96.0 %** with the blur on the full chip |
 
 ---
 
@@ -203,8 +208,9 @@ These synthetic results come from a 2-seed, 1,000-step pilot.
 ## 5. Real SAR Experiments I: MSTAR Target Recognition (72 Runs)
 
 ### 5.1 Setup
-- **Data.** MSTAR standard operating conditions (SOC): single-look complex X-band chips of 10 military vehicles.
-  - Training: 17° depression angle, 3,671 chips. Test: 15°, 3,203 chips.
+- **Data.** MSTAR single-look complex X-band chips of 10 military vehicles, with the SOC angles: training at 17° depression angle (3,671 chips), test at 15° (3,203 chips).
+  - The split uses **all serial numbers** of BMP2 and T72 (BMP2 698 / 587 chips, T72 691 / 582). The usual 10-class SOC benchmark keeps one serial of each (BMP2 SN 9563, T72 SN 132), giving 2,747 / 2,425 chips. Our accuracies are therefore not directly comparable with SOC numbers in the literature.
+  - There is no separate validation set: all model choices were made on the 15° test set.
   - Chips are centre-cropped to 96 px with the phase-equivariant compression $\log(1 + |z|/s)\,e^{j\angle z}$.
 - **Training.** All runs use 3 seeds, 3,000 steps, batch 64, AdamW + OneCycle, and strict float32 evaluation, with 100 % and 20 % of the training chips.
 
@@ -250,16 +256,16 @@ Column notes:
    - In float64, all three seeds reach 100 % consistency (logit change about $4\times 10^{-6}$). Poor conditioning amplifies $10^{-7}$ rounding by about $10^7\times$.
    - `Inv-Herm` stays at 100 % in both precisions (logit change $2\text{–}3\times 10^{-6}$ in float32).
 3. **On clean single-channel MSTAR, amplitude alone wins.**
-   - `Real-Amp` (92.1 %) beats every phase-using model by 4–7 points (by 3–12 points with 20 % of the data).
+   - `Real-Amp` (92.1 %) beats every phase-using model by 4.2–7.6 points (by 2.6–12.4 points with 20 % of the data).
    - Fusing phase features with amplitude (`Fuse-AmpCoh`, 85.5 %) *lowers* accuracy.
    - A plausible explanation is that single-look phase cues learned at 17° do not transfer to the 15° test angle; we did not test this directly.
 4. **Exact phase and Doppler invariance cost nothing relative to `Real-ReIm`, but are not a large gain on their own.**
    - Without Doppler handling, the invariant-first models roughly match `Real-ReIm` with all the training data (84.8–85.0 vs 84.5 %). With 20 % of the data, `Inv-Herm` is below it (69.7 vs 72.1 %).
    - With Doppler handling, they beat it: `Inv-Coh+dopaug` 87.9 % and `Inv-Coh+dcanon` 86.1 %.
    - They reach 100 % phase consistency, which random-phase augmentation does not (96.8 %).
-   - `+dcanon` removes the roughly 37-point Doppler collapse: accuracy under a ramp equals the clean accuracy on every seed. The cost is that circular-roll consistency falls from 100 % to 97.0 %.
+   - Without Doppler handling, a 4-bin ramp along axis 0 costs the phase-using models 27–37 points (`Inv-Coh` 84.8 → 58.0, `Fuse-AmpCoh` 85.5 → 57.4, `Real-ReIm` 84.5 → 47.4). `+dcanon` removes this drop entirely: accuracy under a ramp equals the clean accuracy on every seed. The cost is that circular-roll consistency falls from 100 % to 97.0 %.
    - Doppler augmentation gives similar accuracy to canonicalization, without the guarantee.
-5. **Circular-shift guarantees do not cover real displacement.** Under non-circular ±8 px crop shifts, every LPS model drops to about 95–96 % consistency, because new border content enters the chip.
+5. **Circular-shift guarantees do not cover real displacement.** Under non-circular ±8 px crop shifts, consistency drops to about 95–96 % for the invariant-first and real models (92.5 % for `P-Norm`, 89.6 % for `G-Norm/H0`), because new border content enters the chip.
 
 ---
 
@@ -273,77 +279,76 @@ Column notes:
 
 Every model sees one fixed set of errors.
 
-**Models** (each trained at 100 % and 20 % of the data, 3 seeds; 36 runs):
-- `+defaug`: trained with random motion phase errors;
-- `Real-Amp+pga`: a classical 4-iteration phase gradient autofocus front-end (Wahl et al., 1994);
-- `+afcanon`: the exact `AutofocusCanon` front-end, applied to both axes, because the MSTAR files do not record which axis is azimuth.
+**How the blur is applied.** The data are kept linear ($z/s$). The phase error multiplies the azimuth spectrum of the **full 128 × 128 chip**, and the network then sees the centre 96 × 96. Energy therefore leaks across the window edge, as for a real defocused scene, and no front-end is exactly invariant. The amplitude compression $\log(1+|z|)\,e^{j\angle z}$ is applied inside the network, after any autofocus front-end and before everything else (including `+dcanon`).
 
-The 13 model families of Section 5 are evaluated with the same errors.
+**Models** (100 % and 20 % of the data, 3 seeds):
+- `+defaug`: trained with random motion phase errors (the same families and ranges as the test, applied to the full chip): an optimistic, in-distribution baseline;
+- `Real-Amp+pga`: a classical 4-iteration phase gradient autofocus front-end (Wahl et al., 1994) on the network's input window;
+- `+afcanon`: the `AutofocusCanon` front-end on the network's input window, applied to both axes, because the MSTAR files do not record which axis is azimuth.
 
-**Physically ordered pipeline.**
-- A motion phase error acts on the linear complex image, before any amplitude compression. The data are therefore kept linear ($z/s$).
-- The phase error, the blur augmentation, PGA and the canonicalizer all act on the linear signal. The compression $\log(1+|z|)\,e^{j\angle z}$ is applied inside the network afterwards, before the classifier and before `+dcanon`.
-- For models without an autofocus component, this is the same function as the Section 5 pipeline (`check_11`: 100 % identical predictions). Their saved weights are therefore reused, and only the 36 autofocus models are trained in this pipeline.
+The 13 model families of Section 5 are evaluated with the same errors. For models without an autofocus component, the linear pipeline computes the same function as the Section 5 pipeline (`check_11`: identical predictions for 37 of 39 saved weights, 93.6–99.5 % for two seeds of the ill-conditioned `G-Norm/H0`), so their saved weights are reused. `+pga` and `+afcanon` see no blur during training, so their weights are shared with the earlier version of this experiment; only the 12 `+defaug` models are trained with the full-chip blur.
 
-**Correction notice.** A first run applied the phase errors to the compressed chips. The two orders differ by 14–28 % of the signal norm, and that run produced different conclusions; Section 6.4 compares them. All numbers in Sections 6.2 and 6.3 come from the physically ordered pipeline.
+**Where the numbers come from.** Sections 6.2 and 6.3 report the project notebook's run on Kaggle (`notebook/sar_cvnn_project.ipynb`, GPU T4 ×2), which evaluated all 108 models with this setup and trained the 12 `+defaug` models.
 
 ### 6.2 Results (100 % training data, error along axis 0; mean ± std over 3 seeds)
 
 | Model | Clean | `quad1pi` | `quad4pi` | `quad8pi` | `sine1pi` | `rw0.5pi` | `rw1pi` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Real-Amp` | **92.1 ± 0.9** | 87.7 ± 1.3 | 61.1 ± 0.5 | 45.3 ± 0.6 | 47.4 ± 0.8 | 62.2 ± 1.4 | 44.6 ± 2.1 |
-| `Real-ReIm` | 84.5 ± 0.5 | 84.5 ± 0.9 | 63.3 ± 1.4 | 45.9 ± 0.9 | 49.6 ± 1.4 | 64.1 ± 1.0 | 47.0 ± 1.8 |
-| `Inv-Coh` | 84.8 ± 0.8 | 84.8 ± 0.6 | 64.3 ± 1.6 | 48.0 ± 0.8 | 51.3 ± 0.4 | 66.7 ± 1.1 | 49.1 ± 1.3 |
-| `Fuse-AmpCoh` | 85.5 ± 0.7 | 85.6 ± 0.8 | 64.6 ± 2.5 | 47.7 ± 2.7 | 50.7 ± 3.1 | 66.0 ± 1.7 | 49.1 ± 3.1 |
-| `Inv-Coh+dopaug` | 87.9 ± 0.4 | 88.2 ± 0.5 | 66.5 ± 1.6 | 50.0 ± 1.4 | 53.4 ± 1.0 | 69.4 ± 1.5 | 49.9 ± 0.6 |
-| `Real-Amp+defaug` | 88.7 ± 0.9 | 84.0 ± 1.3 | 83.9 ± 0.9 | 79.2 ± 1.2 | 75.1 ± 1.6 | 81.5 ± 0.6 | 75.1 ± 0.8 |
-| `Real-ReIm+defaug` | 79.5 ± 0.2 | 79.3 ± 0.3 | 79.8 ± 0.8 | 75.6 ± 0.6 | 72.2 ± 0.9 | 77.6 ± 1.0 | 72.8 ± 0.8 |
-| **`Real-Amp+pga`** | 87.9 ± 0.9 | **87.8 ± 0.8** | **87.9 ± 0.8** | **88.0 ± 1.0** | **87.6 ± 0.8** | **88.2 ± 1.1** | **86.6 ± 1.0** |
-| `Real-Amp+afcanon` | 84.4 ± 1.2 | 84.4 ± 1.2 | 84.4 ± 1.2 | 84.4 ± 1.2 | 84.4 ± 1.2 | 84.4 ± 1.2 | 84.4 ± 1.2 |
-| `Inv-Coh+afcanon` | 82.8 ± 0.6 | 82.8 ± 0.6 | 82.8 ± 0.6 | 82.8 ± 0.6 | 82.8 ± 0.6 | 82.8 ± 0.6 | 82.8 ± 0.6 |
-| `Fuse-AmpCoh+afcanon` | 82.2 ± 0.8 | 82.2 ± 0.8 | 82.2 ± 0.8 | 82.2 ± 0.8 | 82.2 ± 0.8 | 82.2 ± 0.8 | 82.2 ± 0.8 |
+| `Real-Amp` | **92.1 ± 0.9** | 87.9 ± 1.3 | 61.2 ± 0.6 | 46.1 ± 0.7 | 48.0 ± 0.8 | 59.9 ± 1.2 | 41.5 ± 2.8 |
+| `Real-ReIm` | 84.5 ± 0.5 | 84.7 ± 0.8 | 63.9 ± 1.4 | 46.8 ± 0.7 | 50.2 ± 1.4 | 61.4 ± 1.3 | 44.2 ± 1.9 |
+| `Inv-Coh` | 84.8 ± 0.8 | 85.2 ± 0.6 | 65.9 ± 1.4 | 50.0 ± 1.3 | 52.8 ± 1.2 | 64.4 ± 1.6 | 47.0 ± 0.8 |
+| `Fuse-AmpCoh` | 85.5 ± 0.7 | 86.0 ± 0.6 | 65.3 ± 2.5 | 48.9 ± 2.8 | 51.8 ± 2.9 | 63.8 ± 1.3 | 46.5 ± 2.2 |
+| `Inv-Coh+dopaug` | 87.9 ± 0.4 | **88.4 ± 0.5** | 67.3 ± 1.6 | 51.7 ± 1.5 | 54.5 ± 1.0 | 66.7 ± 2.0 | 47.8 ± 1.0 |
+| `Real-Amp+defaug` | 87.1 ± 2.0 | 83.3 ± 1.9 | 82.7 ± 1.7 | 79.7 ± 2.0 | 75.5 ± 2.5 | 80.2 ± 1.6 | 73.3 ± 0.8 |
+| `Real-ReIm+defaug` | 78.8 ± 1.0 | 79.1 ± 1.1 | 80.3 ± 1.7 | 76.6 ± 1.2 | 73.5 ± 1.1 | 76.9 ± 1.3 | 71.3 ± 0.5 |
+| **`Real-Amp+pga`** | 88.0 ± 0.9 | 87.9 ± 1.0 | **88.3 ± 0.9** | **88.2 ± 1.5** | **88.1 ± 1.1** | **88.5 ± 1.2** | **86.2 ± 0.5** |
+| `Real-Amp+afcanon` | 84.4 ± 1.2 | 84.4 ± 1.2 | 84.9 ± 1.3 | 85.6 ± 1.2 | 85.7 ± 1.3 | 85.2 ± 1.1 | 86.1 ± 1.2 |
+| `Inv-Coh+afcanon` | 82.8 ± 0.6 | 82.7 ± 0.5 | 82.9 ± 0.7 | 83.6 ± 0.8 | 84.2 ± 0.9 | 83.1 ± 0.7 | 84.3 ± 0.6 |
+| `Fuse-AmpCoh+afcanon` | 82.2 ± 0.8 | 82.0 ± 0.7 | 82.4 ± 0.6 | 82.9 ± 0.7 | 83.7 ± 0.8 | 82.8 ± 0.7 | 84.1 ± 0.8 |
 
-**Errors along axis 1.** The ranking of the defended models is the same: `Real-Amp+pga` stays at 86.9–87.8 %. Undefended models degrade less than on axis 0: `Real-Amp` reaches 64.1 % at `quad8pi` and 65.0 % at `rw1pi`. Axis 0 is therefore probably the azimuth axis.
+**Errors along axis 1.** Undefended models degrade less than on axis 0 (`Real-Amp`: 64.0 % at `quad8pi`, 61.4 % at `rw1pi`), so axis 0 is probably the azimuth axis. The defended models behave as on axis 0: `Real-Amp+pga` 87.4–88.2 %, `Real-Amp+afcanon` 84.5–85.8 %.
 
-**With 20 % training data (axis 0):**
-- `Real-Amp+pga`: 75.1 % clean, 75.2 % at `quad8pi`, 74.7 % at `rw1pi`.
-- `Real-Amp+defaug`: 76.3 % clean, 68.0 % at `quad8pi`, 66.2 % at `rw1pi`.
-- `+afcanon` models: flat at 66.0–68.4 %.
+**With 20 % training data** (both axes): `Real-Amp+pga` 74.5–76.2 % under the errors (clean 75.0 %), `Real-Amp+afcanon` 68.2–70.1 % (clean 68.4 %), `Real-Amp+defaug` 65.4–71.5 % (clean 76.1 %), `Real-Amp` down to 38.7 % (`rw1pi`, axis 0).
+
+The full tables, for both axes and both data sizes, are in the executed notebook (`notebook/sar_cvnn_project_executed.ipynb`, Section 8.2).
 
 ### 6.3 Key Findings on Defocused SAR
-1. **Motion phase errors are a serious threat to an undefended classifier.** `Real-Amp` falls from 92.1 % to 45.3 % at `quad8pi` and to 44.6 % under random-walk motion (axis 0).
-2. **Classical autofocus solves the problem for recognition.**
-   - A PGA front-end with an amplitude CNN stays within about 1 point of its own clean accuracy under every tested error, on both axes and at both data sizes.
-   - Its clean accuracy is 4 points below `Real-Amp` (87.9 vs 92.1 %), because PGA also changes clean chips.
-   - It is the best model under every non-trivial error.
-3. **Training on blurred images helps, but less.** `Real-Amp+defaug` keeps 75–84 % under the errors, but loses 3.4 points of clean accuracy, and more under the errors than PGA does.
-4. **The exact canonicalizer is perfectly flat, but over-quotients.**
-   - `+afcanon` gives exactly 0.0 points of degradation under every error.
-   - It is 3.5 points below PGA (84.4 vs 87.9–88.0 %), and 6.7 points below with 20 % of the data.
-   - It removes all azimuth spectral phase structure, including target information that PGA keeps, because PGA estimates only the error.
-5. **Phase-aware models without autofocus are only modestly more robust than amplitude.**
-   - Across all errors and both axes, `Inv-Coh` is −5.6 to +4.6 points from `Real-Amp`. It is *worse* at `quad1pi` on axis 0 (84.8 vs 87.7 %) and at `quad8pi` on axis 1 (58.5 vs 64.1 %).
-   - `Inv-Coh+dopaug` is −1.0 to +7.2 points from `Real-Amp`.
-   - None of these comes close to an autofocus front-end.
+1. **Motion phase errors are a serious threat to an undefended classifier.** `Real-Amp` falls from 92.1 % to 46.1 % at `quad8pi` and to 41.5 % under random-walk motion (axis 0).
+2. **Classical autofocus is the practical solution.**
+   - A PGA front-end with an amplitude CNN stays within 2 points of its own clean accuracy under every tested error, on both axes and at both data sizes (100 % data: 86.2–88.5 % vs 88.0 % clean).
+   - Its clean accuracy is 4 points below `Real-Amp` (88.0 vs 92.1 %); a plausible reason, not tested, is that PGA also modifies clean chips.
+   - With all the data, it is the best model under every error except the mildest (`quad1pi`), where `Inv-Coh+dopaug` is 0.3–0.5 points higher. With 20 % of the data, `Real-ReIm+dopaug` beats it at `quad1pi` (both axes) and at `quad4pi` on axis 1.
+3. **Training on blurred images helps, but less.** `Real-Amp+defaug` keeps 73–83 % under the errors, despite being trained on exactly the test error families, and loses 5 points of clean accuracy.
+4. **The autofocus canonicalizer is no longer exact, but stays flat in accuracy.**
+   - With the blur applied to the full chip, its canonical images differ from the clean ones by 11–77 % (Section 2.4), yet its accuracy does not fall: 84.4 % clean, 84.4–86.1 % under the errors. It even rises slightly under strong errors; we have not explained this.
+   - It is 0.1–3.5 points below PGA with all the data (a tie at `rw1pi` on axis 0: 86.1 vs 86.2 %) and 4.7–7.3 points below with 20 % of the data.
+   - A plausible reason for the gap is that the canonicalizer also removes signal structure that PGA keeps; we have not separated this from other causes (it runs on both axes, and also removes azimuth circular shifts).
+5. **The canonicalizer costs Doppler robustness.** With a phase-using classifier behind it, a 4-bin Doppler ramp along axis 0 lowers accuracy to 35–46 % (`Inv-Coh+afcanon`; `Fuse-AmpCoh+afcanon` 38–43 %; clean 81–83 %), worse than plain `Inv-Coh` (58.0 %). A linear ramp shifts the azimuth spectrum instead of changing its phase, so the canonicalizer does not remove it. `Real-Amp+afcanon` is unaffected, since amplitude ignores the ramp.
+6. **Phase-aware models without autofocus are only modestly more robust than amplitude.** Across all errors and both axes, `Inv-Coh` is −5.7 to +5.6 points from `Real-Amp` with all the data, and −4.0 to +11.6 points with 20 % of the data; `Inv-Coh+dopaug` is −1.1 to +6.8 and −0.9 to +9.9 points. None of them comes close to an autofocus front-end.
 
-### 6.4 Correction: Order of Defocus and Amplitude Compression
-The first version of this experiment applied the phase errors, the blur augmentation, PGA and the canonicalizer to the *log-compressed* chips. That order is not physical. It changed the conclusions:
+### 6.4 Corrections: Two Flaws in Earlier Versions of This Experiment
+The defocus test went through three versions. Only the last is physically sound; the earlier results are kept in the repository for reference (`AF_RESULTS.md`, `AF_RESULTS_lin.md`), but no conclusion relies on them.
 
-| Model (100 %, axis 0) | Metric | Compressed-then-blurred (incorrect) | Linear (correct) |
-| :--- | :--- | :---: | :---: |
-| `Real-Amp` | `quad1pi` | 64.9 | 87.7 |
-| `Real-Amp` | `quad8pi` | 33.2 | 45.3 |
-| `Inv-Coh+dopaug` | `quad8pi` | 66.4 | 50.0 |
-| `Inv-Coh+dopaug` | `rw1pi` | 69.9 | 49.9 |
-| `Real-Amp+afcanon` | all | 72.2 | 84.4 |
-| `Real-Amp+pga` | `quad8pi` | 85.4 | 88.0 |
+| Version | Where the phase error is applied | Flaw |
+| :--- | :--- | :--- |
+| 1 | the 96 × 96 crop, **after** the amplitude compression | not physical: the compression does not commute with the azimuth FFT (14–29 % signal difference) |
+| 2 | the 96 × 96 crop, linear signal | circular over exactly the network's window: the operator `+afcanon` inverts, so it was flat **by construction** |
+| 3 (current) | the full 128 × 128 chip, linear signal, then cropped | — |
 
-In the incorrect order:
-- mild defocus looked far more harmful to amplitude networks than it is;
-- the phase-aware networks looked +22 to +33 points more robust;
-- the canonicalizer looked 12 points worse, because it ran on compressed data.
+Key numbers (100 % data, axis 0):
 
-With the physical order, the large phase advantage disappears and the canonicalizer becomes competitive. The incorrect-order results are kept in the repository for reference (`AF_RESULTS.md`), but none of our conclusions rely on them.
+| Model | Metric | Version 1 | Version 2 | Version 3 |
+| :--- | :--- | :---: | :---: | :---: |
+| `Real-Amp` | `quad1pi` | 64.9 | 87.7 | 87.9 |
+| `Real-Amp` | `quad8pi` | 33.2 | 45.3 | 46.1 |
+| `Inv-Coh+dopaug` | `quad8pi` | 66.4 | 50.0 | 51.7 |
+| `Inv-Coh+dopaug` | `rw1pi` | 69.9 | 49.9 | 47.8 |
+| `Real-Amp+pga` | `quad8pi` | 85.4 | 88.0 | 88.2 |
+| `Real-Amp+afcanon` | clean / `rw1pi` | 72.2 / 72.2 | 84.4 / 84.4 | 84.4 / 86.1 |
+
+- **Version 1** made mild defocus look far more harmful to amplitude networks than it is, made phase-aware networks look +22 to +33 points more robust (`Inv-Coh+dopaug`, axis 0), and made the canonicalizer look 12 points worse, because it ran on compressed data.
+- **Version 2** fixed the order, which removed the large phase advantage. But its flat canonicalizer rows were guaranteed by the test design, not observed.
+- **Version 3** confirms, on a realistic blur, the practical conclusions of version 2: PGA is best, and the canonicalizer stays within a few points of it.
 
 ---
 
@@ -355,8 +360,9 @@ With the physical order, the large phase advantage disappears and the canonicali
   - The subset is not fully balanced: Chicago has only 9 WR and 191 HR patches.
 - **Models.** `Real-Amp`, `Real-ReIm`, `Inv-Herm`, `Fuse-AmpHerm` and `Fuse-AmpHerm+dcanon`, with 2 input channels and 6,000 steps.
 - **Splits.**
-  - A stratified random 70/15/15 split, 3 seeds.
+  - A stratified random 70/15/15 split. The split itself is fixed; the 3 seeds change only the initialization and batch order. The 15 % validation part is not used.
   - **Leave one city out:** train on two cities, test on the third; one run per held-out city.
+  - The random split ignores spatial adjacency between patches of the same city, which may make it optimistic; leave-one-city-out avoids this.
 
 ### 7.2 Results
 
@@ -384,7 +390,8 @@ With the physical order, the large phase advantage disappears and the canonicali
 1. **All five models are within about 1 point; amplitude alone is best.**
    - On the random split, `Real-Amp` leads with 83.2 %. The phase-using models are at 82.5–82.9 %.
    - Across cities, `Real-Amp` leads with 77.4 %. `Fuse-AmpHerm+dcanon` is close at 77.3 %, and `Real-ReIm` reaches 76.3 %.
-   - The invariant models' advantage over `Real-ReIm` (+0.3 to +1.0 points) is within seed noise on the random split. The cross-city numbers come from single runs, and `Real-ReIm` is best on Chicago.
+   - The invariant models' advantage over `Real-ReIm` (+0.3 to +0.4 points on the random split, +0.1 to +1.0 points across cities) is within seed noise. The cross-city numbers come from single runs, and `Real-ReIm` is best on Chicago.
+   - The independent rerun in the project notebook reproduces this: within 0.3 points on the random split and within 1.6 points across cities, with the same conclusion.
    - The invariant models' real benefit is a guarantee: 100 % phase consistency (vs 95.0 % for `Real-ReIm`) and, with `+dcanon`, exact Doppler invariance.
 2. **Why phase cannot help here.**
    - Sentinel-1 StripMap dual-pol measures **co-pol + cross-pol (HH + HV)**.
@@ -425,8 +432,9 @@ Comparing `Pow+Mag` with `Pow+Coh` isolates the contribution of the phase.
 **Protocol.**
 - **Model.** Patch classification (16 × 16 patch, labelled by its centre pixel) with the same real LPS backbone as the invariant-first classifier.
 - **Spatially disjoint split.** The image is cut into 32 × 32 blocks, and 30 % of the blocks (random per seed, every class present) form the training area. A patch is used only if its whole window lies in one area, so training and test patches never overlap.
-- **Training.** 100 or 1,000 training patches per class, 2,000 steps, 5 seeds; each seed changes both the split and the initialization.
-- **Test.** Every valid labelled test pixel: 370k–393k per seed.
+- **Training.** 100 or 1,000 training patches per class, 2,000 steps, 5 seeds; each seed changes both the split and the initialization. A class with fewer valid training-area pixels than the budget uses all of them: with 1,000 per class, bare soil (a thin coastal strip) has only 534 (seed 2) and 652 (seed 4) training patches.
+- **Test.** Every valid labelled test pixel: 371k–406k per seed.
+- **Limitation of the design.** The backbone pools globally over the circular 16 × 16 patch, so it cannot tell which pixel is the centre; this mainly hurts pixels near class boundaries, equally for every feature set.
 - **Metrics.** Overall accuracy (OA), average per-class recall (AA) and Cohen's $\kappa$.
 
 ### 8.2 Results (mean ± std over 5 seeds)
@@ -449,7 +457,7 @@ Comparing `Pow+Mag` with `Pow+Coh` isolates the contribution of the phase.
 | `Pow+HHVV` | 96.0 ± 0.6 | 90.6 ± 2.6 | 0.938 | 75.7 ± 13.3 | 95.4 ± 2.9 | 98.6 ± 0.4 | 95.8 ± 1.1 | 87.4 ± 2.0 |
 | **`Pow+Coh`** | **96.3 ± 0.5** | **90.8 ± 2.0** | **0.943** | 72.6 ± 10.4 | **96.2 ± 1.8** | **98.8 ± 0.3** | **95.8 ± 1.0** | **90.7 ± 1.9** |
 
-**Paired gains of `Pow+Coh` (same split and seed), in points:**
+**Paired gains of `Pow+Coh` (same split and seed), in points** (repository run; the 5 seeds are the independent units, since OA and AA, and the two budgets, share splits):
 
 | Budget | OA vs `Pow` | AA vs `Pow` | OA vs `Pow+Mag` | AA vs `Pow+Mag` |
 | :--- | :---: | :---: | :---: | :---: |
@@ -458,19 +466,21 @@ Comparing `Pow+Mag` with `Pow+Coh` isolates the contribution of the phase.
 
 ### 8.3 Key Findings
 1. **On quad-pol data, the polarimetric phase gives a consistent real-world gain.**
-   - The full phase-invariant Hermitian features beat the channel powers by 2.9 points OA and 5.2 points AA with 100 patches per class, and by 2.1 and 2.9 points with 1,000.
-   - The gain is positive in all 20 paired comparisons (5 seeds × 2 budgets × 2 metrics).
-2. **The gain comes from the phase, not from coherence magnitude.** Adding $|\rho_{ij}|$ alone gives +0.2 to +0.7 points OA. Adding the phase on top of it gives a further +1.4 to +3.0 points OA in every paired comparison.
+   - The full phase-invariant Hermitian features beat the channel powers by 2.9 points OA and 5.1 points AA with 100 patches per class (paired means), and by 2.1 and 2.9 points with 1,000.
+   - The gain is positive on all 5 seeds, for both budgets and both metrics.
+   - The independent rerun in the project notebook reproduces it: OA within 0.3 points of the repository run, and again positive on every seed (OA +1.0 to +4.0 over `Pow`, +0.9 to +3.2 over `Pow+Mag`).
+2. **The gain comes from the phase, not from coherence magnitude.** Adding $|\rho_{ij}|$ alone gives +0.2 to +0.7 points OA on average (and −0.03 points on one seed). Adding the phase on top of it gives a further +1.4 to +3.0 points OA on every seed.
 3. **Most of the gain is in the HH–VV correlation, as polarimetric theory predicts.**
    - `Pow+HHVV` alone recovers most of it (93.7 vs 94.0 %; 96.0 vs 96.3 %).
-   - The HH–HV and HV–VV terms add the rest, mostly for vegetation (84.2 → 90.7 % with 100 patches per class). These are the terms that distinguish oriented structures from volume scattering.
+   - Whether the HH–HV and HV–VV terms add anything beyond that is within noise: `Pow+HHVV` beats `Pow+Coh` on some seeds. The largest difference is for vegetation (84.2 → 90.7 % with 100 patches per class), but its seed-to-seed spread is 7 points.
 4. **The classes that gain most are those that power alone confuses.** With 100 patches per class:
    - mountain: 83.2 → 96.8 %;
    - vegetation: 79.4 → 90.7 %;
    - water and urban change little.
    
    Bare soil is a thin coastal strip; its recall varies widely between seeds, and the phase does not help it.
-5. **This is the regime the dual-pol data could not test.** Comparing Sections 7 and 8: phase-invariant Hermitian features help exactly when the scattering physics puts information in the cross-channel phase.
+5. **This is consistent with the scattering physics, but not proof of it.** Phase-invariant Hermitian features help on the quad-pol scene, where the HH–VV phase carries information, and not on dual-pol HH+HV, where reflection symmetry removes it. The two datasets also differ in band (L vs C), number of looks, task, model and scene, and there is a single quad-pol scene.
+6. **The class names were checked against the data.** The per-class statistics behind the corrected names are printed by `polsf.py prepare` (saved to `results/label_check.json`) and by the project notebook (Section 5.3).
 
 ---
 
@@ -481,16 +491,16 @@ Comparing `Pow+Mag` with `Pow+Coh` isolates the contribution of the phase.
 2. **Invariant-first is the right way to use phase on real speckled SLC data.**
    - Stacking deep complex convolutions fails on single-look speckle, and can amplify float32 rounding by $10^7\times$.
    - Computing exact Hermitian/coherency invariants in the first layer, followed by a real LPS CNN, learns normally and keeps exact $U(1)$ consistency.
-   - It roughly matches the common `[Re, Im]` input on MSTAR and S1SLC\_CVDL. It beats it clearly once Doppler is handled (MSTAR, 87.9 vs 84.5 %), but is below it with 20 % of MSTAR (69.7 vs 72.1 %).
+   - It roughly matches the common `[Re, Im]` input on MSTAR and S1SLC\_CVDL. It beats it clearly once Doppler is handled (MSTAR, 87.9 vs 84.5 %), but `Inv-Herm` is below it with 20 % of MSTAR (69.7 vs 72.1 %).
 3. **When phase beats amplitude on real SAR:**
    - *Clean single-channel SLC (MSTAR):* no. Amplitude wins (92.1 vs 84.5–87.9 %).
    - *Dual-pol co/cross SLC (S1SLC\_CVDL, HH+HV):* no. All models are within about 1 point, as reflection symmetry predicts.
-   - *Quad-pol (PolSF AIRSAR):* **yes.** The full covariance features beat powers alone by 2–3 points OA (2–5 points AA), consistently across seeds. The gain comes from the phase.
-   - *Defocused SAR (MSTAR-AF):* not meaningfully. Without autofocus, phase-aware models gain at most a few points, and classical PGA makes the question moot.
+   - *Quad-pol (PolSF AIRSAR):* **yes.** The full covariance features beat powers alone by 2–3 points OA (3–5 points AA), on every seed, in two independent runs. The gain comes from the phase. One scene.
+   - *Defocused SAR (MSTAR-AF):* not meaningfully. Without autofocus, phase-aware models gain a few points with all the data (up to about 12 with 20 %), and classical PGA makes the question moot.
 4. **Canonicalization works fully for low-dimensional nuisances and over-quotients high-dimensional ones.**
    - 2D linear Doppler canonicalization (`+dcanon`) is exact and costs no accuracy on MSTAR or S1SLC\_CVDL.
-   - Azimuth phase-error canonicalization (`+afcanon`, $N$-dimensional) is exact and flat, but costs 3.5 points (6.7 points with 20 % of the data) against classical PGA. PGA estimates only the error, while the canonicalizer discards all azimuth spectral phase.
-5. **The order of physical operations matters.** Applying motion errors after amplitude compression changed several conclusions of the autofocus study. Corruptions have to be simulated in the domain where they physically occur.
+   - Azimuth phase-error canonicalization (`+afcanon`, $N$-dimensional) is exact only for a circular error on the observed window. Under a realistic blur it is not exact but stays flat in accuracy, 0.1–3.5 points below classical PGA (4.7–7.3 with 20 % of the data), and with a phase-using classifier it gives up Doppler robustness.
+5. **Corruptions must be simulated where they physically occur.** Applying motion errors after amplitude compression, and then circularly on the network's own window, each changed the conclusions of the autofocus study (Section 6.4). A test that uses the method's own assumptions to generate the corruption cannot test the method.
 
 ### 9.2 Limitations and Remaining Work
 - **PolSF is one scene, and multilooked.**
@@ -498,7 +508,9 @@ Comparing `Pow+Mag` with `Pow+Coh` isolates the contribution of the phase.
   - The spatial block split prevents any overlap between training and test patches, but neighbouring blocks still share scene statistics.
   - Next steps: quad-pol *SLC* scenes (e.g. the RADARSAT-2 and ALOS-2 San Francisco images, once the IETR archive is available again), and cross-sensor or cross-scene tests.
 - **Scoped autofocus canonicalization.** A canonicalizer that removes only low-order (e.g. quadratic) phase errors could keep more target information. Keeping it exact when the estimated phase wraps is an open problem.
-- **Azimuth-only canonicalization.** `AutofocusCanon` is applied to both axes because MSTAR does not record the azimuth axis. An axis-0-only variant would discard less information.
+- **Azimuth-only canonicalization.** `AutofocusCanon` is applied to both axes because MSTAR does not record the azimuth axis. An axis-0-only variant would discard less information, and would show how much of its gap to PGA comes from the second axis.
+- **Autofocus on the whole image.** Here PGA and the canonicalizer run on the 96 × 96 chip the classifier sees. A real processor autofocuses the full image before chips are cut out, which would likely help both.
+- **Evaluation protocol.** MSTAR uses all serial numbers rather than the standard SOC subset, and there is no validation set anywhere: every choice was made on the test sets. The `+defaug` baseline is trained on exactly the test error families.
 - **Synthetic scale-up.** The synthetic study is a 2-seed, 1,000-step pilot. The prepared 5-seed, 3,000-step grid (`experiments/run_local.sh`) has not been run.
 - **Backbone capacity on MSTAR.** Whether the clean amplitude-vs-phase gap persists with higher-capacity backbones (the 97–99 % regime) is untested.
 - **Non-circular displacement and chirps.** Neither LPS nor lag-1 canonicalization is exactly invariant to real (non-circular) target displacement, or to spatially varying quadratic Doppler drift (chirps).
@@ -509,13 +521,15 @@ Comparing `Pow+Mag` with `Pow+Coh` isolates the contribution of the phase.
 
 | Component | Entry point / files | Artifacts |
 | :--- | :--- | :--- |
-| Theory and exactness checks | `checks/check_01_*.py` … `checks/check_11_linear_domain.py` | `experiments/logs/check_10.log` |
+| Theory and exactness checks | `checks/check_01_*.py` … `checks/check_11_linear_domain.py` | `experiments/logs/check_10.log`, `experiments/logs/check_11.log` |
 | Synthetic PolSAR (6-class K-distributed) | `train/run_experiments.py`, `train/summarize.py` | `train/results/grid.jsonl` |
 | Synthetic 5-seed follow-up grid (not run) | `experiments/run_local.sh` | `experiments/local/results/` |
 | MSTAR SOC + Doppler/fusion (72 runs) | `experiments/mstar/mstar.py` (`grid --grid base\|ab`, `reeval`) | `experiments/mstar/results/MSTAR_RESULTS.md` |
 | MSTAR float32 vs float64 conditioning | `experiments/mstar/checks/gnorm_f64.py` | `experiments/mstar/README.md` |
-| MSTAR autofocus, physically ordered (36 runs + evaluation of all models) | `experiments/run_af_lin.sh` (`mstar.py --domain linear`) | `experiments/mstar/results/AF_RESULTS_lin.md`; weights in `experiments/mstar/weights/ckpt_lin` (Git LFS) |
-| MSTAR autofocus, first version (superseded; Section 6.4) | `experiments/run_af.sh`, `experiments/run_af.ps1` | `experiments/mstar/results/AF_RESULTS.md` |
+| **Project notebook** (all real-data experiments; Kaggle GPU T4 ×2, about 10 h) | `notebook/sar_cvnn_project.ipynb` (built by `notebook/build_notebook.py`) | executed copy `notebook/sar_cvnn_project_executed.ipynb`; raw results and run log in `notebook/kaggle_run1/` |
+| MSTAR autofocus, version 3 (blur on the full chip; Section 6) | the project notebook, or `experiments/run_af_lin.sh` (`mstar.py --domain linear --blur full`) | `notebook/kaggle_run1/results/mstar_af__w*.jsonl`; `+defaug` weights in `experiments/mstar/weights/ckpt_linf` (Git LFS) |
+| MSTAR autofocus, version 2 (blur on the crop; superseded) | `experiments/run_af_lin.sh` with `BLUR=crop` | `experiments/mstar/results/AF_RESULTS_lin.md`; weights in `experiments/mstar/weights/ckpt_lin` (Git LFS; the `+pga`/`+afcanon` ones are also used by version 3) |
+| MSTAR autofocus, version 1 (superseded) | `experiments/run_af.sh`, `experiments/run_af.ps1` | `experiments/mstar/results/AF_RESULTS.md` |
 | S1SLC\_CVDL dual-pol (30 runs, random + leave one city out) | `experiments/run_s1.ps1`, `experiments/s1slc/s1.py` | `experiments/s1slc/results/S1_RESULTS.md` |
 | PolSF AIRSAR quad-pol (40 runs) | `experiments/polsf/polsf.py` (`prepare`, `grid`, `summarize`) | `experiments/polsf/results/POLSF_RESULTS.md` |
 | ALOS-2 PolSF SLC pipeline (prepared; data unavailable) | `experiments/run_realdata.sh`, `experiments/realdata/` | `experiments/realdata/results/` |
