@@ -310,7 +310,7 @@ The 13 model families of Section 5 are evaluated with the same errors. For model
 
 **With 20 % training data** (both axes): `Real-Amp+pga` 74.5–76.2 % under the errors (clean 75.0 %), `Real-Amp+afcanon` 68.2–70.1 % (clean 68.4 %), `Real-Amp+defaug` 65.4–71.5 % (clean 76.1 %), `Real-Amp` down to 38.7 % (`rw1pi`, axis 0).
 
-The full tables, for both axes and both data sizes, are in the executed notebook (`notebook/sar_cvnn_project_executed.ipynb`, Section 8.2).
+The full tables, for both axes and both data sizes, are in the project notebook (`notebook/sar_cvnn_project.ipynb`, Section 8.2).
 
 ### 6.3 Key Findings on Defocused SAR
 1. **Motion phase errors are a serious threat to an undefended classifier.** `Real-Amp` falls from 92.1 % to 46.1 % at `quad8pi` and to 41.5 % under random-walk motion (axis 0).
@@ -526,7 +526,7 @@ Comparing `Pow+Mag` with `Pow+Coh` isolates the contribution of the phase.
 | Synthetic 5-seed follow-up grid (not run) | `experiments/run_local.sh` | `experiments/local/results/` |
 | MSTAR SOC + Doppler/fusion (72 runs) | `experiments/mstar/mstar.py` (`grid --grid base\|ab`, `reeval`) | `experiments/mstar/results/MSTAR_RESULTS.md` |
 | MSTAR float32 vs float64 conditioning | `experiments/mstar/checks/gnorm_f64.py` | `experiments/mstar/README.md` |
-| **Project notebook** (all real-data experiments; Kaggle GPU T4 ×2, about 10 h) | `notebook/sar_cvnn_project.ipynb` (built by `notebook/build_notebook.py`) | executed copy `notebook/sar_cvnn_project_executed.ipynb`; raw results and run log in `notebook/kaggle_run1/` |
+| **Project notebook** (all real-data experiments; Kaggle GPU T4 ×2, about 10 h) | `notebook/sar_cvnn_project.ipynb` (executed, with all outputs and figures) | raw results and run log in `notebook/kaggle_run1/` |
 | MSTAR autofocus, version 3 (blur on the full chip; Section 6) | the project notebook, or `experiments/run_af_lin.sh` (`mstar.py --domain linear --blur full`) | `notebook/kaggle_run1/results/mstar_af__w*.jsonl`; `+defaug` weights in `experiments/mstar/weights/ckpt_linf` (Git LFS) |
 | MSTAR autofocus, version 2 (blur on the crop; superseded) | `experiments/run_af_lin.sh` with `BLUR=crop` | `experiments/mstar/results/AF_RESULTS_lin.md`; weights in `experiments/mstar/weights/ckpt_lin` (Git LFS; the `+pga`/`+afcanon` ones are also used by version 3) |
 | MSTAR autofocus, version 1 (superseded) | `experiments/run_af.sh`, `experiments/run_af.ps1` | `experiments/mstar/results/AF_RESULTS.md` |
