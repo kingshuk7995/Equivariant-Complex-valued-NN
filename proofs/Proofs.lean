@@ -1,0 +1,5 @@
+import Proofs.Prop1Polyphase
+import Proofs.Prop2Invariants
+import Proofs.Prop3HeisenbergNoGo
+import Proofs.Prop4DopplerCanon
+import Proofs.AutofocusCanon
