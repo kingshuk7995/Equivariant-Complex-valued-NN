@@ -1,30 +1,12 @@
 #!/usr/bin/env bash
-# =============================================================================
-# kaggle_push.sh — run shards of the MSTAR grid as private Kaggle GPU kernels
-# =============================================================================
+# kaggle_push.sh -- run shards of the MSTAR grid as private Kaggle GPU kernels
 #
-# The GitHub repo is private, so the code travels as a PRIVATE Kaggle dataset
-# (<user>/ecvnn-code: train/models.py + experiments/mstar/mstar.py, flat). Each shard is a
-# private script kernel <user>/ecvnn-mstar-shard<i> on a T4 GPU, internet off, with the inputs
-# scream11/mstar-complex-mat and <user>/ecvnn-code. Uses the default Kaggle credentials
-# (~/.kaggle/access_token, i.e. your own account).
-#
-# USAGE
-#   bash experiments/mstar/kaggle_push.sh push   [shards]   # default shards "0 1" (of 3); shard 2 runs locally
+# Usage:
+#   bash experiments/mstar/kaggle_push.sh push   [shards]
 #   bash experiments/mstar/kaggle_push.sh status [shards]
-#   bash experiments/mstar/kaggle_push.sh fetch  [shards]   # download outputs, merge into results/, summarize
-#   RESUME=1 bash experiments/mstar/kaggle_push.sh push 0  # new version that starts from the previous
-#                                                          # version's output (finished runs skipped)
-#   Local shard:  MSTAR_OUT=experiments/mstar/results uv run python experiments/mstar/mstar.py grid --shard 2/3
-#
-#   Follow-up grid A/B (fusion + Doppler, 36 runs in 4 shards; Kaggle allows 2 GPU sessions at once):
-#   GRID=ab NSHARDS=4 bash experiments/mstar/kaggle_push.sh push 0 1     # later: push 2 3
-#   GRID=ab NSHARDS=4 bash experiments/mstar/kaggle_push.sh status|fetch 0 1 2 3
-#   Kernels for grid "ab" are named <user>/ecvnn-mstar-ab-shard<i> (the base grid keeps its names).
-#
-# COST: each shard is 12 runs × ~10–20 min ≈ 2.5–4 GPU-hours of the weekly Kaggle quota
-#   (check with `kaggle quota`). Kernels stop starting new runs after 10.5 h (session limit 12 h).
-# =============================================================================
+#   bash experiments/mstar/kaggle_push.sh fetch  [shards]
+#   RESUME=1 bash experiments/mstar/kaggle_push.sh push 0
+#   GRID=ab NSHARDS=4 bash experiments/mstar/kaggle_push.sh push 0 1
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"

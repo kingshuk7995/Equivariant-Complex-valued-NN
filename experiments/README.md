@@ -1,34 +1,34 @@
-# Follow-up experiments (items 1–6)
+# Follow-up experiments (items 1-6)
 
-Code for the six follow-up items proposed after the v3 check. Two entry points, both restartable and documented at the top of each script:
+Scripts for the follow-up experiments. Two entry points, both restartable and documented at the top of each script:
 
 | command | items | needs | time |
 |---|---|---|---|
-| `bash experiments/run_realdata.sh` | 1: E0 on real ALOS-2 / PolSF data | download (~a few GB), authors' code | ≈ ½–1 day, mostly 2 PolSF trainings; `fetch diag` alone ≈ 1 h |
-| `bash experiments/run_local.sh` | 2–6: synthetic data | nothing | ≈ 5.5–6 h |
+| `bash experiments/run_realdata.sh` | 1: E0 on real ALOS-2 / PolSF data | download (~a few GB), authors' code | ~0.5-1 day, mostly 2 PolSF trainings; `fetch diag` alone ~1 h |
+| `bash experiments/run_local.sh` | 2-6: synthetic data | nothing | ~5.5-6 h |
 
 ## Items
 
 | item | question | code | output |
 |---|---|---|---|
-| 1b | Are real classes non-circular? Is there Doppler/coherence for workstream B? | `realdata/diagnostics.py` | `realdata/results/diagnostics.md` |
+| 1b | Are real classes non-circular? Is there Doppler/coherence for canonicalization? | `realdata/diagnostics.py` | `realdata/results/diagnostics.md` |
 | 1d | Do the released ALOS-2 autoencoders break phase symmetry, and where (selector vs rest)? | `realdata/e0_alos_checkpoints.py` | `e0_alos.jsonl` |
-| 1e–f | Same for PolSF segmentation, per class, plus the κ̂–sensitivity correlation | `realdata/train_polsf.py`, `realdata/e0_polsf.py` | `e0_polsf.jsonl` |
-| 2 | Selector × head, full 2×2, 5 seeds, 3000 steps | `local/grid.py 2` | `results/item2.jsonl` |
+| 1e-f | Same for PolSF segmentation, per class, plus the kappa_hat-sensitivity correlation | `realdata/train_polsf.py`, `realdata/e0_polsf.py` | `e0_polsf.jsonl` |
+| 2 | Selector x head, full 2x2, 5 seeds, 3000 steps | `local/grid.py 2` | `results/item2.jsonl` |
 | 3 | Normalised coherency projection (bounded, texture-invariant on its input) | `local/grid.py 3`, `train/models.py:Coherency` | `results/item3.jsonl` |
 | 4 | Does the phase shortcut need a non-circular class? | `local/grid.py 4` | `results/item4.jsonl` |
-| 5 | Soft (weighted) Doppler frame vs hard canonicalization | `checks/check_09_soft_frame.py` | `checks/results_09.txt` (regenerated on run; results in `RESULTS.md` §3) |
+| 5 | Soft (weighted) Doppler frame vs hard canonicalization | `checks/check_09_soft_frame.py` | `checks/results_09.txt` (regenerated on run; results in `RESULTS.md` Sec. 3) |
 | 6 | Is the pilot's Ph.S < 100 % numerical? TF32 vs float32 vs float64 | `local/eval_f64.py` | `results/item6.jsonl` |
 
 Tables: `results/LOCAL_RESULTS.md` and `realdata/results/REALDATA_RESULTS.md` (auto-generated).
 
 ## Real-world test on MSTAR (`mstar/`)
 
-This was added because the course asks for real-world usage, and the ALOS-2 / PolSF source server (IETR) was unreachable on 2026-11-13.
+The ALOS-2 / PolSF source server (IETR) was unreachable when we ran these tests, so we added MSTAR as a real-world SAR benchmark.
 
-**Task.** MSTAR is the standard real SAR automatic-target-recognition benchmark:
+**Task.** MSTAR is a standard real SAR automatic-target-recognition benchmark:
 - single-look complex X-band chips, 10 vehicle classes;
-- train on 17° depression angle (3,671 chips), test on 15° (3,203 chips), all serial numbers (the standard SOC subset has 2,747 / 2,425);
+- train on 17 deg depression angle (3,671 chips), test on 15 deg (3,203 chips), all serial numbers (the standard SOC subset has 2,747 / 2,425);
 - data from the Kaggle dataset `scream11/mstar-complex-mat`, which stores magnitude and phase.
 
 **Models:**
@@ -68,11 +68,11 @@ Evaluation runs in strict float32.
   - `--ckpt-dir` / `--ckpt-every`, for atomic checkpoints, exact resume (model, optimizer, scheduler, RNG) and saving `final.pt`;
   - an extra `oa_tex` metric (heavier-tailed test texture).
 
-## What was tested before handing over
+## Verification notes
 
-All tests were short, on this machine.
+Smoke tests were run locally on small runs:
 
-- **Items 2–6, end to end on small runs:**
+- **Items 2-6, end to end on small runs:**
   - all new models build;
   - kill-and-resume continues from the checkpoint;
   - the grid skips finished configs;
@@ -86,8 +86,8 @@ All tests were short, on this machine.
   - it gives no gain in noise robustness.
 - **Item 6 smoke test:** with TF32 (PyTorch's default for cuDNN convolutions, and what `train.py` enables), worst-case Ph.S is 99.993 %. With strict float32 or float64 it is exactly 100 %.
 - **Item 1b, on synthetic tiles with a planted non-circular class and a Doppler offset:**
-  - the rank test is calibrated (≈ 5 % on circular classes);
-  - the planted class is found (κ̂ 0.74 vs null 0.036) **only after coherence-gated demodulation**. A Doppler offset hides non-circularity from the pooled κ̂, and demodulating an incoherent axis destroys it. Both effects are now handled in the code.
-- **Item 1e–f loop logic** (training, split, focal loss, τ schedule, checkpoint and resume, extending epochs, E0 metrics): tested with a stand-in model that has the authors' `encode`/`decode` interface.
+  - the rank test is calibrated (~5 % on circular classes);
+  - the planted class is found (kappa_hat 0.74 vs null 0.036) **only after coherence-gated demodulation**. A Doppler offset hides non-circularity from the pooled kappa_hat, and demodulating an incoherent axis destroys it. Both effects are now handled in the code.
+- **Item 1e-f loop logic** (training, split, focal loss, tau schedule, checkpoint and resume, extending epochs, E0 metrics): tested with a stand-in model that has the authors' `encode`/`decode` interface.
 
-**Not executed here:** anything that imports the authors' code or loads their checkpoints (steps `e0alos`, `train`, `e0polsf`). The sandbox does not let me run third-party repository code, so these paths were written against their source and the torchcvnn API but are untested. The real download was not run either. If a step fails, the scripts stop with the error and keep all finished work. Fix it and rerun the same command.
+**Not run locally:** steps that import the external `Equivariant_CVNN` repository or download the full ALOS-2/PolSF archive (`e0alos`, `train`, `e0polsf`), which were written against the upstream source and `torchcvnn` API. If a step fails, the scripts stop and keep all finished work so you can fix and rerun.

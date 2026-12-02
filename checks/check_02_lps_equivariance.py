@@ -1,21 +1,9 @@
-"""Check 02: shift- and phase-equivariance of a toy LPS block, per design choice.
-
-For every variant we measure, over random (untrained) models and random inputs:
-  * shift error  : ||F(T_s x) - T_s F(x)|| / ||F(x)||   (circular shift s, 1..9 px)
-  * phase error  : ||F(e^{jphi} x) - e^{jphi} F(x)|| / ||F(x)||
-  * sel. flips   : fraction of inputs whose selected polyphase index changes
-                   under the phase rotation.
-Output F = PU o PD (+ LPF), at full resolution.
-
-Run: uv run --no-project --with numpy python checks/check_02_lps_equivariance.py
-"""
-
 import numpy as np
 
 from toy_lps import LPSBlock, rand_c
 
 VARIANTS = [
-    # name,                          kwargs
+    # name                           kwargs
     ("Norm (paper)",                 dict(proj="norm")),
     ("PolyDec (paper)",              dict(proj="polydec")),
     ("MLP (paper)",                  dict(proj="mlp")),

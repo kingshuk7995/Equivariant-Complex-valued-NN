@@ -1,14 +1,3 @@
-"""Run the experiment grid sequentially (GPU is saturated by one run).
-1000 steps per run (~3.5 min on an RTX 5060 laptop GPU).
-Resumable: configs already present in results/grid.jsonl are skipped.
-
-  A  realistic       : train phase random, n=2000, all 7 models, seeds 0-1   (E1)
-  B  data efficiency : train phase random, n=200, 4 models, seeds 0-1       (E2)
-  C  phase shortcut  : train phase ZERO,  n=2000, 5 models, seeds 0-1       (E0-like)
-
-uv run python train/run_experiments.py
-"""
-
 import json
 import os
 import subprocess
@@ -24,7 +13,7 @@ GRID = (
     + [(m, "random", 200, s) for s in range(2) for m in ["P-Poly", "P-Norm", "G-Norm", "G-Herm"]]
     + [(m, "zero", 2000, s) for s in range(2) for m in ["P-Poly", "P-Norm", "P-MLP", "G-Norm", "G-Herm"]]
 )
-GRID = sorted(GRID, key=lambda g: g[3])  # all settings for seed 0 first
+GRID = sorted(GRID, key=lambda g: g[3])
 
 
 def done():

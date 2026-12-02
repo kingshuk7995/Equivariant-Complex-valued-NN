@@ -1,44 +1,11 @@
 #!/usr/bin/env bash
-# =============================================================================
-# run_af.sh — SAR autofocus application on MSTAR (grid "af")
-# =============================================================================
+# run_af.sh -- SAR autofocus application on MSTAR (grid "af")
 #
-# QUESTION
-#   Uncompensated platform motion leaves an azimuth phase error in a SAR image, which defocuses it.
-#   (1) How much does that hurt target recognition?
-#   (2) Does an exact autofocus canonicaliser built into the network make recognition immune, and how
-#       does it compare with classical autofocus (PGA) and with training on blurred images?
-#   Details: experiments/mstar/README.md, section "Application: SAR autofocus".
-#
-# USAGE (from anywhere inside the repo; Linux, WSL or Git Bash on Windows)
-#   bash experiments/run_af.sh                 # everything, in order (skips steps already done)
-#   bash experiments/run_af.sh <step> [...]    # only the given steps, e.g.  bash experiments/run_af.sh probe
-#   SHARD=0/2 bash experiments/run_af.sh train # train half of the grid (other machine: SHARD=1/2)
-#
-# STEPS                                                              time (laptop GPU, 8 GB)
-#   setup   git lfs pull (39 saved weights) + uv sync               a few minutes
-#   check   exactness check of the canonicaliser, CPU               seconds
-#   data    download MSTAR from Kaggle (needs ~/.kaggle token)      ~580 MB download
-#   prepare build the data cache                                    a few minutes, CPU, ~860 MB on disk
-#   probe   afeval on the 39 saved models: does blur hurt them?     ~30–60 min
-#   train   train the 36 "af" models (6 models x 2 fractions x 3 seeds)   ~5–7 h (resumable)
-#   eval    afeval again: adds the newly trained models             ~20–40 min
-#
-# RESTARTABLE: every step can be re-run. Training checkpoints every 250 steps and skips finished
-#   runs; afeval skips models already in results_af.jsonl. If anything stops, run the same command again.
-#
-# PREREQUISITES: git-lfs, uv, and a Kaggle API token (only for "data"). GPU recommended; CPU works but is slow.
-#
-# OUTPUT (send these back, or commit them):
-#   experiments/mstar/results/AF_RESULTS.md       tables: accuracy under each phase error, per axis
-#   experiments/mstar/results/results_af.jsonl    raw numbers
-#   experiments/mstar/results/results.jsonl       training runs (standard metrics)
-#   experiments/logs/run_af.log                   full log
-#
-# HOW TO READ THE RESULT: in AF_RESULTS.md, look at Real-Amp first. If its accuracy drops clearly
-#   from "clean" to quad8pi / rw1pi, motion blur matters; then compare the +afcanon, +pga and
-#   +defaug rows. One of the two axes should hurt much more: that one is azimuth.
-# =============================================================================
+# Steps: setup, check, data, prepare, probe, train, eval
+# Usage:
+#   bash experiments/run_af.sh
+#   bash experiments/run_af.sh probe
+#   SHARD=0/2 bash experiments/run_af.sh train
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"

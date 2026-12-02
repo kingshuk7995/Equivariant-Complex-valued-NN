@@ -1,17 +1,3 @@
-"""Check 10: the autofocus canonicaliser (train/models.py:AutofocusCanon) and the PGA baseline.
-
-A1  canon(P_phi z) = e^{j phi(0)} canon(z) for ARBITRARY azimuth phase errors phi (independent random
-    phase per frequency), on axis 0, axis 1, and both axes at once (float64).
-A2  the same with an added global phase: the output only changes by a global phase.
-A3  whole models (Real-Amp / Inv-Coh / Fuse-AmpCoh + afcanon, random weights, float64): logits unchanged
-    under a random phase error on both axes plus a global phase.
-A4  image restoration on a synthetic scene (point scatterers + clutter) defocused by a quadratic error
-    (band-edge phase 8 pi): image entropy of |z|^2 (lower = sharper) for clean / defocused / PGA / canon.
-A5  canonicaliser on a single range line (R = 1): output is the same for every scene with the same
-    azimuth power spectrum, i.e. the method relies on many range lines sharing one phase error.
-
-Runs on CPU in a few seconds:  CUDA_VISIBLE_DEVICES="" uv run python checks/check_10_autofocus_canon.py
-"""
 import math
 import os
 import sys
@@ -19,11 +5,10 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "train"))
-from models import AutofocusCanon, PGAFocus, build_classifier  # noqa: E402
+from models import AutofocusCanon, PGAFocus, build_classifier
 
 torch.manual_seed(0)
 D = torch.complex128
-
 
 def perr(x, phi, axis):
     dim = -2 if axis == 0 else -1
@@ -32,29 +17,25 @@ def perr(x, phi, axis):
     h = h[:, None, :, None] if axis == 0 else h[:, None, None, :]
     return torch.fft.ifft(torch.fft.ifftshift(X * h, dim=dim), dim=dim)
 
-
 def rel(a, b):
     return ((a - b).abs().max() / b.abs().max()).item()
-
 
 def entropy(z):
     p = z.abs() ** 2
     p = p / p.sum((-2, -1), keepdim=True)
     return -(p * torch.log(p + 1e-30)).sum((-2, -1)).mean().item()
 
-
 B, N = 4, 96
 x = torch.randn(B, 1, N, N, dtype=D)
 
-# A1, A2
+# we check canonicalization under arbitrary per-frequency phase errors and global phase
 for axis in (0, 1, "both"):
     y = x.clone()
     phis = {}
     for ax in ((0, 1) if axis == "both" else (axis,)):
-        phis[ax] = torch.rand(B, N, dtype=torch.float64) * 2 * math.pi       # arbitrary error per frequency
+        phis[ax] = torch.rand(B, N, dtype=torch.float64) * 2 * math.pi
         y = perr(y, phis[ax], ax)
     c0, c1 = AutofocusCanon.canon(x, axis), AutofocusCanon.canon(y, axis)
-    # the leftover is a global phase per sample: e^{j phi(0)} for each axis -> compare after aligning it
     g = (c1 * c0.conj()).sum((1, 2, 3))
     g = g / g.abs()
     print(f"A1 axis={axis!s:5s}: canon(P_phi z) = e^(j c) canon(z), max rel. error {rel(c1, g[:, None, None, None] * c0):.1e}")
@@ -64,7 +45,7 @@ for axis in (0, 1, "both"):
     g2 = g2 / g2.abs()
     print(f"A2 axis={axis!s:5s}: plus a global phase, max rel. error {rel(c2, g2[:, None, None, None] * c0):.1e}")
 
-# A3
+# we check end-to-end logit invariance of wrapped classifiers
 for name in ["Real-Amp+afcanon", "Inv-Coh+afcanon", "Fuse-AmpCoh+afcanon"]:
     m = build_classifier(name, 10).eval()
     for t in list(m.parameters()) + list(m.buffers()):
@@ -74,7 +55,7 @@ for name in ["Real-Amp+afcanon", "Inv-Coh+afcanon", "Fuse-AmpCoh+afcanon"]:
     with torch.no_grad():
         print(f"A3 {name:20s}: max rel. logit change under phase error (both axes) + global phase {rel(m(y), m(x)):.1e}")
 
-# A4: synthetic scene, quadratic defocus along axis 0
+# we compare image sharpness (entropy) after PGA vs AutofocusCanon
 scene = 0.05 * torch.randn(B, 1, N, N, dtype=D)
 for b in range(B):
     for _ in range(12):
@@ -87,7 +68,7 @@ can = AutofocusCanon.canon1(blur, -2)
 print(f"A4 entropy of |z|^2 (lower = sharper): clean {entropy(scene):.3f} | defocused {entropy(blur):.3f} | "
       f"PGA {entropy(pga):.3f} | canon {entropy(can):.3f}")
 
-# A5: one range line -> canon keeps only the azimuth power spectrum
+# we test a single range line to verify why multiple range lines are required
 a = torch.randn(1, 1, 1, N, dtype=D)
 b_ = torch.fft.ifft(torch.fft.fft(a) * torch.polar(torch.ones(N, dtype=torch.float64), torch.rand(N, dtype=torch.float64) * 6.28))
 ca, cb = AutofocusCanon.canon(a, 1), AutofocusCanon.canon(b_, 1)

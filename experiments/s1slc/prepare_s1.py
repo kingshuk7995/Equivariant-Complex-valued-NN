@@ -1,27 +1,3 @@
-"""Preprocess S1SLC_CVDL (Sentinel-1 StripMap SLC, HH + HV, 100x100 patches, 7 classes, 3 cities) into a
-class-balanced subset that fits in RAM and on Kaggle.
-
-Source: https://ieee-dataport.org/open-access/s1slccvdl-complex-valued-annotated-single-look-complex-sentinel-1-sar-dataset-complex
-  (open access, free IEEE login; 12.24 GB archive). After extracting it, the folder has one subfolder per
-  scene (Chicago, Houston, Sao Paulo), each with .npy files for the HH patches, the HV patches and the labels.
-  Labels are 1..7 = AG (agricultural), FR (forest), HD (high-density urban), HR (high-rise), LD (low-density
-  urban), IR (industrial), WR (water).
-
-The exact file names are not documented, so the script finds them by name: a file whose name contains "HH",
-one with "HV", one with "lab" / "gt" / "class". Run --inspect first: it only prints what it found (names,
-shapes, dtypes, label counts) and reads no patch data.
-
-Output (default experiments/s1slc/data/):
-  X.npy      float16, shape (N, 2 channels [HH, HV], 2 [Re, Im], 100, 100)   ~4 GB for 50k patches
-  y.npy      int8, class 0..6        city.npy   int8, scene index        meta.json  names, counts, source info
-Sampling: up to --per-class patches of each class from each city (seeded), so every city keeps every class
-it has and the leave-one-city-out test stays meaningful.
-
-Usage:
-  uv run python experiments/s1slc/prepare_s1.py --src <extracted folder> --inspect
-  uv run python experiments/s1slc/prepare_s1.py --src <extracted folder> [--per-class 2400] [--out DIR]
-Memory: patches are read through memory-mapped .npy files, one city at a time; peak RAM ~ one city's selection.
-"""
 import argparse
 import glob
 import json
@@ -60,7 +36,6 @@ def find_scenes(src):
 
 
 def as_complex(a):
-    """Accept complex arrays, or real arrays with a trailing / leading axis of size 2 holding (Re, Im)."""
     if np.iscomplexobj(a):
         return a
     if a.shape[-1] == 2:
@@ -116,7 +91,7 @@ def main():
 
     rng = np.random.default_rng(a.seed)
     picks = []
-    for ci, (name, role, lab) in enumerate(plan):
+    for _, _, lab in plan:
         idx = np.concatenate([rng.permutation(np.flatnonzero(lab == c))[:a.per_class] for c in range(1, len(CLASSES) + 1)])
         picks.append(np.sort(idx))
     n = sum(len(p) for p in picks)
@@ -150,7 +125,8 @@ def main():
             "counts": {p[0]: {CLASSES[c]: int(((y == c) & (city == ci)).sum()) for c in range(len(CLASSES))}
                        for ci, p in enumerate(plan)},
             "format": "X float16 (N, ch[HH,HV], [Re,Im], 100, 100); y int8 0..6; city int8"}
-    json.dump(meta, open(os.path.join(a.out, "meta.json"), "w"), indent=1)
+    with open(os.path.join(a.out, "meta.json"), "w") as f:
+        json.dump(meta, f, indent=1)
     print(json.dumps(meta, indent=1))
     print(f"done: {n} patches, {os.path.getsize(os.path.join(a.out, 'X.npy')) / 1e9:.2f} GB in {a.out}")
 

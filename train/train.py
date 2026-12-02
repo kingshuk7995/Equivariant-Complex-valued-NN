@@ -1,21 +1,3 @@
-"""Train / evaluate one LPS-UNet on the synthetic PolSAR benchmark.
-
-Example:
-  uv run python train/train.py --model G-Herm --train-phase random --n-train 2000 --seed 0
-
-Appends one JSON line with all metrics to train/results/results.jsonl.
-Metrics (test set always has random global phase per tile):
-  oa, f1 (macro), recall per class,
-  crs   : circular-shift consistency (% pixels whose label moves with a 1..9 px roll)
-  phs   : phase consistency (% pixels whose label is unchanged under e^{j phi})
-  sel_flip : % tiles where any LPS index changes under e^{j phi}
-  oa_zero  : OA on a test set with phase 0 (shows phase-shortcut learning)
-  oa_tex   : OA on a test set with heavier-tailed texture (Gamma shape 1 instead of 3)
-
-Restartable: with --ckpt-dir the run saves {model, optimizer, scheduler, step, RNG}
-every --ckpt-every steps and resumes from it; the final weights go to final.pt there.
-"""
-
 import argparse
 import json
 import math
@@ -61,12 +43,12 @@ def evaluate(model, x, y, x0, y0, seed, ncls=NUM_CLASSES, xt=None, yt=None):
     res = {"oa": (pred == y).float().mean().item(), "f1": f1,
            "recall": dict(zip(CLASS_NAMES[:ncls], rec))}
 
-    # circular shift consistency
+    # we measure circular shift consistency
     s = torch.randint(1, 10, (2,), generator=g, device=x.device).tolist()
     ps, _ = predict(model, torch.roll(x, s, (2, 3)))
     res["crs"] = (ps == torch.roll(pred, s, (1, 2))).float().mean().item()
 
-    # phase consistency + selector flips
+    # we measure global phase consistency and selector flip rate
     phi = torch.rand(len(x), 1, 1, 1, generator=g, device=x.device) * 2 * math.pi
     pp, selp = predict(model, x * torch.polar(torch.ones_like(phi), phi))
     res["phs"] = (pp == pred).float().mean().item()
@@ -85,7 +67,7 @@ def save_ckpt(path, model, opt, sched, step):
     torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
                 "step": step, "rng_cpu": torch.get_rng_state(),
                 "rng_cuda": torch.cuda.get_rng_state()}, tmp)
-    os.replace(tmp, path)  # atomic: a crash never leaves a half-written checkpoint
+    os.replace(tmp, path)  # we swap atomically so crashes do not corrupt checkpoints
 
 
 def main():
@@ -141,7 +123,7 @@ def main():
     loss = torch.tensor(float("nan"))
     for step in range(start, a.steps):
         idx = torch.randint(0, a.n_train, (a.bs,), device=dev)
-        tau = max(0.05, 0.05 ** (step / a.steps))  # 1 -> 0.05
+        tau = max(0.05, 0.05 ** (step / a.steps))
         out = model(xtr[idx], tau=tau)
         loss = F.cross_entropy(out, ytr[idx])
         opt.zero_grad(set_to_none=True)
@@ -156,7 +138,7 @@ def main():
             print(f"  step {step:5d} loss {loss.item():.4f} tau {tau:.3f}", flush=True)
         if ck and (step + 1) % a.ckpt_every == 0 and step + 1 < a.steps:
             save_ckpt(ck, model, opt, sched, step + 1)
-    train_s = time.time() - t0  # time of this (possibly resumed) session only
+    train_s = time.time() - t0
 
     if a.ckpt_dir:
         torch.save(model.state_dict(), os.path.join(a.ckpt_dir, "final.pt"))

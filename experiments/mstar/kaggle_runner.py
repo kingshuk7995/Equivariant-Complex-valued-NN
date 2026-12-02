@@ -1,13 +1,3 @@
-"""Kaggle kernel entry point for one shard of the MSTAR grid.
-
-kaggle_push.sh writes a copy of this file per shard, with SHARD/NSHARDS filled in. The code comes from
-the private Kaggle dataset <user>/ecvnn-code (flat files: models.py, mstar.py), the data from
-scream11/mstar-complex-mat. Results land in /kaggle/working/results (download with
-`kaggle kernels output <user>/ecvnn-mstar-shard<i> -p ...`).
-Resuming across sessions: if a previous version's output is attached (kernel_sources), its
-results.jsonl and checkpoints are copied in first, so finished runs are skipped.
-"""
-
 import glob
 import os
 import shutil
@@ -35,7 +25,7 @@ shutil.copy(find("mstar.py"), os.path.join(code, "experiments", "mstar", "mstar.
 
 out = os.path.join(W, "results")
 os.makedirs(out, exist_ok=True)
-for prev in glob.glob("/kaggle/input/**/results/results.jsonl", recursive=True):   # earlier session output
+for prev in glob.glob("/kaggle/input/**/results/results.jsonl", recursive=True):  # we reuse outputs from earlier sessions
     pdir = os.path.dirname(prev)
     if not os.path.exists(os.path.join(out, "results.jsonl")):
         shutil.copy(prev, os.path.join(out, "results.jsonl"))
@@ -53,7 +43,6 @@ subprocess.run(py + ["grid", "--grid", GRID, "--shard", f"{SHARD}/{NSHARDS}", "-
 subprocess.run(py + ["summarize"], env=env, check=True)
 if GRID == "af":
     subprocess.run(py + ["afeval"], env=env, check=True)
-# keep the output small: drop the data cache and training checkpoints, keep final weights + results
 os.remove(os.path.join(out, "mstar_cache.npz"))
 for f in glob.glob(os.path.join(out, "ckpt", "*", "last.pt")):
     os.remove(f)

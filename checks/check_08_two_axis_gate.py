@@ -1,17 +1,3 @@
-"""Check 08: proposal_v3 additions to workstream B — two-axis canonicalization and the coherence gate.
-
-  E1  per-axis covariance: k~_a shifts by k under its own modulation, is unchanged by the other axis's
-  E2  two-axis phase factor: C(T_s M_k z) = e^{2pi j sum_a (k_a + k~_a) s_a / N_a} T_s C(z)
-  E3  F o C (toy G-equivariant LPS + |.| readout): invariant to joint (az, rg) modulations,
-      equivariant to 2-D circular shifts
-  E4  gate statistic rho_a = |R_a(lag 1)| / R(lag 0): invariant to shifts, phase, both modulations
-  E5  gated F o C: still exactly shift-equivariant; modulation-invariant only on gated-on axes;
-      gate decisions near rho* flip under 20 dB noise (how often)
-
-Tile (C, H, W): axis 1 = azimuth, axis 2 = range. Run:
-  uv run python checks/check_08_two_axis_gate.py
-"""
-
 import numpy as np
 
 from toy_lps import LPSBlock, rand_c
@@ -60,10 +46,10 @@ def rel(a, b):
 
 KS = (-4, -2, -1, 0, 1, 2, 4)
 
-# ---------------------------------------------------------------- E1, E2
+# we check per-axis modulation covariance and two-axis canonicalization phase factor
 fail_own, fail_other, err2, n = 0, 0, [], 0
 for _ in range(50):
-    z = slc_like(f_az=rng.uniform(-.3, .3), f_rg=rng.uniform(-.3, .3))
+    z = slc_like(f_az=rng.uniform(-0.3, 0.3), f_rg=rng.uniform(-0.3, 0.3))
     ka, kr = kt(z, "az"), kt(z, "rg")
     for _ in range(6):
         k = (int(rng.choice(KS)), int(rng.choice(KS)))
@@ -72,18 +58,23 @@ for _ in range(50):
         n += 1
         fail_own += ((kt(zm, "az") - ka - k[0]) % H != 0) + ((kt(zm, "rg") - kr - k[1]) % W != 0)
         fail_other += (kt(mod(z, 0, k[1]), "az") != ka) + (kt(mod(z, k[0], 0), "rg") != kr)
-        lhs = canon(np.roll(zm, (-s[0], -s[1]), axis=(1, 2)))[0]          # (T_s z)[n] = z[n+s]
+        lhs = canon(np.roll(zm, (-s[0], -s[1]), axis=(1, 2)))[0]
         ph = np.exp(2j * np.pi * ((k[0] + ka) * s[0] / H + (k[1] + kr) * s[1] / W))
         err2.append(rel(lhs, ph * np.roll(canon(z)[0], (-s[0], -s[1]), axis=(1, 2))))
 print(f"E1 per-axis covariance failures: own-axis {fail_own}/{2 * n}, cross-axis {fail_other}/{2 * n}")
 print(f"E2 two-axis phase factor, max rel. error: {max(err2):.1e}")
 
-# ---------------------------------------------------------------- E3
+# we check joint modulation and shift equivariance of the composed block
 net = LPSBlock(np.random.default_rng(3), Cin=3, C=8, proj="norm")
-F = lambda x, gate=None: np.abs(net(canon(x, gate)[0])["up"])
+
+
+def F(x, gate=None):
+    return np.abs(net(canon(x, gate)[0])["up"])
+
+
 em, es = [], []
 for _ in range(20):
-    x = slc_like(f_az=rng.uniform(-.3, .3), f_rg=rng.uniform(-.3, .3))
+    x = slc_like(f_az=rng.uniform(-0.3, 0.3), f_rg=rng.uniform(-0.3, 0.3))
     k = (int(rng.choice(KS)), int(rng.choice(KS)))
     s = tuple(int(v) for v in rng.integers(1, 32, size=2))
     y = F(x)
@@ -91,7 +82,7 @@ for _ in range(20):
     es.append(rel(F(np.roll(mod(x, *k), s, axis=(1, 2))), np.roll(y, s, axis=(1, 2))))
 print(f"E3 two-axis F o C: joint-modulation err {max(em):.1e}, shift-after-modulation err {max(es):.1e}")
 
-# ---------------------------------------------------------------- E4
+# we check that the coherence gate statistic rho_a is invariant to shifts, phase, and modulations
 e4 = []
 for _ in range(30):
     z = slc_like()
@@ -99,8 +90,8 @@ for _ in range(30):
     e4 += [abs(rho(t, a) - rho(z, a)) / rho(z, a) for a in AX]
 print(f"E4 gate statistic rho_a: max rel. change under shift + phase + 2-axis modulation {max(e4):.1e}")
 
-# ---------------------------------------------------------------- E5
-mix = [slc_like(bw=rng.uniform(0.3, 1.0)) for _ in range(100)]      # bw = 1.0 is white
+# we evaluate the gated canonicalizer on mixed-bandwidth tiles
+mix = [slc_like(bw=rng.uniform(0.3, 1.0)) for _ in range(100)]
 rhos = np.array([rho(z, "az") for z in mix])
 gate = float(np.median(rhos))
 es_g, em_on, em_off, flips = [], [], [], 0

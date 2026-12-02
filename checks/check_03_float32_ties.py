@@ -1,23 +1,9 @@
-"""Check 03: is "Ph.S exactly perfect" realistic in float32?
-
-Exact invariance holds in exact arithmetic. In float32 the logits of x and
-e^{j phi} x differ by rounding noise, so argmax can flip when the top-2 logits
-are nearly tied. We measure:
-  * the float32 logit perturbation under rotation by phi (pi/4, pi/2, pi),
-  * the distribution of the top-2 logit gap,
-  * the flip rate on random inputs and on deliberately near-tied inputs
-    (x = smooth/oversampled signal, where polyphase components look alike).
-
-Run: uv run --no-project --with numpy python checks/check_03_float32_ties.py
-"""
-
 import numpy as np
 
 from toy_lps import LPSBlock, rand_c
 
 
 def to32(obj, seen=None):
-    """Recursively cast every ndarray attribute to float32 / complex64."""
     seen = seen if seen is not None else set()
     if id(obj) in seen:
         return obj
@@ -35,12 +21,10 @@ def to32(obj, seen=None):
 
 
 def oversampled(rng, H, factor):
-    """Band-limited complex field: random spectrum restricted to |f| < 1/(2 factor)."""
     X = np.zeros((3, H, H), complex)
     k = H // (2 * factor)
     X[:, :k, :k] = rand_c(rng, 3, k, k)
     x = np.fft.ifft2(X, axes=(1, 2))
-    # unit RMS, otherwise modReLU (b=-0.1) zeroes everything and ties are trivial
     return x / np.sqrt(np.mean(np.abs(x) ** 2))
 
 
@@ -72,7 +56,9 @@ def run(proj, inputs, label, n_models=4, n_inputs=150, H=32):
 
 
 if __name__ == "__main__":
-    white = lambda rng, H: rand_c(rng, 3, H, H)
+    def white(rng, H):
+        return rand_c(rng, 3, H, H)
+
     for proj in ("norm", "hermitian"):
         run(proj, white, "white complex Gaussian")
         run(proj, lambda rng, H: oversampled(rng, H, 4), "oversampled x4 (near ties)")

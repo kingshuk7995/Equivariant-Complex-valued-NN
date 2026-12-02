@@ -1,65 +1,20 @@
 #!/usr/bin/env bash
-# =============================================================================
-# run_realdata.sh — item 1 of the follow-up plan: E0 on REAL PolSAR data
-# =============================================================================
+# run_realdata.sh -- E0 on real PolSAR data (ALOS-2 / PolSF)
 #
-# WHAT IT DOES (steps, in order; each can be run alone)
-#   fetch     Download the ALOS-2 San Francisco quad-pol SLC archive (IETR, a few GB) and the
-#             PolSF label image (GitHub), unzip, and clone the authors' code
-#             (QuentinGABOT/Equivariant_CVNN, pinned at commit 7033a4b; sparse checkout of
-#             src/, configs/ and the released ALOS-2 checkpoints only, ~0.5 GB).
-#   diag      Data-only diagnostics, NO model: circularity κ̂ per class against a surrogate
-#             null (raw and Doppler-demodulated), N_eff, coherence ratio ρ, per-tile Doppler
-#             estimate, mean spectrum. Decides whether the Doppler workstream is worth doing
-#             and whether real classes are non-circular at all.               ~10–20 min
-#   e0alos    E0 on the authors' RELEASED ALOS-2 autoencoder checkpoints (no training):
-#             phase-equivariance error, selection flips, shift sanity, correlation with κ̂.
-#                                                                             ~5–10 min
-#   train     Train the authors' PolSF UNet (their model code + config, our loop) for the
-#             released projections "mod" (= Norm) and "poly" (= PolyDec), 100 epochs each
-#             (paper: 500; a diagnostic model, not a reproduction).   ~2–5 h of GPU per model
-#   e0polsf   E0 on those trained UNets: per-class Ph.S, selector flips vs head-only
-#             sensitivity, Cr.S, Spearman correlation with the class/tile κ̂ excess. ~5 min
+# Steps (each can be run individually):
+#   fetch     Download ALOS-2 SF archive + PolSF labels and clone QuentinGABOT/Equivariant_CVNN (@7033a4b).
+#   diag      Data-only diagnostics (circularity kappa_hat vs surrogate null, N_eff, coherence rho, Doppler).
+#   e0alos    E0 on the released ALOS-2 autoencoder checkpoints.
+#   train     Train the authors' PolSF UNet for "mod" (Norm) and "poly" (PolyDec).
+#   e0polsf   E0 on those trained UNets (per-class Ph.S, selector flips, kappa_hat excess correlation).
 #   summary   Write experiments/realdata/results/REALDATA_RESULTS.md.
 #
-# USAGE (from anywhere)
-#   bash experiments/run_realdata.sh                 # everything: fetch diag e0alos train e0polsf summary
-#   bash experiments/run_realdata.sh fetch diag      # only the cheap part (answers the Doppler question)
+# Usage:
+#   bash experiments/run_realdata.sh
+#   bash experiments/run_realdata.sh fetch diag
 #   EPOCHS=50 PROJS="mod" bash experiments/run_realdata.sh train e0polsf summary
 #
-# ENVIRONMENT VARIABLES
-#   EPOCHS=100           PolSF training epochs per model
-#   PROJS="mod poly"     which released projections to train (mod | poly | mlp)
-#   BS=64                PolSF batch size (lower it if the 8 GB GPU runs out of memory)
-#   POLSAR_DATA=...      put the ~10 GB of data somewhere else (default experiments/realdata/data)
-#   TRUST_CHECKPOINTS=1  allow full unpickling of the released checkpoints if the safe
-#                        weights_only load fails. Unpickling can run arbitrary code: only set
-#                        this if you trust the files.
-#
-# RESTARTABLE
-#   Rerun the same command after any interruption:
-#   * downloads resume (curl -C -) and are verified with `unzip -t`; finished steps leave
-#     marker files in experiments/realdata/data/.done_*;
-#   * the tile caches, diagnostics and E0 outputs are skipped once written;
-#   * PolSF training checkpoints every epoch (results/polsf_<proj>_s0/last.pt) and resumes;
-#     asking for more EPOCHS than a finished run had continues it.
-#
-# SECURITY NOTE
-#   Steps e0alos, train and e0polsf import and run the authors' model code from
-#   experiments/realdata/ext/Equivariant_CVNN (MIT licence, pinned commit). Read it first if you
-#   want to. Their checkpoints are loaded with torch.load(weights_only=True) by default.
-#
-# OUTPUT (experiments/realdata/results/)
-#   diagnostics.md, diagnostics_<polsf|alos_ae>.json, diag_tiles_*.npz, mean_spectrum_*.npy
-#   e0_alos.jsonl, polsf_<proj>_s0/ (meta, history, best.pt, last.pt), e0_polsf.jsonl
-#   REALDATA_RESULTS.md                       all tables
-#   cache/                                    tile caches (~0.8 GB)
-#   logs: experiments/logs/realdata_<step>.log
-#
-# DISK / TIME
-#   ~10 GB for data + caches. Whole script ≈ half a day to a day, almost all of it the two
-#   PolSF trainings; "fetch diag" alone ≈ 1 h (download speed dependent).
-# =============================================================================
+# Env: EPOCHS=100, PROJS="mod poly", BS=64, POLSAR_DATA=experiments/realdata/data, TRUST_CHECKPOINTS=0/1
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -122,7 +77,7 @@ step_fetch() {
 
 for st in "${STEPS[@]}"; do
   log="experiments/logs/realdata_${st}.log"
-  echo "=== $st ($(date '+%F %T')) — log: $log"
+  echo "=== $st ($(date '+%F %T')) -- log: $log"
   case "$st" in
     fetch)   step_fetch 2>&1 | tee -a "$log" ;;
     diag)    py diagnostics.py 2>&1 | tee -a "$log" ;;
@@ -130,10 +85,10 @@ for st in "${STEPS[@]}"; do
     train)   for p in $PROJS; do py train_polsf.py --proj "$p" --epochs "$EPOCHS" --bs "$BS" 2>&1 | tee -a "$log"; done ;;
     e0polsf) py e0_polsf.py 2>&1 | tee -a "$log" ;;
     summary) py summarize.py 2>&1 | tee -a "$log" ;;
-    -h|--help) sed -n '2,75p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "unknown step: $st (fetch diag e0alos train e0polsf summary)"; exit 2 ;;
   esac
   rc=${PIPESTATUS[0]}
-  [ "$rc" -ne 0 ] && { echo "=== step $st failed (exit $rc); fix and rerun — finished work is kept"; exit "$rc"; }
+  [ "$rc" -ne 0 ] && { echo "=== step $st failed (exit $rc); fix and rerun -- finished work is kept"; exit "$rc"; }
 done
 echo "=== done ($(date '+%F %T'))"

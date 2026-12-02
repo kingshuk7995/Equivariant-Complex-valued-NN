@@ -1,33 +1,3 @@
-"""Multichannel test on real dual-pol SAR: S1SLC_CVDL (Sentinel-1 StripMap SLC, HH + HV, 7 land-cover classes).
-
-Question: on two-channel data, does the inter-channel phase (the HH * conj(HV) cross term, kept by the exact
-phase-invariant Hermitian features) improve classification over amplitude alone, especially for the urban
-classes (HD, HR, LD, IR)? And does a model trained on two cities work on the third?
-
-Models (all end in the same real CNN with real LPS, train/models.py:InvClassifier, 2 input channels):
-  Real-Amp              |HH|, |HV|                                     phase discarded
-  Real-ReIm             Re/Im of HH and HV                             the usual practice, not phase-invariant
-  Inv-Herm              complex 5x5 filter bank over HH, HV -> Hermitian features (includes HH x HV* terms)
-  Fuse-AmpHerm          [|HH|, |HV|, Hermitian features]
-  Fuse-AmpHerm+dcanon   same, after the exact lag-1 Doppler canonicaliser
-Splits:
-  rand        stratified random 70 / 15 / 15 over the subset (like the base paper), test on the 15 %; seeds 0, 1, 2
-  loco-<i>    leave one city out: train on the other two scenes, test on scene i; seed 0
-Training: 6000 steps, batch 64, AdamW + OneCycle, Gumbel tau 1 -> 0.05, centre 96x96 crop of the 100x100 patch.
-Input compression per channel: log1p(|z| / s_c) e^{j angle z}, s_c = RMS amplitude of the training patches.
-Test metrics (strict float32): accuracy, macro-F1, per-class recall, and consistency under a random global
-phase, a real +-2 px displacement (crop window moved inside the 100 px patch), a circular roll, and a 4-bin
-Doppler ramp along each axis.
-
-Data: the output of prepare_s1.py (X.npy, y.npy, city.npy, meta.json) in S1_DATA (default experiments/s1slc/data).
-Patches stay on disk (memory-mapped) and are streamed to the GPU per batch, so 8 GB of GPU memory is enough.
-Restartable: checkpoint every 250 steps (ckpt/<run>/last.pt); finished runs (results.jsonl) are skipped.
-
-Usage:
-  python s1.py grid [--shard i/n] [--steps 6000]      # 30 runs: 5 models x (3 rand seeds + 3 loco cities)
-  python s1.py summarize                               # -> S1_RESULTS.md
-Env: S1_DATA (prepared data folder), S1_OUT (results folder), CODE_ROOT (repo root).
-"""
 import argparse
 import json
 import math
@@ -54,15 +24,12 @@ SEEDS = [0, 1, 2]
 EVAL_SEED = 1234
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 
-
-# ----------------------------------------------------------------- data
-
-
 def load():
     X = np.load(os.path.join(DATA, "X.npy"), mmap_mode="r")
     y = np.load(os.path.join(DATA, "y.npy")).astype(np.int64)
     city = np.load(os.path.join(DATA, "city.npy")).astype(np.int64)
-    meta = json.load(open(os.path.join(DATA, "meta.json")))
+    with open(os.path.join(DATA, "meta.json")) as f:
+        meta = json.load(f)
     return X, y, city, meta
 
 
@@ -82,11 +49,9 @@ def splits(y, city, ncity):
 
 
 def fetch(X, idx, scale, dy=0, dx=0):
-    """Read patches idx from disk -> complex64 (B, 2, CROP, CROP) on DEV, compressed per channel; the crop window
-    is shifted by (dy, dx) (each in [-2, 2]) inside the 100 px patch."""
     o = (FULL - CROP) // 2
     a = torch.from_numpy(np.asarray(X[np.sort(idx)], dtype=np.float32))
-    order = np.argsort(np.argsort(idx))                       # undo the sort used for fast disk reads
+    order = np.argsort(np.argsort(idx))  # we restore the original batch order after sorted disk reads
     a = a[order]
     a = a[..., o + dy:o + dy + CROP, o + dx:o + dx + CROP].to(DEV)
     z = torch.complex(a[:, :, 0], a[:, :, 1])
@@ -112,10 +77,6 @@ def modulate(z, k, axis):
     ph = ph[:, None] if axis == 0 else ph[None, :]
     return z * torch.polar(torch.ones_like(ph), ph)
 
-
-# ----------------------------------------------------------------- train / eval
-
-
 def run_id(model, split, seed, steps):
     return f"{model.replace('/', '_')}__{split}__s{seed}__st{steps}"
 
@@ -128,7 +89,7 @@ def predict_all(model, X, idx, scale, transform=None, offsets=None, bs=256):
         j = idx[i:i + bs]
         if offsets is None:
             z = fetch(X, j, scale)
-        else:   # per-patch displacement: group by offset
+        else:  # we group per-patch displacements by offset
             z = torch.empty(len(j), 2, CROP, CROP, dtype=torch.complex64, device=DEV)
             off = offsets[i:i + bs]
             for (dy, dx) in set(map(tuple, off.tolist())):
@@ -147,8 +108,13 @@ def evaluate(model, X, te, y, scale):
         g = torch.Generator().manual_seed(EVAL_SEED)
         yt = torch.as_tensor(y[te])
         p0 = predict_all(model, X, te, scale)
-        acc = lambda p: (p == yt).float().mean().item()
-        cons = lambda p: (p == p0).float().mean().item()
+
+        def acc(p):
+            return (p == yt).float().mean().item()
+
+        def cons(p):
+            return (p == p0).float().mean().item()
+
         r = {"acc": acc(p0)}
         rec = [((p0 == c) & (yt == c)).sum().item() / max(1, (yt == c).sum().item()) for c in range(len(CLASSES))]
         prec = [((p0 == c) & (yt == c)).sum().item() / max(1, (p0 == c).sum().item()) for c in range(len(CLASSES))]
@@ -188,7 +154,9 @@ def train_one(model_name, split, seed, steps, bs, lr, data, results):
     start, ck = 0, os.path.join(ckdir, "last.pt")
     if os.path.exists(ck):
         st = torch.load(ck, map_location=DEV, weights_only=True)
-        model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); sched.load_state_dict(st["sched"])
+        model.load_state_dict(st["model"])
+        opt.load_state_dict(st["opt"])
+        sched.load_state_dict(st["sched"])
         torch.set_rng_state(st["rng_cpu"].cpu())
         if DEV == "cuda":
             torch.cuda.set_rng_state(st["rng_cuda"].cpu())
@@ -234,8 +202,11 @@ def grid(a):
     torch.backends.cuda.matmul.allow_tf32 = True
     os.makedirs(OUT, exist_ok=True)
     results = os.path.join(OUT, "results.jsonl")
-    done = {run_id(r["model"], r["split"], r["seed"], r["steps"]) for r in map(json.loads, open(results))} \
-        if os.path.exists(results) else set()
+    if os.path.exists(results):
+        with open(results) as f:
+            done = {run_id(r["model"], r["split"], r["seed"], r["steps"]) for r in map(json.loads, f)}
+    else:
+        done = set()
     X, y, city, meta = load()
     ncity = len(meta["cities"])
     configs = [(m, "rand", s) for s in SEEDS for m in MODELS] + [(m, f"loco-{i}", 0) for i in range(ncity) for m in MODELS]
@@ -257,24 +228,30 @@ def summarize():
     p = os.path.join(OUT, "results.jsonl")
     if not os.path.exists(p):
         return
-    rows = [json.loads(l) for l in open(p)]
+    with open(p) as f:
+        rows = [json.loads(line) for line in f]
     from collections import defaultdict
     from statistics import mean, stdev
-    ms = lambda v: "–" if not v else (f"{100 * v[0]:.1f}" if len(v) == 1 else f"{100 * mean(v):.1f} ± {100 * stdev(v):.1f}")
+
+    def ms(v):
+        return "-" if not v else (f"{100 * v[0]:.1f}" if len(v) == 1 else f"{100 * mean(v):.1f} +/- {100 * stdev(v):.1f}")
+
     g = defaultdict(list)
     for r in rows:
         g[(r["split"], r["model"])].append(r)
     L = ["# S1SLC_CVDL results (Sentinel-1 StripMap SLC, HH + HV, 7 classes)", "",
          "Strict float32 evaluation. 'cons' = share of test patches whose prediction is unchanged by the nuisance. "
-         "Urban recall = mean recall of HD, HR, LD, IR. Random split: mean ± std over 3 seeds. Leave-one-city-out: "
+         "Urban recall = mean recall of HD, HR, LD, IR. Random split: mean +/- std over 3 seeds. Leave-one-city-out: "
          "one run per held-out city.", "",
          "## Random split (70 / 15 / 15)", "",
-         "| model | seeds | acc | macro-F1 | urban recall | phase cons | ±2 px cons | circ cons | Doppler 4 acc ax0 / ax1 |",
+         "| model | seeds | acc | macro-F1 | urban recall | phase cons | +/-2 px cons | circ cons | Doppler 4 acc ax0 / ax1 |",
          "|---|---|---|---|---|---|---|---|---|"]
     for m in MODELS:
         rr = g.get(("rand", m))
         if rr:
-            c = lambda k: [r[k] for r in rr]
+            def c(k, rows_m=rr):
+                return [r[k] for r in rows_m]
+
             L.append(f"| {m} | {len(rr)} | {ms(c('acc'))} | {ms(c('macro_f1'))} | {ms(c('urban_recall'))} | {ms(c('phase_cons'))} | "
                      f"{ms(c('disp2_cons'))} | {ms(c('circ_cons'))} | {ms(c('dopp4_ax0_acc'))} / {ms(c('dopp4_ax1_acc'))} |")
     loco = sorted({r["split"] for r in rows if r["split"].startswith("loco")})
@@ -290,7 +267,7 @@ def summarize():
                     cells.append(f"{100 * rr[0]['acc']:.1f} / {100 * rr[0]['macro_f1']:.1f}")
                     accs.append(rr[0]["acc"])
                 else:
-                    cells.append("–")
+                    cells.append("-")
             if accs:
                 L.append(f"| {m} | " + " | ".join(cells) + f" | {100 * mean(accs):.1f} |")
     L += ["", "## Per-class recall, random split (mean over seeds)", "",
@@ -299,7 +276,8 @@ def summarize():
         rr = g.get(("rand", m))
         if rr:
             L.append(f"| {m} | " + " | ".join(f"{100 * mean(r['recall'].get(c, 0) for r in rr):.1f}" for c in CLASSES) + " |")
-    open(os.path.join(OUT, "S1_RESULTS.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    with open(os.path.join(OUT, "S1_RESULTS.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
     print("\n".join(L))
 
 

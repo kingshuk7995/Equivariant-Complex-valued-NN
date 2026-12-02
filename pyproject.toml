@@ -26,3 +26,14 @@ dev = [
     "pillow>=13.0.0",
     "python-pptx>=1.0.2",
 ]
+
+[tool.ruff]
+line-length = 120
+exclude = ["proofs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "SIM"]
+ignore = ["B905", "SIM108", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["toy_lps", "data", "models", "mstar", "common", "train_polsf"]

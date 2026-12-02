@@ -1,41 +1,12 @@
 #!/usr/bin/env bash
-# =============================================================================
-# run_af_lin.sh — SAR autofocus experiment on MSTAR, linear-domain pipeline
-# =============================================================================
+# run_af_lin.sh -- SAR autofocus experiment on MSTAR, linear-domain pipeline
 #
-# WHY: the first autofocus run (run_af.sh, AF_RESULTS.md) applied the motion phase error, the blur
-#   augmentation, PGA and the canonicaliser AFTER the amplitude compression log(1+|z|/s). Physically the
-#   phase error acts on the linear complex image. Here the data stay linear (z/s) and the compression is
-#   applied inside the network after the autofocus front-end (mstar.py --domain linear; see DOMAIN there).
-#   Models without an autofocus component are the same function in both pipelines (checks/check_11), so
-#   their saved weights are re-used.
-#
-# BLUR (env BLUR, default "full"; see BLUR in mstar.py):
-#   full  the phase error is applied to the full 128 x 128 chip and the centre 96 x 96 is cropped after,
-#         so blur leaks across the window edge as for a real scene. Outputs *_linf. Trains only the 12
-#         +defaug models; +pga / +afcanon reuse the weights in weights/ckpt_lin.
-#   crop  earlier variant (2026-11-29): error on the 96 x 96 crop, circular over the network's window, so
-#         +afcanon is flat by construction. Outputs *_lin (36 af models trained).
-#
-# USAGE (repo root; Linux / WSL)
-#   bash experiments/run_af_lin.sh                  # check, probe, train, eval  (BLUR=full)
-#   bash experiments/run_af_lin.sh train eval       # only some steps
-#   BLUR=crop bash experiments/run_af_lin.sh eval   # the earlier variant
-#   SHARD=0/2 bash experiments/run_af_lin.sh train  # half the grid (other machine: SHARD=1/2)
-#
-# STEPS                                                          time (RTX 5060 laptop)
-#   check  check_11: pipeline equivalence on the full test set, canonicaliser exactness,
-#          blur on crop vs full chip -> experiments/logs/check_11.log       ~5-10 min
-#   probe  afeval of every valid saved checkpoint (72 non-autofocus + the reused af weights)   ~45-60 min
-#   train  BLUR=full: 12 +defaug models; BLUR=crop: 36 af models (3000 steps each, resumable)
-#                                                                  ~1 h (full) / ~5-7 h (crop)
-#   eval   afeval again with the new models -> AF_RESULTS_linf.md (or _lin)  ~10-20 min
-# Needs the data cache (run_af.sh data prepare) and the LFS weights (git lfs pull).
-# RESTARTABLE: re-run the same command after any stop.
-#
-# OUTPUT: experiments/mstar/results/{AF_RESULTS_linf.md, results_af_linf.jsonl, results_linf.jsonl}
-#         (BLUR=crop: *_lin), experiments/logs/run_af_lin.log, experiments/logs/check_11.log
-# =============================================================================
+# BLUR=full (default): applies phase error to full 128x128 chip and crops 96x96 after (*_linf).
+# BLUR=crop: applies phase error to 96x96 crop (*_lin).
+# Usage:
+#   bash experiments/run_af_lin.sh
+#   bash experiments/run_af_lin.sh train eval
+#   SHARD=0/2 bash experiments/run_af_lin.sh train
 set -o pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 export MSTAR_OUT=experiments/mstar/results PYTHONIOENCODING=utf-8

@@ -1,21 +1,3 @@
-"""Check 11: the linear-domain MSTAR pipeline (mstar.py --domain linear), 2026-11-29, extended 2026-11-30.
-
-L1  equivalence: for models without an autofocus component, "linear" (data z/s, compression inside the
-    network) is the same function as "log" (data log(1+|z|/s) e^{j arg z}) -> their saved weights can be
-    reused. For EVERY saved full-data weight (39: all seeds) on the FULL 15-deg test set (3,203 chips):
-    argmax agreement between the two pipelines on clean, randomly phase-rotated and Doppler-modulated
-    (2 bins, axis 0 and axis 1) chips, and the largest relative logit difference.
-L2  the two orders differ under a motion phase error: relative difference between compress(defocus(z))
-    (physical) and defocus(compress(z)) (first pipeline), and the image entropy (full test set).
-L3  exactness of +afcanon when the error is circular on the network's window (blur on the crop):
-    logits of a random-init Inv-Coh+afcanon (float64) on clean vs defocused chips, both axes (128 chips).
-L4  ... and its loss of exactness when the error is applied to the full 128 x 128 chip and cropped after
-    (BLUR = "full", the default since 2026-11-30): same model, same errors.
-L5  trained Real-Amp+afcanon (weights/ckpt_lin, seed 0) on the full test set, quad 8pi along axis 0:
-    share of predictions unchanged by the blur, blur on the crop vs on the full chip.
-Needs the MSTAR cache (mstar.py prepare) and the saved weights (git lfs pull). Log: experiments/logs/check_11.log
-(written by experiments/run_af_lin.sh check).
-"""
 import glob
 import math
 import os
@@ -32,22 +14,18 @@ dev = mstar.DEV
 torch.backends.cudnn.allow_tf32 = False
 torch.backends.cuda.matmul.allow_tf32 = False
 
-
 def logits(model, x, bs=256):
     model.eval()
     with torch.no_grad():
         return torch.cat([model(x[i:i + bs].to(dev)).double().cpu() for i in range(0, len(x), bs)])
 
-
 def comp(x):
     return torch.polar(torch.log1p(x.abs()), x.angle())
-
 
 def entropy(x):
     p = x.abs().pow(2).flatten(1)
     p = p / p.sum(1, keepdim=True)
     return -(p * p.clamp_min(1e-30).log()).sum(1).mean().item()
-
 
 mstar.DOMAIN = "log"
 _, _, Xlog, _ = mstar.load()
@@ -59,9 +37,9 @@ xlin = mstar.crop(Xlin_full).clone()
 N = len(xlin)
 print(f"test chips: {N}; data: max |compress(linear) - log| = {(comp(xlin) - xlog).abs().max().item():.2e}")
 
-# ---- L1
+# we compare log-domain vs linear-domain checkpoints on the same chips
 names = {m.replace("/", "_"): m for m in mstar.ALL_MODELS}
-weights = sorted(glob.glob(os.path.join(mstar.HERE, "weights", "*", "final.pt")))   # top level: not ckpt_lin/
+weights = sorted(glob.glob(os.path.join(mstar.HERE, "weights", "*", "final.pt")))
 g = torch.Generator().manual_seed(1)
 phi = torch.rand(N, 1, 1, 1, generator=g) * 2 * math.pi
 conds = ["clean", "phase", "dopp2_ax0", "dopp2_ax1"]
@@ -87,17 +65,17 @@ print(f"L1 summary over {len(weights)} weights: worst relative logit difference 
       f"lowest argmax agreement {100 * worst_agree:.2f} % (differences = float32 rounding; "
       f"ill-conditioned models such as G-Norm/H0 and Inv-Herm are the most sensitive)")
 
-# ---- L2
+# we measure the discrepancy between physical blur-before-compression and blur-after-compression
 for kind, st in [("quad", math.pi), ("quad", 8 * math.pi), ("rw", math.pi)]:
     ph = mstar.random_phase_error(N, mstar.CROP, kind, st, torch.Generator().manual_seed(2))
-    a = comp(mstar.phase_error(xlin, ph, 0))           # physical: blur the linear signal, then compress
-    b = mstar.phase_error(comp(xlin), ph, 0)            # first pipeline: compress, then blur
+    a = comp(mstar.phase_error(xlin, ph, 0))
+    b = mstar.phase_error(comp(xlin), ph, 0)
     rel = ((a - b).abs().pow(2).sum() / a.abs().pow(2).sum()).sqrt().item()
     print(f"L2 {kind}{st / math.pi:g}pi: ||phys - orig|| / ||phys|| = {rel:.3f}; entropy |z|^2 clean "
           f"{entropy(xlin):.3f}, blurred {entropy(mstar.phase_error(xlin, ph, 0)):.3f}; "
           f"compressed clean {entropy(comp(xlin)):.3f}, phys {entropy(a):.3f}, orig {entropy(b):.3f}")
 
-# ---- L3 / L4
+# we compare crop-level circular blur against full-chip blur followed by cropping
 mstar.DOMAIN = "linear"
 m = mstar.make_model("Inv-Coh+afcanon").to(dev)
 for t in list(m.parameters()) + list(m.buffers()):
@@ -124,7 +102,7 @@ with torch.no_grad():
             print(f"{tag}: Inv-Coh+afcanon (random init, float64) {kind}{st / math.pi:g}pi both axes + global phase: "
                   f"max |dlogit| = {(l1 - l0).abs().max().item():.1e} (logit scale {scale:.1e})")
 
-# ---- L5
+# we evaluate trained Real-Amp+afcanon under crop vs full-chip defocus
 ck = sorted(glob.glob(os.path.join(mstar.HERE, "weights", "ckpt_lin", "Real-Amp+afcanon__f1.0__s0__*", "final.pt")))
 if ck:
     m = mstar.make_model("Real-Amp+afcanon").to(dev)

@@ -1,20 +1,3 @@
-"""Item 1f: E0 on the trained PolSF segmentation models (from train_polsf.py).
-
-On the test split (labelled pixels only, classes 1-6), strict float32:
-  * OA, macro-F1, per-class recall;
-  * Cr.S (labels move with a random circular roll; sanity, ~100 % for LPS);
-  * Ph.S per rotation phi in {pi/4, pi/2, pi, 2}: share of labelled pixels whose label is
-    unchanged, overall and PER CLASS (by true label);
-  * selection flips per tile, and Ph.S on tiles with NO flip (= head/backbone-only sensitivity);
-  * E0 linked prediction, two versions:
-      per class : excess drop (1 - Ph.S_c) - median over classes  vs  class kappa^ excess
-                  (median kappa^ - null max of that class's regions, demodulated) — Spearman over 6 classes;
-      per tile  : tile Ph.S drop vs tile kappa^ excess (mean over channels) — Spearman over test tiles.
-
-Restartable: models already in results/e0_polsf.jsonl are skipped.
-Usage:  uv run python experiments/realdata/e0_polsf.py
-"""
-
 import json
 import math
 
@@ -45,7 +28,11 @@ def predict(model, x, bs=64):
 def main():
     strict_fp32()
     from scipy.stats import spearmanr
-    done = {json.loads(l)["run"] for l in open(OUT)} if OUT.exists() else set()
+    if OUT.exists():
+        with open(OUT) as f:
+            done = {json.loads(line)["run"] for line in f}
+    else:
+        done = set()
     runs = sorted(p for p in RES.glob("polsf_*_s*") if (p / "done.json").exists())
     print(f"e0_polsf: {len(runs)} trained models, {len(done)} done", flush=True)
 

@@ -1,16 +1,16 @@
 # S1SLC_CVDL results (Sentinel-1 StripMap SLC, HH + HV, 7 classes)
 
-Strict float32 evaluation. 'cons' = share of test patches whose prediction is unchanged by the nuisance. Urban recall = mean recall of HD, HR, LD, IR. Random split: mean ± std over 3 seeds. Leave-one-city-out: one run per held-out city.
+Strict float32 evaluation. 'cons' = share of test patches whose prediction is unchanged by the nuisance. Urban recall = mean recall of HD, HR, LD, IR. Random split: mean +/- std over 3 seeds. Leave-one-city-out: one run per held-out city.
 
 ## Random split (70 / 15 / 15)
 
-| model | seeds | acc | macro-F1 | urban recall | phase cons | ±2 px cons | circ cons | Doppler 4 acc ax0 / ax1 |
+| model | seeds | acc | macro-F1 | urban recall | phase cons | +/-2 px cons | circ cons | Doppler 4 acc ax0 / ax1 |
 |---|---|---|---|---|---|---|---|---|
-| Real-Amp | 3 | 83.2 ± 0.3 | 83.3 ± 0.5 | 75.5 ± 1.4 | 100.0 ± 0.0 | 97.2 ± 0.3 | 100.0 ± 0.0 | 83.2 ± 0.3 / 83.2 ± 0.3 |
-| Real-ReIm | 3 | 82.5 ± 0.0 | 82.5 ± 0.1 | 74.5 ± 0.8 | 95.0 ± 0.3 | 97.1 ± 0.2 | 100.0 ± 0.0 | 82.0 ± 0.2 / 82.2 ± 0.6 |
-| Inv-Herm | 3 | 82.8 ± 0.3 | 82.8 ± 0.3 | 74.7 ± 1.0 | 100.0 ± 0.0 | 97.1 ± 0.2 | 100.0 ± 0.0 | 81.8 ± 0.6 / 82.3 ± 0.5 |
-| Fuse-AmpHerm | 3 | 82.8 ± 0.2 | 82.9 ± 0.3 | 75.1 ± 0.9 | 100.0 ± 0.0 | 97.4 ± 0.4 | 100.0 ± 0.0 | 82.2 ± 0.2 / 82.9 ± 0.4 |
-| Fuse-AmpHerm+dcanon | 3 | 82.9 ± 0.3 | 82.9 ± 0.3 | 75.0 ± 0.9 | 100.0 ± 0.0 | 97.3 ± 0.4 | 98.4 ± 0.4 | 82.9 ± 0.3 / 82.9 ± 0.3 |
+| Real-Amp | 3 | 83.2 +/- 0.3 | 83.3 +/- 0.5 | 75.5 +/- 1.4 | 100.0 +/- 0.0 | 97.2 +/- 0.3 | 100.0 +/- 0.0 | 83.2 +/- 0.3 / 83.2 +/- 0.3 |
+| Real-ReIm | 3 | 82.5 +/- 0.0 | 82.5 +/- 0.1 | 74.5 +/- 0.8 | 95.0 +/- 0.3 | 97.1 +/- 0.2 | 100.0 +/- 0.0 | 82.0 +/- 0.2 / 82.2 +/- 0.6 |
+| Inv-Herm | 3 | 82.8 +/- 0.3 | 82.8 +/- 0.3 | 74.7 +/- 1.0 | 100.0 +/- 0.0 | 97.1 +/- 0.2 | 100.0 +/- 0.0 | 81.8 +/- 0.6 / 82.3 +/- 0.5 |
+| Fuse-AmpHerm | 3 | 82.8 +/- 0.2 | 82.9 +/- 0.3 | 75.1 +/- 0.9 | 100.0 +/- 0.0 | 97.4 +/- 0.4 | 100.0 +/- 0.0 | 82.2 +/- 0.2 / 82.9 +/- 0.4 |
+| Fuse-AmpHerm+dcanon | 3 | 82.9 +/- 0.3 | 82.9 +/- 0.3 | 75.0 +/- 0.9 | 100.0 +/- 0.0 | 97.3 +/- 0.4 | 98.4 +/- 0.4 | 82.9 +/- 0.3 / 82.9 +/- 0.3 |
 
 ## Leave one city out (accuracy / macro-F1 on the held-out city)
 

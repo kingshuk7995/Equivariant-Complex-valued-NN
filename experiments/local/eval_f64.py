@@ -1,21 +1,3 @@
-"""Item 6: is the residual Ph.S < 100 % of the G-models float32 rounding?
-
-For every trained G-model of items 2 and 3 (final.pt in experiments/results/ckpt/<run>/):
-evaluate the same random-phase test tiles and the same rotations in three precisions:
-  tf32 : complex64 with TF32 convolutions/matmuls (PyTorch's default for cuDNN convs, and
-         what train/train.py enables) — the setting the pilot's Ph.S was measured in;
-  f32  : complex64, TF32 off (strict IEEE float32);
-  f64  : complex128.
-Prediction: f64 gives 0 selector flips and Ph.S = 100 % exactly; tf32 is visibly worse
-than f32 (TF32 keeps a 10-bit mantissa, relative error ~1e-3).
-
-The test set is freshly drawn (seed 30000 + seed, 512 tiles), i.e. not the training run's
-test set; phase consistency does not need the same tiles.
-
-Restartable: runs already in results/item6.jsonl are skipped.
-Usage:  uv run python experiments/local/eval_f64.py
-"""
-
 import json
 import math
 import os
@@ -43,7 +25,6 @@ def to_dtype(model, f64):
 
 
 def rotate(x, phi):
-    """Exact for pi/2 and pi: (a, b) -> (-b, a) and negation; polar() otherwise."""
     if phi == math.pi / 2:
         return torch.complex(-x.imag, x.real)
     if phi == math.pi:
@@ -67,7 +48,8 @@ def runs_to_eval():
     for item in (2, 3):
         p = os.path.join(RES, f"item{item}.jsonl")
         if os.path.exists(p):
-            rows += [r for r in map(json.loads, open(p)) if r["model"].startswith("G-")]
+            with open(p) as f:
+                rows += [r for r in map(json.loads, f) if r["model"].startswith("G-")]
     return rows
 
 
@@ -75,7 +57,8 @@ def main():
     dev = "cuda"
     done = set()
     if os.path.exists(OUT):
-        done = {r["run"] for r in map(json.loads, open(OUT))}
+        with open(OUT) as f:
+            done = {r["run"] for r in map(json.loads, f)}
     rows = runs_to_eval()
     print(f"item 6: {len(rows)} trained G-models found, {len(done)} already evaluated", flush=True)
     for r in rows:

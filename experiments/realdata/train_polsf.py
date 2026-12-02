@@ -1,21 +1,3 @@
-"""Item 1e: train the authors' PolSF segmentation UNet (their model code and config, our loop).
-
-The released repo has no PolSF checkpoints, so we train them. Model = the authors' UNet built from
-configs/polsf/polsf_cvnn_<proj>_lps.yml (proj in mod|poly|mlp; "mod" = the paper's Norm). What we
-take from the config: architecture, Gumbel-tau schedule (start 10, x0.1 per epoch from epoch 10,
-floor 1e-5), focal loss gamma = 3, AdamW lr 1e-3. What differs (flags):
-  * --epochs (default 100; the paper uses 500 — this is a diagnostic model, not a reproduction);
-  * --wd (default 5e-4 as in the paper; the repo config says 0.005);
-  * --bs (default 64; the config uses 128).
-Data: PolSF tiles [HH, (HV+VH)/2, VV], LogAmplitude with min/max amplitude of the training tiles,
-70/15/15 split stratified by majority class, label 0 (unlabelled) ignored in loss and metrics.
-
-Restartable: last.pt (model, optimizer, epoch, best, RNG) is written atomically after every epoch
-and resumed from; best.pt keeps the best validation loss; done.json marks completion. Asking for
-more --epochs than a finished run had continues it from last.pt.
-Usage:  uv run python experiments/realdata/train_polsf.py --proj mod [--epochs 100]
-"""
-
 import argparse
 import json
 import os
@@ -32,7 +14,6 @@ DEV = "cuda"
 
 
 def seg_logits(out):
-    """The authors' UNet returns (x, x_projected); use the real-valued one."""
     cands = out if isinstance(out, (tuple, list)) else (out,)
     for t in reversed(cands):
         if isinstance(t, torch.Tensor) and not t.is_complex():
@@ -66,7 +47,8 @@ def prepare(seed):
 
 
 def build(proj, ncls=7):
-    cfg = yaml.safe_load(open(EXT / "configs" / "polsf" / f"polsf_cvnn_{proj}_lps.yml"))
+    with open(EXT / "configs" / "polsf" / f"polsf_cvnn_{proj}_lps.yml") as f:
+        cfg = yaml.safe_load(f)
     cfg["data"]["inferred_input_channels"] = 3
     cfg["data"]["num_channels"] = 3
     cfg["data"]["inferred_input_size"] = 64
@@ -105,7 +87,7 @@ def main():
         if json.loads((out / "done.json").read_text())["epochs"] >= a.epochs:
             print(f"train_polsf {a.proj} seed {a.seed}: done ({out / 'done.json'})")
             return
-        (out / "done.json").unlink()        # more epochs requested: continue from last.pt
+        (out / "done.json").unlink()
     torch.backends.cudnn.allow_tf32 = True
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.manual_seed(a.seed)

@@ -1,23 +1,3 @@
-"""Item 1d: E0 on the authors' RELEASED ALOS-2 autoencoder checkpoints (no training).
-
-For every complex-valued checkpoint ext/Equivariant_CVNN/checkpoints/saved_cvnn_*:
-  * rebuild the model from its config.yml with the authors' classes, load best_model.pt
-    (weights_only=True unless TRUST_CHECKPOINTS=1), eval mode, strict float32 (TF32 off);
-  * input = the checkpoint's own crop (2,380 tiles of 64x64, 4 channels HH/HV/VH/VV) with its own
-    LogAmplitude(min, max) from config.yml — the authors' test pipeline (no complex-mean subtraction);
-  * sanity: reconstruction MSE (the paper reports ~1e-4 for LPS models);
-  * phase equivariance per tile: e(phi) = ||AE(e^{j phi} x) - e^{j phi} AE(x)|| / ||AE(x)||,
-    phi in {pi/4, pi/2, pi, 2} (pi/2 and pi applied exactly);
-  * polyphase selection flips under rotation (LPS/APS layers), i.e. "selector" sensitivity;
-    tiles WITHOUT any flip isolate the non-selector part (bias, BN, ...);
-  * circular-shift equivariance error (sanity: ~0 for LPS/APS, large for strided/LPF);
-  * E0 linked prediction: Spearman correlation over tiles between e(phi) and the tile's
-    circularity excess kappa^ - null max (from diagnostics, alos_ae, demodulated).
-
-Restartable: checkpoints already in results/e0_alos.jsonl are skipped.
-Usage:  uv run python experiments/realdata/e0_alos_checkpoints.py
-"""
-
 import json
 import math
 import os
@@ -26,8 +6,17 @@ import numpy as np
 import torch
 import yaml
 
-from common import EXT, RES, build_authors_model, load_checkpoint, load_tiles, log_amplitude, lps_indices, \
-    rotate, strict_fp32
+from common import (
+    EXT,
+    RES,
+    build_authors_model,
+    load_checkpoint,
+    load_tiles,
+    log_amplitude,
+    lps_indices,
+    rotate,
+    strict_fp32,
+)
 
 DEV = "cuda"
 PHIS = [math.pi / 4, math.pi / 2, math.pi, 2.0]
@@ -51,7 +40,8 @@ def forward(model, x, bs=32):
 
 
 def evaluate(ckdir, X4, kappa_excess, trust):
-    cfg = yaml.safe_load(open(ckdir / "config.yml"))
+    with open(ckdir / "config.yml") as f:
+        cfg = yaml.safe_load(f)
     if cfg["model"].get("layer_mode", "complex") != "complex":
         return None
     model = build_authors_model(cfg, "reconstruction")
@@ -98,10 +88,14 @@ def main():
     diag = RES / "diag_tiles_alos_ae.npz"
     if diag.exists():
         z = np.load(diag)
-        kx = (z["kappa_demod"] - z["null_max_demod"]).mean(1)       # mean over channels
+        kx = (z["kappa_demod"] - z["null_max_demod"]).mean(1)
     else:
         print("  (no diagnostics for alos_ae yet: skipping the kappa correlation)")
-    done = {json.loads(l)["checkpoint"] for l in open(OUT)} if OUT.exists() else set()
+    if OUT.exists():
+        with open(OUT) as f:
+            done = {json.loads(line)["checkpoint"] for line in f}
+    else:
+        done = set()
     cks = sorted(p for p in (EXT / "checkpoints").glob("saved_cvnn_*") if (p / "best_model.pt").exists())
     print(f"e0_alos: {len(cks)} complex checkpoints, {len(done)} done", flush=True)
     for ck in cks:

@@ -1,23 +1,3 @@
-"""Check 09 (item 5): a soft (weighted) Doppler frame instead of the hard coherence gate.
-
-Hard canonicalization C(z) = M_{-k~(z)} z jumps where k~ crosses a rounding boundary.
-Soft frame (Dym, Lawrence, Siegel 2024 style): average F over the K grid modulations nearest
-to the continuous estimate  u(z) = N/(2 pi) * (-arg R(z))  (in bins), with weights
-
-    w_m(z) = b(u - m) / sum_m' b(u - m'),   b(d) = max(0, 1 - |d| / h)^2  (bump, width h),
-
-over the candidates m with |u - m| < h. Then  F_soft(z) = sum_m w_m(z) F(M_{-m} z).
-
-  S1  exact invariance to grid modulations (weights permute with the candidates)
-  S2  exact shift equivariance (u is shift-invariant; the leftover global phase is absorbed by U(1))
-  S3  continuity: output jump across a rounding tie, hard vs soft (relative change for a
-      perturbation that moves u by +-2e-3 bins around a half-integer)
-  S4  cost: number of forward passes (candidates) per tile vs h
-  S5  low-coherence tiles: u is noise-dominated; output change under 20 dB noise, hard vs soft
-
-Run: uv run python checks/check_09_soft_frame.py
-"""
-
 import numpy as np
 
 from toy_lps import LPSBlock, rand_c
@@ -39,8 +19,11 @@ def u_est(z):
     return N / (2 * np.pi) * (-np.angle(R(z)))
 
 
-net = LPSBlock(np.random.default_rng(3), Cin=3, C=8, proj="norm")   # G-equivariant toy
-F = lambda x: np.abs(net(x)["up"])                                  # invariant readout
+net = LPSBlock(np.random.default_rng(3), Cin=3, C=8, proj="norm")
+
+
+def F(x):
+    return np.abs(net(x)["up"])
 
 
 def hard(x):
@@ -65,8 +48,7 @@ def slc_like(f0=0.15, bw=0.6, C=3):
 def rel(a, b):
     return np.linalg.norm(a - b) / max(np.linalg.norm(b), 1e-30)
 
-
-# S1, S2
+# we verify modulation invariance and shift equivariance of the soft frame
 e_mod, e_sh = [], []
 for _ in range(20):
     x = slc_like(f0=rng.uniform(-0.3, 0.3))
@@ -78,16 +60,16 @@ for _ in range(20):
 print(f"S1 soft frame, modulation invariance: max rel. err {max(e_mod):.1e}")
 print(f"S2 soft frame, shift equivariance:    max rel. err {max(e_sh):.1e}")
 
-# S3: find a fractional modulation d that puts u exactly on a half-integer (bisection;
-# a fractional modulation is not N-periodic, so u does not move by exactly d), then compare
-# two inputs on either side of the tie.
+# we compare hard vs soft frame jumps across a rounding tie
 jh, js, ok = [], [], 0
 for _ in range(20):
     x = slc_like(f0=rng.uniform(-0.3, 0.3))
     u0 = u_est(x)
     t = np.floor(u0) + 0.5
     lo, hi = t - u0 - 0.9, t - u0 + 0.9
-    g = lambda d: u_est(mod(x, d)) - t
+
+    def g(d, field=x, target=t):
+        return u_est(mod(field, d)) - target
     if g(lo) * g(hi) > 0:
         continue
     for _ in range(60):
@@ -102,12 +84,12 @@ for _ in range(20):
 print(f"S3 jump across a rounding tie ({ok}/20 ties placed; inputs ~2e-3 bins apart): "
       f"hard median {np.median(jh):.3f}, soft median {np.median(js):.4f}")
 
-# S4
+# we count forward passes per tile across window widths h
 for h in (1.0, 1.5, 2.5):
     cnt = [soft(slc_like(f0=rng.uniform(-0.3, 0.3)), h)[1] for _ in range(50)]
     print(f"S4 h = {h}: forward passes per tile mean {np.mean(cnt):.2f}, max {max(cnt)}")
 
-# S5
+# we compare hard and soft frames under 20 dB additive noise
 for name, gen in (("white speckle", lambda: rand_c(rng, 3, N, N)), ("SLC-like", slc_like)):
     ch, cs = [], []
     for _ in range(30):

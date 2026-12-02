@@ -1,26 +1,8 @@
-"""Complex-valued UNet with Learnable Polyphase Sampling (LPS), configurable so
-that the base paper's design and the proposal's G = Z^2 x U(1) design can be
-compared piece by piece.
-
-  equiv=False  ("paper"): conv bias + Trabelsi complex BN (2x2 whitening,
-               2x2 gamma, complex beta), as in Equivariant_CVNN.
-  equiv=True   ("G")    : no bias + magnitude norm (real gain). Phase-equivariant.
-
-  selector kinds: norm | poly | mlp | herm | herm0       (C->R projection in LPS)
-  head kinds    : norm | poly | mlp | herm | herm0       (per-pixel class logits)
-
-The paper's code uses the same projection for selector and head; "herm" is the
-proposal's Hermitian projection (lags (0,0),(1,0),(0,1), circular), "herm0" is
-its zero-lag ablation.
-"""
-
 import math
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-
-# ------------------------------------------------------------------ primitives
 
 
 def cpad(x, p):
@@ -63,7 +45,7 @@ class ComplexBN(nn.Module):
         self.g_ri = nn.Parameter(torch.zeros(c))
         self.beta = nn.Parameter(torch.zeros(c, dtype=torch.complex64))
         self.register_buffer("rm", torch.zeros(c, dtype=torch.complex64))
-        self.register_buffer("rV", torch.tensor([[0.5, 0.0, 0.5]]).repeat(c, 1))  # Vrr, Vri, Vii
+        self.register_buffer("rV", torch.tensor([[0.5, 0.0, 0.5]]).repeat(c, 1))
         self.mom, self.eps = momentum, eps
 
     def forward(self, x):
@@ -84,17 +66,14 @@ class ComplexBN(nn.Module):
         t = torch.sqrt(Vrr + Vii + 2 * s)
         inv = 1 / (s * t)
         Wrr, Wii, Wri = (Vii + s) * inv, (Vrr + s) * inv, -Vri * inv
-        e = lambda v: v[:, None, None]
-        xr = e(Wrr) * xc.real + e(Wri) * xc.imag
-        xi = e(Wri) * xc.real + e(Wii) * xc.imag
-        yr = e(self.g_rr) * xr + e(self.g_ri) * xi
-        yi = e(self.g_ri) * xr + e(self.g_ii) * xi
-        return torch.complex(yr, yi) + e(self.beta)
+        xr = Wrr[:, None, None] * xc.real + Wri[:, None, None] * xc.imag
+        xi = Wri[:, None, None] * xc.real + Wii[:, None, None] * xc.imag
+        yr = self.g_rr[:, None, None] * xr + self.g_ri[:, None, None] * xi
+        yi = self.g_ri[:, None, None] * xr + self.g_ii[:, None, None] * xi
+        return torch.complex(yr, yi) + self.beta[:, None, None]
 
 
 class MagNorm(nn.Module):
-    """Proposal: z / RMS(|z|) * g, real gain -> phase-equivariant."""
-
     def __init__(self, c, momentum=0.1, eps=1e-5):
         super().__init__()
         self.g = nn.Parameter(torch.ones(c))
@@ -123,18 +102,11 @@ class Block(nn.Module):
     def forward(self, x):
         return self.net(x)
 
-
-# ------------------------------------------------------------------ projections (C -> R)
-
-
 class NormProj(nn.Module):
     def forward(self, z):
         return z.abs()
 
-
 class PolyProj(nn.Module):
-    """PolyCtoR: shared linear map of a^i b^j, 1 <= i+j <= 3, per element."""
-
     def __init__(self, order=3):
         super().__init__()
         self.exps = [(i, m - i) for m in range(1, order + 1) for i in range(m + 1)]
@@ -145,10 +117,7 @@ class PolyProj(nn.Module):
         feats = torch.stack([a ** i * b ** j for i, j in self.exps], -1)
         return self.lin(feats).squeeze(-1)
 
-
 class MLPProj(nn.Module):
-    """MLPCtoR: shared MLP [2 -> 8 -> 16 -> 1] on (Re, Im), per element."""
-
     def __init__(self):
         super().__init__()
         self.mlp = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 16), nn.ReLU(), nn.Linear(16, 1))
@@ -156,10 +125,7 @@ class MLPProj(nn.Module):
     def forward(self, z):
         return self.mlp(torch.view_as_real(z)).squeeze(-1)
 
-
 class Hermitian(nn.Module):
-    """h_d[n] = (A y)[n] conj((B y)[n+d]) for d in lags (circular), MLP on [Re, Im]."""
-
     LAGS = ((0, 0), (1, 0), (0, 1))
 
     def __init__(self, cin, r, cout, hidden, lags=LAGS):
@@ -177,22 +143,18 @@ class Hermitian(nn.Module):
             feats += [h.real, h.imag]
         return self.mlp(torch.cat(feats, 1))
 
-
 def box3(x):
-    """Circular 3x3 mean (real or complex), per channel."""
     C = x.shape[1]
     dt = x.real.dtype if x.is_complex() else x.dtype
     k = torch.ones(C, 1, 3, 3, dtype=dt, device=x.device) / 9
-    f = lambda v: F.conv2d(F.pad(v, (1, 1, 1, 1), mode="circular"), k, groups=C)
-    return torch.complex(f(x.real), f(x.imag)) if x.is_complex() else f(x)
+
+    def conv(v):
+        return F.conv2d(F.pad(v, (1, 1, 1, 1), mode="circular"), k, groups=C)
+
+    return torch.complex(conv(x.real), conv(x.imag)) if x.is_complex() else conv(x)
 
 
 class Coherency(nn.Module):
-    """Normalised coherency gamma = <a b*> / sqrt(<|a|^2> <|b|^2>), with a = A y, b = B y
-    (1x1 complex convs) and <.> a circular 3x3 mean. |gamma| <= 1 (bounded features),
-    phase-invariant, and invariant to a real texture scale that is constant over the window.
-    log_power=True also feeds log <|a|^2>, log <|b|^2> (keeps span information)."""
-
     def __init__(self, cin, r, cout, hidden, log_power=False, eps=1e-6):
         super().__init__()
         self.A = CConv(cin, r, 1, bias=False)
@@ -211,17 +173,14 @@ class Coherency(nn.Module):
             feats += [torch.log(pa + self.eps), torch.log(pb + self.eps)]
         return self.mlp(torch.cat(feats, 1))
 
-
 def elementwise_proj(kind):
     return {"norm": NormProj, "poly": PolyProj, "mlp": MLPProj}[kind]()
 
 
-# ------------------------------------------------------------------ LPS
+# LPS
 
 
 class Selector(nn.Module):
-    """LPSLogitLayers: conv block on each polyphase component -> projection -> mean."""
-
     def __init__(self, c, kind, equiv):
         super().__init__()
         self.conv = Block(c, c, equiv, n=1)
@@ -234,12 +193,10 @@ class Selector(nn.Module):
         else:
             self.proj = elementwise_proj(kind)
 
-    def forward(self, comps):  # (4B, C, h, w) -> (4B,)
+    def forward(self, comps):
         return self.proj(self.conv(comps)).mean((1, 2, 3))
 
-
 OFFSETS = ((0, 0), (0, 1), (1, 0), (1, 1))
-
 
 class LPSDown(nn.Module):
     def __init__(self, c, kind, equiv):
@@ -248,8 +205,8 @@ class LPSDown(nn.Module):
 
     def forward(self, x, tau):
         B = x.shape[0]
-        comps = torch.stack([x[:, :, dy::2, dx::2] for dy, dx in OFFSETS])  # (4,B,C,h,w)
-        logits = self.sel(comps.flatten(0, 1)).view(4, B).T  # (B,4)
+        comps = torch.stack([x[:, :, dy::2, dx::2] for dy, dx in OFFSETS])
+        logits = self.sel(comps.flatten(0, 1)).view(4, B).T
         if self.training:
             w = F.gumbel_softmax(logits, tau=tau, hard=False)
         else:
@@ -258,16 +215,16 @@ class LPSDown(nn.Module):
             + 1j * torch.einsum("bk,kbchw->bchw", w.to(comps.real.dtype), comps.imag)
         return y, w, logits
 
-
 LPF = (torch.tensor([1.0, 2.0, 1.0])[:, None] * torch.tensor([1.0, 2.0, 1.0])[None]) / 16 * 4
-
 
 def lowpass(x):
     C = x.shape[1]
     k = LPF.to(device=x.device, dtype=x.real.dtype)[None, None].repeat(C, 1, 1, 1)
-    f = lambda v: F.conv2d(F.pad(v, (1, 1, 1, 1), mode="circular"), k, groups=C)
-    return torch.complex(f(x.real), f(x.imag))
 
+    def conv(v):
+        return F.conv2d(F.pad(v, (1, 1, 1, 1), mode="circular"), k, groups=C)
+
+    return torch.complex(conv(x.real), conv(x.imag))
 
 def lps_up(y, w):
     B, C, h, wd = y.shape
@@ -276,10 +233,7 @@ def lps_up(y, w):
         out[:, :, dy::2, dx::2] = w[:, k, None, None, None] * y
     return lowpass(out)
 
-
-# ------------------------------------------------------------------ heads
-
-
+# heads
 class Head(nn.Module):
     def __init__(self, c, ncls, kind, equiv):
         super().__init__()
@@ -298,10 +252,7 @@ class Head(nn.Module):
             return self.net(z)
         return self.proj(self.conv(z))
 
-
-# ------------------------------------------------------------------ UNet
-
-
+# UNet
 class LPSUNet(nn.Module):
     def __init__(self, ncls, equiv, sel, head, c=16, cin=3):
         super().__init__()
@@ -318,9 +269,9 @@ class LPSUNet(nn.Module):
 
     def forward(self, x, tau=1.0, return_sel=False):
         s1 = self.e1(x)
-        y, w1, l1 = self.d1(s1, tau)
+        y, w1, _ = self.d1(s1, tau)
         s2 = self.e2(y)
-        y, w2, l2 = self.d2(s2, tau)
+        y, w2, _ = self.d2(s2, tau)
         y = self.mid(y)
         y = self.r2(lps_up(y, w2))
         y = self.u2(torch.cat([y, s2], 1))
@@ -341,10 +292,9 @@ MODELS = {
     "G-Norm/HH":  (True,  "norm",  "herm"),
     "G-Herm":     (True,  "herm",  "herm"),
     "G-Herm0":    (True,  "herm0", "herm0"),
-    # item 2: full 2x2 selector x head (zero-lag Hermitian, the v3 default)
+    # we cover the 2x2 selector x head ablations and normalized coherency variants
     "G-Norm/H0":  (True,  "norm",  "herm0"),
     "G-Herm0/N":  (True,  "herm0", "norm"),
-    # item 3: normalised coherency projection
     "G-Norm/C":   (True,  "norm",  "coh"),
     "G-Norm/CL":  (True,  "norm",  "cohl"),
     "G-Coh":      (True,  "coh",   "coh"),
@@ -357,19 +307,11 @@ def build(name, ncls):
     return LPSUNet(ncls, equiv, sel, head)
 
 
-# ------------------------------------------------------------------ classifier (real-data MSTAR)
-
-
 class LPSClassifier(nn.Module):
-    """Encoder with `levels` LPS downsamplings, then per-pixel C->R features (the head
-    projection, nfeat channels), global mean over space, real linear layer.
-    With LPS + global mean the logits are invariant to circular shifts; with equiv=True and an
-    invariant head they are also invariant to a global phase rotation."""
-
     def __init__(self, ncls, equiv, sel, head, c=16, cin=1, levels=3, nfeat=32, k_stem=3, pool="mean"):
         super().__init__()
-        chans = [c * 2 ** min(i, 2) for i in range(levels + 1)]          # 16, 32, 64, 64
-        self.pool = pool  # "mean" or "max" over space: both keep shift and phase invariance
+        chans = [c * 2 ** min(i, 2) for i in range(levels + 1)]
+        self.pool = pool
         self.stem = Block(cin, chans[0], equiv, k=k_stem)
         self.downs = nn.ModuleList(LPSDown(chans[i], sel, equiv) for i in range(levels))
         self.blocks = nn.ModuleList(Block(chans[i], chans[i + 1], equiv) for i in range(levels))
@@ -388,23 +330,8 @@ class LPSClassifier(nn.Module):
         return (out, tuple(sel)) if return_sel else out
 
 
-def build_classifier(name, ncls, cin=1, **kw):
-    equiv, sel, head = MODELS[name]
-    return LPSClassifier(ncls, equiv, sel, head, cin=cin, **kw)
-
-
-# ------------------------------------------------------------------ invariant-first classifier (MSTAR)
-# Real SLC data is speckled: the per-pixel phase is random, so stacking complex convolutions with
-# phase-preserving activations keeps summing random phasors and learns slowly (MSTAR: ~30 % after
-# 500 steps vs ~76 % for a real CNN on |z|). "Invariant-first" computes exact phase invariants in the
-# first layer (Hermitian / coherency features of a learned complex filter bank) and continues with a
-# real CNN whose downsampling is a real LPS. Exact U(1) invariance (the stem output is invariant) and
-# exact circular-shift invariance (circular convs, LPS, global mean).
-
-
 def _rconv(cin, cout, k=3):
     return nn.Conv2d(cin, cout, k, padding=k // 2, padding_mode="circular", bias=False)
-
 
 class RBlock(nn.Module):
     def __init__(self, cin, cout):
@@ -415,28 +342,19 @@ class RBlock(nn.Module):
     def forward(self, x):
         return self.net(x)
 
-
 class RealLPSDown(nn.Module):
-    """LPS on real feature maps: shift-invariant selector (circular convs + global mean)."""
-
     def __init__(self, c):
         super().__init__()
         self.sel = nn.Sequential(_rconv(c, c), nn.ReLU(), _rconv(c, 1))
 
     def forward(self, x, tau):
         B = x.shape[0]
-        comps = torch.stack([x[:, :, dy::2, dx::2] for dy, dx in OFFSETS])       # (4,B,C,h,w)
+        comps = torch.stack([x[:, :, dy::2, dx::2] for dy, dx in OFFSETS])
         logits = self.sel(comps.flatten(0, 1)).mean((1, 2, 3)).view(4, B).T
         w = F.gumbel_softmax(logits, tau=tau, hard=False) if self.training else F.one_hot(logits.argmax(1), 4).to(x.dtype)
         return torch.einsum("bk,kbchw->bchw", w.to(x.dtype), comps), w, logits
 
-
 class InvStem(nn.Module):
-    """amp : log-amplitude |z| (phase discarded; invariant)
-       reim: [Re z, Im z] as two real channels (common practice; NOT phase-invariant)
-       herm: complex 5x5 filter bank a = K*z, then zero-lag Hermitian features (MLP of Re/Im a_i conj(a_j))
-       coh : same filter bank, normalised coherency + log power (Coherency module)"""
-
     def __init__(self, kind, cin=1, r=8, cout=32):
         super().__init__()
         self.kind = kind
@@ -455,11 +373,10 @@ class InvStem(nn.Module):
             return torch.cat([z.real, z.imag], 1)
         return self.inv(self.bank(z))
 
-
 class InvClassifier(nn.Module):
     def __init__(self, ncls, stem, cin=1, c=32, levels=3):
         super().__init__()
-        self.stem = InvStem(stem, cin) if isinstance(stem, str) else stem   # str kind or a stem module
+        self.stem = InvStem(stem, cin) if isinstance(stem, str) else stem
         chans = [c * 2 ** min(i, 2) for i in range(levels + 1)]
         self.bn0 = nn.BatchNorm2d(self.stem.out)
         self.b0 = RBlock(self.stem.out, chans[0])
@@ -477,28 +394,10 @@ class InvClassifier(nn.Module):
         out = self.fc(y.mean((2, 3)))
         return (out, tuple(sel)) if return_sel else out
 
-
 INV_MODELS = {"Real-Amp": "amp", "Real-ReIm": "reim", "Inv-Herm": "herm", "Inv-Coh": "coh"}
-_build_classifier_complex = build_classifier
-
-
-def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (extends the complex-only builder above)
-    if name in INV_MODELS:
-        return InvClassifier(ncls, INV_MODELS[name], cin=cin)
-    return _build_classifier_complex(name, ncls, cin=cin, **kw)
-
-
-# ------------------------------------------------------------------ MSTAR follow-up A/B (2026-11-15)
-# A: does phase add anything on top of amplitude?  Fusion stems: [|z|, phase-invariant features].
-# B: residual Doppler.  DopplerCanon removes any linear phase ramp exactly: a ramp e^{j(a n + b m)}
-#    multiplies the lag-1 autocorrelations r_h = sum z[n+1,m] z*[n,m] and r_w = sum z[n,m+1] z*[n,m]
-#    by exactly e^{ja} and e^{jb}, so demodulating by their angles gives the same output for every
-#    ramp (and every global phase). Exact for any ramp, not only whole bins; well defined unless r = 0.
 
 
 class FuseStem(nn.Module):
-    """amp+coh / amp+herm: |z| concatenated with the invariant-first features (all phase-invariant)."""
-
     def __init__(self, kind, cin=1):
         super().__init__()
         self.inv = InvStem(kind, cin)
@@ -506,7 +405,6 @@ class FuseStem(nn.Module):
 
     def forward(self, z):
         return torch.cat([z.abs(), self.inv(z)], 1)
-
 
 class DopplerCanon(nn.Module):
     def __init__(self, model):
@@ -525,39 +423,11 @@ class DopplerCanon(nn.Module):
     def forward(self, x, *a, **kw):
         return self.model(self.canon(x), *a, **kw)
 
-
 FUSE_MODELS = {"Fuse-AmpCoh": "coh", "Fuse-AmpHerm": "herm"}
-_build_classifier_inv = build_classifier
-
-
-def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (adds fusion stems and +dcanon)
-    if name.endswith("+dcanon"):
-        return DopplerCanon(build_classifier(name[:-len("+dcanon")], ncls, cin=cin, **kw))
-    if name in FUSE_MODELS:
-        return InvClassifier(ncls, FuseStem(FUSE_MODELS[name], cin), cin=cin)
-    return _build_classifier_inv(name, ncls, cin=cin, **kw)
-
-
-# ------------------------------------------------------------------ MSTAR application: SAR autofocus (2026-11-25)
-# Uncompensated platform motion leaves an azimuth phase error: every azimuth frequency k of the image
-# is multiplied by e^{j phi(k)} (the same phi for every range line and channel). This defocuses |z|.
-#
-# AutofocusCanon removes ANY such phi exactly, up to a global phase (phase-gradient canonicaliser):
-#   Z = FFT_az(z);  r(k) = sum_{c, range} Z(k+1) conj(Z(k))  ->  under the error r(k) gains e^{j(phi(k+1)-phi(k))}
-#   phi_hat(k) = sum_{m<k} arg r(m);   Z' = Z e^{-j phi_hat}   =>   canon(P_phi z) = e^{j phi(0)} canon(z).
-# The leftover global phase is removed by any phase-invariant stem (|z|, Hermitian, coherency).
-# Side effects: it also removes azimuth circular shifts (a shift is a linear phase error) and any
-# class information carried by the azimuth spectral phase. axis = 0, 1 or "both" (sequential; each
-# step is unchanged by unitary circulant operators along the other axis, so both errors are removed).
-#
-# PGAFocus is the classical practical baseline: simplified phase gradient autofocus (Wahl et al. 1994):
-# per range line, circularly centre the brightest sample, window it, estimate the phase gradient
-# summed over range lines, integrate, remove the linear trend, apply; 4 iterations, shrinking window.
 
 
 def _af_axes(axis):
     return (-2, -1) if axis == "both" else ((-2,) if int(axis) == 0 else (-1,))
-
 
 class AutofocusCanon(nn.Module):
     def __init__(self, model, axis="both"):
@@ -566,8 +436,8 @@ class AutofocusCanon(nn.Module):
 
     @staticmethod
     def canon1(x, dim):
-        Z = torch.fft.fftshift(torch.fft.fft(x, dim=dim), dim=dim).movedim(dim, -1)     # (B, C, R, N)
-        r = (Z[..., 1:] * Z[..., :-1].conj()).sum((1, 2))                               # (B, N-1)
+        Z = torch.fft.fftshift(torch.fft.fft(x, dim=dim), dim=dim).movedim(dim, -1)
+        r = (Z[..., 1:] * Z[..., :-1].conj()).sum((1, 2))
         phi = torch.cat([torch.zeros_like(r[:, :1].real), torch.cumsum(torch.angle(r), -1)], -1)
         Z = Z * torch.polar(torch.ones_like(phi), -phi)[:, None, None, :]
         return torch.fft.ifft(torch.fft.ifftshift(Z.movedim(-1, dim), dim=dim), dim=dim)
@@ -583,7 +453,6 @@ class AutofocusCanon(nn.Module):
             x = self.canon(x, self.axis)
         return self.model(x, *a, **kw)
 
-
 class PGAFocus(nn.Module):
     def __init__(self, model, axis="both", iters=4):
         super().__init__()
@@ -591,20 +460,20 @@ class PGAFocus(nn.Module):
 
     @staticmethod
     def pga1(x, dim, iters=4):
-        x = x.movedim(dim, -1)                                                 # (B, C, R, N)
+        x = x.movedim(dim, -1)
         N = x.shape[-1]
         n = torch.arange(N, device=x.device)
         kc = (torch.arange(N, device=x.device, dtype=x.real.dtype) - N // 2)
         for it in range(iters):
-            p = x.abs().sum(1, keepdim=True).argmax(-1, keepdim=True)          # brightest sample per line
-            idx = (n + p - N // 2) % N                                          # centre it (circular)
+            p = x.abs().sum(1, keepdim=True).argmax(-1, keepdim=True)
+            idx = (n + p - N // 2) % N
             g = torch.gather(x, -1, idx.expand(x.shape))
             w = max(8, N // (2 ** (it + 1)))
-            g = g * ((n - N // 2).abs() <= w // 2).to(x.real.dtype)             # window around the centre
+            g = g * ((n - N // 2).abs() <= w // 2).to(x.real.dtype)
             G = torch.fft.fftshift(torch.fft.fft(g, dim=-1), dim=-1)
             r = (G[..., 1:] * G[..., :-1].conj()).sum((1, 2))
             phi = torch.cat([torch.zeros_like(r[:, :1].real), torch.cumsum(torch.angle(r), -1)], -1)
-            A = torch.stack([torch.ones_like(kc), kc], -1)                     # remove the linear trend
+            A = torch.stack([torch.ones_like(kc), kc], -1)
             coef = torch.linalg.lstsq(A, phi.T).solution
             phi = phi - (A @ coef).T
             X = torch.fft.fftshift(torch.fft.fft(x, dim=-1), dim=-1) * torch.polar(torch.ones_like(phi), -phi)[:, None, None, :]
@@ -618,11 +487,15 @@ class PGAFocus(nn.Module):
         return self.model(x, *a, **kw)
 
 
-_build_classifier_dc = build_classifier
-
-
-def build_classifier(name, ncls, cin=1, **kw):  # noqa: F811  (adds +afcanon and +pga front-ends)
+def build_classifier(name, ncls, cin=1, **kw):
     for suf, cls in (("+afcanon", AutofocusCanon), ("+pga", PGAFocus)):
         if name.endswith(suf):
             return cls(build_classifier(name[:-len(suf)], ncls, cin=cin, **kw))
-    return _build_classifier_dc(name, ncls, cin=cin, **kw)
+    if name.endswith("+dcanon"):
+        return DopplerCanon(build_classifier(name[:-len("+dcanon")], ncls, cin=cin, **kw))
+    if name in FUSE_MODELS:
+        return InvClassifier(ncls, FuseStem(FUSE_MODELS[name], cin), cin=cin)
+    if name in INV_MODELS:
+        return InvClassifier(ncls, INV_MODELS[name], cin=cin)
+    equiv, sel, head = MODELS[name]
+    return LPSClassifier(ncls, equiv, sel, head, cin=cin, **kw)
